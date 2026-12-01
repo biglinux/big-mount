@@ -345,7 +345,7 @@ big-mount.service (Type=oneshot, After=local-fs.target, KillMode=process)
    1. exits if /etc/bigmountall-no exists
    2. locks /run/lock/big-mount.lock (flock), so two runs never overlap
    3. creates the compatibility links /media -> /mnt and /mnt/user-mount -> /run/media
-   4. finds the last user (SDDM, LightDM, or the first UID >= 1000), reads /etc/big-mount.conf
+   4. finds the last user (Plasma Login while it is the display manager, SDDM, LightDM, or the first UID >= 1000), reads /etc/big-mount.conf
    5. takes one snapshot of the system:
         the diskseq of every disk, blkid, lsblk -P, /proc/mounts
    6. pass 1: drops what is not a filesystem, what is virtual and what is already mounted

@@ -113,8 +113,8 @@ fi
 
 # Owner of the FAT/exFAT/NTFS files: the last user who logged in through
 # the display manager, else the first account in the range of people
-# (UID_MIN..UID_MAX of /etc/login.defs). The display manager files belong
-# to root; they are only read when readable, never with an error. No
+# (UID_MIN..UID_MAX of /etc/login.defs). The display manager files are
+# private; they are only read when readable, never with an error. No
 # account at all (a fresh install): root, never a made-up UID.
 UID_MIN=1000 UID_MAX=60000
 if [ -r /etc/login.defs ]; then
@@ -126,7 +126,15 @@ if [ -r /etc/login.defs ]; then
    done < /etc/login.defs
 fi
 UserLastLogin=""
-if [ -r /var/lib/sddm/state.conf ]; then
+# A system moved from SDDM to Plasma Login keeps SDDM's stale state file, so
+# Plasma Login's is read first, while it is the display manager.
+if [ -r /var/lib/plasmalogin/.local/state/plasma-login-greeterstaterc ] &&
+   [[ $(readlink /etc/systemd/system/display-manager.service) == *plasmalogin.service ]]; then
+   while IFS= read -r line; do
+      case "$line" in LastLoggedInUser=*) UserLastLogin="${line#LastLoggedInUser=}" ;; esac
+   done < /var/lib/plasmalogin/.local/state/plasma-login-greeterstaterc
+fi
+if [ -z "$UserLastLogin" ] && [ -r /var/lib/sddm/state.conf ]; then
    while IFS= read -r line; do
       case "$line" in User=*) UserLastLogin="${line#User=}" ;; esac
    done < /var/lib/sddm/state.conf
