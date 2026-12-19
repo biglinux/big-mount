@@ -11,91 +11,113 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-#: big-mount/usr/bin/bigmount:83
+#: big-mount/usr/bin/bigmount:97
 msgid "bigmount: mounting the internal partitions needs administrator rights. big-mount.service does it at every boot."
 msgstr "bigmount: za montiranje unutarnjih particija potrebna su administratorska prava. big-mount.service to obavlja pri svakom pokretanju sustava."
 
-#: big-mount/usr/bin/bigmount:84
+#: big-mount/usr/bin/bigmount:98
 msgid "To mount them now:            sudo systemctl restart big-mount"
 msgstr "Za montiranje odmah:                 sudo systemctl restart big-mount"
 
-#: big-mount/usr/bin/bigmount:85
+#: big-mount/usr/bin/bigmount:99
 msgid "To see what would be mounted: bigmount --dry-run"
 msgstr "Za prikaz onoga što bi se montiralo: bigmount --dry-run"
 
-#: big-mount/usr/bin/bigmount:86
+#: big-mount/usr/bin/bigmount:100
 msgid "To check the installation:    bigmount --doctor"
 msgstr "Za provjeru instalacije:             bigmount --doctor"
 
-#: big-mount/usr/bin/bigmount:96
+#: big-mount/usr/bin/bigmount:114
+msgid "bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
+msgstr "bigmount: big-mount.service montira particije, pa ostaju montirane i nakon zatvaranja ovog terminala. Ponovno ga pokrećem; njegove poruke: journalctl -b -u big-mount"
+
+#: big-mount/usr/bin/bigmount:125
 msgid "cannot open the lock file /run/lock/big-mount.lock, giving up"
 msgstr "nije moguće otvoriti datoteku zaključavanja /run/lock/big-mount.lock, odustajem"
 
-#: big-mount/usr/bin/bigmount:101
+#: big-mount/usr/bin/bigmount:130
 msgid "another bigmount is still running, giving up"
 msgstr "drugi bigmount još se izvodi, odustajem"
 
-#: big-mount/usr/bin/bigmount:143
+#: big-mount/usr/bin/bigmount:172
 msgid "last login '%s' is not a known account, ignoring it"
 msgstr "posljednja prijava '%s' nije poznati korisnički račun, zanemaruje se"
 
-#: big-mount/usr/bin/bigmount:164
-msgid "/etc/big-mount.conf: unknown value '%s', using shared"
-msgstr "/etc/big-mount.conf: nepoznata vrijednost '%s', koristi se shared"
+#: big-mount/usr/bin/bigmount:186 big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:629 big-mount/usr/lib/big-mount/doctor.sh:280
+#: big-mount/usr/lib/big-mount/doctor.sh:286
+msgid "%s: ignoring '%s', not a valid setting"
+msgstr "%s: '%s' se zanemaruje, nije valjana postavka"
 
-#: big-mount/usr/bin/bigmount:283
+#: big-mount/usr/bin/bigmount:201
+msgid "owner '%s' is not a known account, using the last login"
+msgstr "vlasnik '%s' nije poznati korisnički račun, koristi se posljednja prijava"
+
+#: big-mount/usr/bin/bigmount:337
 msgid "%s: skipped, %s is not a filesystem"
 msgstr "%s: preskočeno, %s nije datotečni sustav"
 
-#: big-mount/usr/bin/bigmount:289
+#: big-mount/usr/bin/bigmount:343
 msgid "%s: skipped, virtual device"
 msgstr "%s: preskočeno, virtualni uređaj"
 
-#: big-mount/usr/bin/bigmount:296
+#: big-mount/usr/bin/bigmount:351
 msgid "%s: skipped, already mounted"
 msgstr "%s: preskočeno, već je montiran"
 
-#: big-mount/usr/bin/bigmount:332
+#: big-mount/usr/bin/bigmount:405
 msgid "waiting for udev to finish processing %s"
 msgstr "čeka se da udev završi obradu uređaja %s"
 
-#: big-mount/usr/bin/bigmount:382
+#: big-mount/usr/bin/bigmount:464
 msgid "%s: udev has no information about it yet, not mounting"
 msgstr "%s: udev o njemu još nema podataka, ne montira se"
 
-#: big-mount/usr/bin/bigmount:386
+#: big-mount/usr/bin/bigmount:469
 msgid "%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)"
 msgstr "%s: preskočeno, skriva ga udev/UDisks (UDISKS_IGNORE)"
 
-#: big-mount/usr/bin/bigmount:394
+#: big-mount/usr/bin/bigmount:478
 msgid "%s: left to UDisks, external device (%s)"
 msgstr "%s: prepušteno usluzi UDisks, vanjski uređaj (%s)"
 
-#: big-mount/usr/bin/bigmount:400
+#: big-mount/usr/bin/bigmount:485
 msgid "%s: skipped, listed in /etc/fstab"
 msgstr "%s: preskočeno, naveden je u /etc/fstab"
 
-#: big-mount/usr/bin/bigmount:452
+#: big-mount/usr/bin/bigmount:500
+msgid "%s: skipped, mounting at startup is turned off in the settings"
+msgstr "%s: preskočeno, montiranje pri pokretanju isključeno je u postavkama"
+
+#: big-mount/usr/bin/bigmount:568
 msgid "%s: device changed during the scan, not mounting"
 msgstr "%s: uređaj se promijenio tijekom pretrage, ne montira se"
 
-#: big-mount/usr/bin/bigmount:478
+#: big-mount/usr/bin/bigmount:621
+msgid "%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g"
+msgstr "%s: NTFS upravljački program jezgre odbio je montiranje (izlazni kôd %s), pokušava se s lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:623
+msgid "%s: this kernel has no read-write NTFS driver, using lowntfs-3g"
+msgstr "%s: ova jezgra nema NTFS upravljački program sa zapisivanjem, koristi se lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:646
 msgid "%s: NTFS refused read-write mount (%s), retrying read-only"
 msgstr "%s: NTFS je odbio montiranje za čitanje i pisanje (%s), ponovni pokušaj samo za čitanje"
 
-#: big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:667
 msgid "%s: mount of %s on %s failed (exit %s)"
 msgstr "%s: montiranje %s na %s nije uspjelo (izlazni kôd %s)"
 
-#: big-mount/usr/bin/bigmount:516
+#: big-mount/usr/bin/bigmount:701
 msgid "%s: the driver mounted %s read-only on its own (%s)"
 msgstr "%s: upravljački program sam je montirao %s samo za čitanje (%s)"
 
-#: big-mount/usr/bin/bigmount:523
+#: big-mount/usr/bin/bigmount:708
 msgid "%s: would be mounted %s on %s (%s)"
 msgstr "%s: bio bi montiran kao %s na %s (%s)"
 
-#: big-mount/usr/bin/bigmount:525
+#: big-mount/usr/bin/bigmount:710
 msgid "%s: mounted %s on %s (%s)"
 msgstr "%s: montiran kao %s na %s (%s)"
 
@@ -176,1196 +198,1229 @@ msgid "check the installation and the storage stack (for bug reports)"
 msgstr "provjerava instalaciju i podsustav za pohranu (za prijave grešaka)"
 
 #: big-mount/usr/lib/big-mount/cli.sh:44
+msgid "the settings of the automount and of each partition, as JSON"
+msgstr "postavke automatskog montiranja i svake particije u obliku JSON"
+
+#: big-mount/usr/lib/big-mount/cli.sh:45
 msgid "show the version and the source revision"
 msgstr "prikazuje inačicu i reviziju izvornog koda"
 
-#: big-mount/usr/lib/big-mount/cli.sh:45
+#: big-mount/usr/lib/big-mount/cli.sh:46
 msgid "show this help"
 msgstr "prikazuje ovu pomoć"
 
-#: big-mount/usr/lib/big-mount/cli.sh:46
+#: big-mount/usr/lib/big-mount/cli.sh:47
 msgid "TARGET is a device (/dev/sdb1) or any folder inside a mounted device."
 msgstr "TARGET je uređaj (/dev/sdb1) ili bilo koja mapa unutar montiranog uređaja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:106
-#: big-mount/usr/lib/big-mount/cli.sh:799
-#: big-mount/usr/lib/big-mount/cli.sh:1070
-#: big-mount/usr/lib/big-mount/doctor.sh:447
-#: big-mount/usr/lib/big-mount/drive.sh:227
+#: big-mount/usr/lib/big-mount/cli.sh:108
+#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:1092
+#: big-mount/usr/lib/big-mount/doctor.sh:457
+#: big-mount/usr/lib/big-mount/drive.sh:177
 msgid "bigmount: unknown option '%s' (see bigmount --help)"
 msgstr "bigmount: nepoznata opcija '%s' (pogledajte bigmount --help)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:120
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:122
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "Device ready"
 msgstr "Uređaj je spreman"
 
-#: big-mount/usr/lib/big-mount/cli.sh:121
+#: big-mount/usr/lib/big-mount/cli.sh:123
 msgid "You can read and write files on this device."
 msgstr "Na ovom uređaju možete čitati i zapisivati datoteke."
 
-#: big-mount/usr/lib/big-mount/cli.sh:124
+#: big-mount/usr/lib/big-mount/cli.sh:126
 msgid "Device not mounted"
 msgstr "Uređaj nije montiran"
 
-#: big-mount/usr/lib/big-mount/cli.sh:125
+#: big-mount/usr/lib/big-mount/cli.sh:127
 msgid "The filesystem is not mounted at the moment."
 msgstr "Datotečni sustav trenutno nije montiran."
 
-#: big-mount/usr/lib/big-mount/cli.sh:126
+#: big-mount/usr/lib/big-mount/cli.sh:128
 msgid "Open the device in the file manager (Dolphin) to mount it."
 msgstr "Otvorite uređaj u upravitelju datoteka (Dolphin) da biste ga montirali."
 
-#: big-mount/usr/lib/big-mount/cli.sh:129
-#: big-mount/usr/lib/big-mount/cli.sh:135
-#: big-mount/usr/lib/big-mount/cli.sh:142
-#: big-mount/usr/lib/big-mount/cli.sh:164
+#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:173
 msgid "Read-only device"
 msgstr "Uređaj samo za čitanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:130
+#: big-mount/usr/lib/big-mount/cli.sh:132
 msgid "The device itself is write-protected, so no system can write to it."
 msgstr "Sam uređaj zaštićen je od pisanja, pa nijedan sustav ne može pisati na njega."
 
-#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:133
 msgid "SD cards and some USB drives have a small lock switch on the side. Remove the device, move the switch to the unlocked position and connect it again."
 msgstr "SD kartice i neke USB memorije imaju sa strane mali prekidač za zaključavanje. Uklonite uređaj, pomaknite prekidač u otključani položaj i ponovno ga priključite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:132
+#: big-mount/usr/lib/big-mount/cli.sh:134
 msgid "If there is no switch, the device may have locked itself because of wear. Copy your files to another place as soon as possible."
 msgstr "Ako prekidača nema, uređaj se možda sam zaključao zbog istrošenosti. Što prije kopirajte svoje datoteke na drugo mjesto."
 
-#: big-mount/usr/lib/big-mount/cli.sh:136
+#: big-mount/usr/lib/big-mount/cli.sh:138
 msgid "This kind of filesystem cannot be written on Linux with the driver in use."
 msgstr "Na ovu vrstu datotečnog sustava na Linuxu nije moguće pisati s upravljačkim programom koji se koristi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:139
 msgid "CDs, DVDs and disk images (ISO, SquashFS) are read-only by nature."
 msgstr "CD-i, DVD-i i slike diskova (ISO, SquashFS) po svojoj su prirodi samo za čitanje."
 
-#: big-mount/usr/lib/big-mount/cli.sh:138
+#: big-mount/usr/lib/big-mount/cli.sh:140
 msgid "Drives formatted on a Mac (HFS+ with journaling, APFS) can only be read on Linux."
 msgstr "Diskovi formatirani na Macu (HFS+ s vođenjem dnevnika, APFS) na Linuxu se mogu samo čitati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:139
+#: big-mount/usr/lib/big-mount/cli.sh:141
 msgid "To write to it, copy the files elsewhere and format the device with a filesystem such as exFAT. Formatting erases everything on it."
 msgstr "Da biste pisali na njega, kopirajte datoteke drugamo i formatirajte uređaj datotečnim sustavom kao što je exFAT. Formatiranje briše sve što je na njemu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:143
+#: big-mount/usr/lib/big-mount/cli.sh:145
 msgid "Windows did not close this NTFS partition properly (hibernation, Fast Startup or an interrupted shutdown). Writing to it now could damage files."
 msgstr "Windows nije ispravno zatvorio ovu NTFS particiju (hibernacija, brzo pokretanje ili prekinuto isključivanje). Pisanje na nju sada moglo bi oštetiti datoteke."
 
-#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:146
 msgid "Start Windows and shut it down completely: hold the Shift key while you click Shut down."
 msgstr "Pokrenite Windows i potpuno ga isključite: držite tipku Shift dok klikate Isključi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:145
+#: big-mount/usr/lib/big-mount/cli.sh:147
 msgid "To avoid this in the future, disable Fast Startup in Windows: Control Panel > Power Options > Choose what the power buttons do."
 msgstr "Da biste to ubuduće izbjegli, isključite brzo pokretanje u Windowsima: Upravljačka ploča > Mogućnosti uštede energije > Odabir funkcija gumba za uključivanje."
 
-#: big-mount/usr/lib/big-mount/cli.sh:146
+#: big-mount/usr/lib/big-mount/cli.sh:148
 msgid "If it still happens, check the partition in Windows: open the Command Prompt as administrator and run chkdsk with the /f option for that drive letter."
 msgstr "Ako se to i dalje događa, provjerite particiju u Windowsima: otvorite naredbeni redak kao administrator i pokrenite chkdsk s opcijom /f za slovo tog pogona."
 
-#: big-mount/usr/lib/big-mount/cli.sh:147
+#: big-mount/usr/lib/big-mount/cli.sh:149
 msgid "Big-Mount never repairs NTFS by itself, because the repair tools available on Linux may discard data that Windows still needs."
 msgstr "Big-Mount nikada sam ne popravlja NTFS jer alati za popravak dostupni na Linuxu mogu odbaciti podatke koji su Windowsima još potrebni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:150
+#: big-mount/usr/lib/big-mount/cli.sh:153
+msgid "The kernel NTFS driver does not write to a partition marked for checking, after a power cut or because Windows asked for it."
+msgstr "NTFS upravljački program jezgre ne piše na particiju označenu za provjeru, nakon nestanka struje ili zato što je to zatražio Windows."
+
+#: big-mount/usr/lib/big-mount/cli.sh:154
+msgid "The safest way: start Windows, let it check the partition, then shut it down completely (hold the Shift key while you click Shut down)."
+msgstr "Najsigurniji način: pokrenite Windows, pustite da provjeri particiju, a zatim ga potpuno isključite (držite tipku Shift dok kliknete Isključi)."
+
+#: big-mount/usr/lib/big-mount/cli.sh:155
+msgid "Or choose lowntfs-3g as the NTFS driver of this disk in General Adjustments > Disks and partitions, under More options (NTFS_DRIVER in its file in /etc/big-mount.d). lowntfs-3g writes to it from the next startup and keeps the mark, so Windows still checks it."
+msgstr "Ili odaberite lowntfs-3g kao NTFS upravljački program ovog diska u Opće prilagodbe > Diskovi i particije, pod Više opcija (NTFS_DRIVER u njegovoj datoteci u /etc/big-mount.d). lowntfs-3g piše na njega od sljedećeg pokretanja i zadržava oznaku, pa ga Windows i dalje provjerava."
+
+#: big-mount/usr/lib/big-mount/cli.sh:156
+msgid "Or use Allow saving again on that page, which clears the mark with ntfsfix. It fixes only basic errors, and Windows will no longer check the partition by itself."
+msgstr "Ili na toj stranici upotrijebite Ponovno dopusti spremanje, koje uklanja oznaku pomoću ntfsfix. Ispravlja samo osnovne pogreške, a Windows više neće sam provjeravati particiju."
+
+#: big-mount/usr/lib/big-mount/cli.sh:159
 msgid "The filesystem needs attention"
 msgstr "Datotečni sustav zahtijeva pozornost"
 
-#: big-mount/usr/lib/big-mount/cli.sh:151
+#: big-mount/usr/lib/big-mount/cli.sh:160
 msgid "The system found errors in the filesystem and stopped writing to it to protect your files."
 msgstr "Sustav je pronašao pogreške u datotečnom sustavu i prestao pisati na njega kako bi zaštitio vaše datoteke."
 
-#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:161
 msgid "First copy your important files to another place."
 msgstr "Najprije kopirajte važne datoteke na drugo mjesto."
 
-#: big-mount/usr/lib/big-mount/cli.sh:153
+#: big-mount/usr/lib/big-mount/cli.sh:162
 msgid "Then check the filesystem with the device unmounted, for example with KDE Partition Manager (Check)."
 msgstr "Zatim provjerite datotečni sustav dok je uređaj odmontiran, primjerice programom KDE Partition Manager (Provjeriti)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:154
+#: big-mount/usr/lib/big-mount/cli.sh:163
 msgid "Do not write to the device until it has been checked."
 msgstr "Ne pišite na uređaj dok ne bude provjeren."
 
-#: big-mount/usr/lib/big-mount/cli.sh:157
+#: big-mount/usr/lib/big-mount/cli.sh:166
 msgid "The device has read or write errors"
 msgstr "Uređaj ima pogreške čitanja ili pisanja"
 
-#: big-mount/usr/lib/big-mount/cli.sh:158
+#: big-mount/usr/lib/big-mount/cli.sh:167
 msgid "The device reported read or write errors. This is usually a bad cable, a weak USB port or a failing drive."
 msgstr "Uređaj je prijavio pogreške čitanja ili pisanja. Uzrok je obično loš kabel, slab USB priključak ili disk koji otkazuje."
 
-#: big-mount/usr/lib/big-mount/cli.sh:159
-#: big-mount/usr/lib/big-mount/cli.sh:920
+#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:942
 msgid "Copy your important files to another place as soon as possible."
 msgstr "Što prije kopirajte važne datoteke na drugo mjesto."
 
-#: big-mount/usr/lib/big-mount/cli.sh:160
+#: big-mount/usr/lib/big-mount/cli.sh:169
 msgid "Try another cable and connect the device directly to the computer, without a hub."
 msgstr "Pokušajte s drugim kabelom i priključite uređaj izravno na računalo, bez USB razdjelnika."
 
-#: big-mount/usr/lib/big-mount/cli.sh:161
+#: big-mount/usr/lib/big-mount/cli.sh:170
 msgid "Check the health of the drive in KDE Partition Manager (SMART status)."
 msgstr "Provjerite zdravlje diska u programu KDE Partition Manager (stanje SMART)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:165
+#: big-mount/usr/lib/big-mount/cli.sh:174
 msgid "The filesystem was mounted read-only, but no problem was found with it."
 msgstr "Datotečni sustav montiran je samo za čitanje, ali na njemu nije pronađen nikakav problem."
 
-#: big-mount/usr/lib/big-mount/cli.sh:166
+#: big-mount/usr/lib/big-mount/cli.sh:175
 msgid "Mount it again with writing enabled."
 msgstr "Ponovno ga montirajte s omogućenim pisanjem."
 
-#: big-mount/usr/lib/big-mount/cli.sh:167
+#: big-mount/usr/lib/big-mount/cli.sh:176
 msgid "Mount again with writing"
 msgstr "Ponovno montiraj s pisanjem"
 
-#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:177
 msgid "The device will be unmounted and mounted again with writing enabled. Nothing on it is changed. Programs using it must be closed first."
 msgstr "Uređaj će se odmontirati i ponovno montirati s omogućenim pisanjem. Na njemu se ništa ne mijenja. Programi koji ga koriste moraju se najprije zatvoriti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:171
-#: big-mount/usr/lib/big-mount/cli.sh:179
-#: big-mount/usr/lib/big-mount/cli.sh:184
+#: big-mount/usr/lib/big-mount/cli.sh:180
+msgid "Read-only by choice"
+msgstr "Samo za čitanje po izboru"
+
+#: big-mount/usr/lib/big-mount/cli.sh:181
+msgid "This partition is set to be mounted read-only at startup."
+msgstr "Ova je particija postavljena da se pri pokretanju montira samo za čitanje."
+
+#: big-mount/usr/lib/big-mount/cli.sh:182
+msgid "To write to it, turn off Protect against changes for this disk in General Adjustments > Disks and partitions, or remove READONLY=yes from its file in /etc/big-mount.d. The change takes effect at the next startup."
+msgstr "Da biste pisali na njega, isključite Zaštiti od promjena za ovaj disk u Opće prilagodbe > Diskovi i particije ili uklonite READONLY=yes iz njegove datoteke u /etc/big-mount.d. Promjena stupa na snagu pri sljedećem pokretanju."
+
+#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:193
 #: big-mount/usr/lib/big-mount/cli.sh:198
+#: big-mount/usr/lib/big-mount/cli.sh:212
 msgid "No permission to write"
 msgstr "Nema dopuštenja za pisanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:172
+#: big-mount/usr/lib/big-mount/cli.sh:186
 msgid "The device accepts writing, but its main folder belongs to another user and you are not allowed to change it."
 msgstr "Uređaj prihvaća pisanje, ali njegova glavna mapa pripada drugom korisniku i ne smijete je mijenjati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:173
+#: big-mount/usr/lib/big-mount/cli.sh:187
 msgid "You can become the owner of the main folder. Only that folder changes: the files and folders inside it keep their owners."
 msgstr "Možete postati vlasnik glavne mape. Mijenja se samo ta mapa: datoteke i mape unutar nje zadržavaju svoje vlasnike."
 
-#: big-mount/usr/lib/big-mount/cli.sh:174
+#: big-mount/usr/lib/big-mount/cli.sh:188
 msgid "This is the usual fix for drives formatted with a Linux filesystem (ext4, Btrfs, XFS)."
 msgstr "To je uobičajeno rješenje za diskove formatirane datotečnim sustavom za Linux (ext4, Btrfs, XFS)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:175
+#: big-mount/usr/lib/big-mount/cli.sh:189
 msgid "Become owner of the main folder"
 msgstr "Preuzmi vlasništvo nad glavnom mapom"
 
-#: big-mount/usr/lib/big-mount/cli.sh:176
+#: big-mount/usr/lib/big-mount/cli.sh:190
 msgid "The main folder of the device will belong to you (not recursive: the files and folders inside keep their owners). The administrator password may be requested."
 msgstr "Glavna mapa uređaja pripast će vama (nije rekurzivno: datoteke i mape unutar nje zadržavaju svoje vlasnike). Možda će se zatražiti administratorska lozinka."
 
-#: big-mount/usr/lib/big-mount/cli.sh:180
+#: big-mount/usr/lib/big-mount/cli.sh:194
 msgid "This partition contains an operating system. Its folders belong to that system and must keep their owners."
 msgstr "Ova particija sadrži operacijski sustav. Njezine mape pripadaju tom sustavu i moraju zadržati svoje vlasnike."
 
-#: big-mount/usr/lib/big-mount/cli.sh:181
+#: big-mount/usr/lib/big-mount/cli.sh:195
 msgid "Save your files in a folder that belongs to you, for example your home folder on that system."
 msgstr "Spremajte datoteke u mapu koja pripada vama, primjerice u svoju osobnu mapu na tom sustavu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:199
 msgid "This folder belongs to %s, and only its owner can create or change files in it."
 msgstr "Ova mapa pripada korisniku %s i samo njezin vlasnik u njoj može stvarati ili mijenjati datoteke."
 
-#: big-mount/usr/lib/big-mount/cli.sh:186
+#: big-mount/usr/lib/big-mount/cli.sh:200
 msgid "Save your files in a folder of your own, for example in your home folder."
 msgstr "Spremajte datoteke u vlastitu mapu, primjerice u svoju osobnu mapu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:189
+#: big-mount/usr/lib/big-mount/cli.sh:203
 msgid "System partition"
 msgstr "Particija sustava"
 
-#: big-mount/usr/lib/big-mount/cli.sh:190
+#: big-mount/usr/lib/big-mount/cli.sh:204
 msgid "This partition holds the operating system that is running now. Only the system and administrators write here."
 msgstr "Na ovoj se particiji nalazi operacijski sustav koji se upravo izvodi. Ovdje pišu samo sustav i administratori."
 
-#: big-mount/usr/lib/big-mount/cli.sh:191
+#: big-mount/usr/lib/big-mount/cli.sh:205
 msgid "Save your files in your home folder."
 msgstr "Spremajte datoteke u svoju osobnu mapu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:194
+#: big-mount/usr/lib/big-mount/cli.sh:208
 msgid "Swap space"
 msgstr "Prostor za izmjenu (swap)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:195
+#: big-mount/usr/lib/big-mount/cli.sh:209
 msgid "This partition is used as swap space (virtual memory), not to store files."
 msgstr "Ova se particija koristi kao prostor za izmjenu (virtualna memorija), a ne za pohranu datoteka."
 
-#: big-mount/usr/lib/big-mount/cli.sh:199
+#: big-mount/usr/lib/big-mount/cli.sh:213
 msgid "The device was mounted for another user, so only that user can write to it."
 msgstr "Uređaj je montiran za drugog korisnika, pa samo taj korisnik može pisati na njega."
 
-#: big-mount/usr/lib/big-mount/cli.sh:200
+#: big-mount/usr/lib/big-mount/cli.sh:214
 msgid "Unmount it and open it again from the file manager while you are logged in."
 msgstr "Odmontirajte ga i ponovno ga otvorite iz upravitelja datoteka dok ste prijavljeni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:202
+#: big-mount/usr/lib/big-mount/cli.sh:216
 msgid "This internal partition is mounted by Big-Mount at boot. An administrator can choose who may write to it with PERMISSIONS in /etc/big-mount.conf."
 msgstr "Ovu unutarnju particiju Big-Mount montira pri pokretanju sustava. Administrator može odabrati tko smije pisati na nju postavkom PERMISSIONS u /etc/big-mount.conf."
 
-#: big-mount/usr/lib/big-mount/cli.sh:204
+#: big-mount/usr/lib/big-mount/cli.sh:218
 msgid "Mount again for my user"
 msgstr "Ponovno montiraj za moj korisnički račun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:205
+#: big-mount/usr/lib/big-mount/cli.sh:219
 msgid "The device will be unmounted and mounted again for your user. Nothing on it is changed. Programs using it must be closed first."
 msgstr "Uređaj će se odmontirati i ponovno montirati za vaš korisnički račun. Na njemu se ništa ne mijenja. Programi koji ga koriste moraju se najprije zatvoriti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:208
+#: big-mount/usr/lib/big-mount/cli.sh:222
 msgid "Unknown state"
 msgstr "Nepoznato stanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:209
+#: big-mount/usr/lib/big-mount/cli.sh:223
 msgid "The state of this device could not be determined."
 msgstr "Stanje ovog uređaja nije bilo moguće utvrditi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:218
-#: big-mount/usr/lib/big-mount/cli.sh:880
+#: big-mount/usr/lib/big-mount/cli.sh:232
+#: big-mount/usr/lib/big-mount/cli.sh:902
 #: big-mount/usr/lib/big-mount/doctor.sh:55
 msgid "unknown"
 msgstr "nepoznat"
 
-#: big-mount/usr/lib/big-mount/cli.sh:249
+#: big-mount/usr/lib/big-mount/cli.sh:271
 msgid "system"
 msgstr "sustav"
 
-#: big-mount/usr/lib/big-mount/cli.sh:254
+#: big-mount/usr/lib/big-mount/cli.sh:276
 msgid "other"
 msgstr "drugo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:267
-#: big-mount/usr/lib/big-mount/cli.sh:551
+#: big-mount/usr/lib/big-mount/cli.sh:289
+#: big-mount/usr/lib/big-mount/cli.sh:573
 #: big-mount/usr/lib/big-mount/drive-diag.sh:289
-#: big-mount/usr/lib/big-mount/drive.sh:242
+#: big-mount/usr/lib/big-mount/drive.sh:192
 msgid "Device"
 msgstr "Uređaj"
 
-#: big-mount/usr/lib/big-mount/cli.sh:268
-#: big-mount/usr/lib/big-mount/cli.sh:552
-#: big-mount/usr/lib/big-mount/drive.sh:256
+#: big-mount/usr/lib/big-mount/cli.sh:290
+#: big-mount/usr/lib/big-mount/cli.sh:574
+#: big-mount/usr/lib/big-mount/drive.sh:206
 msgid "Filesystem"
 msgstr "Datotečni sustav"
 
-#: big-mount/usr/lib/big-mount/cli.sh:270
-#: big-mount/usr/lib/big-mount/cli.sh:553
-#: big-mount/usr/lib/big-mount/drive.sh:260
+#: big-mount/usr/lib/big-mount/cli.sh:292
+#: big-mount/usr/lib/big-mount/cli.sh:575
+#: big-mount/usr/lib/big-mount/drive.sh:210
 msgid "Mounted at"
 msgstr "Montiran u"
 
-#: big-mount/usr/lib/big-mount/cli.sh:271
+#: big-mount/usr/lib/big-mount/cli.sh:293
 msgid "Folder"
 msgstr "Mapa"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
+#: big-mount/usr/lib/big-mount/cli.sh:295
 msgid "Writable, but not by your user"
 msgstr "Dopušta pisanje, ali ne vašem korisničkom računu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
-#: big-mount/usr/lib/big-mount/drive.sh:259
+#: big-mount/usr/lib/big-mount/cli.sh:295
+#: big-mount/usr/lib/big-mount/drive.sh:209
 msgid "Status"
 msgstr "Stanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:277
-#: big-mount/usr/lib/big-mount/cli.sh:919
+#: big-mount/usr/lib/big-mount/cli.sh:299
+#: big-mount/usr/lib/big-mount/cli.sh:941
 msgid "How to solve:"
 msgstr "Kako riješiti:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:281
+#: big-mount/usr/lib/big-mount/cli.sh:303
 msgid "Attention: the filesystem has recorded errors. Copy important files elsewhere and check it soon."
 msgstr "Pozor: datotečni sustav zabilježio je pogreške. Kopirajte važne datoteke drugamo i uskoro ga provjerite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:284
+#: big-mount/usr/lib/big-mount/cli.sh:306
 msgid "Attention: the drive that holds this device reported errors since the computer was started. Copy important files elsewhere and check the drive."
 msgstr "Pozor: disk na kojem se nalazi ovaj uređaj prijavio je pogreške od pokretanja računala. Kopirajte važne datoteke drugamo i provjerite disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:356
+#: big-mount/usr/lib/big-mount/cli.sh:378
 msgid "To see the errors of the drive: bigmount --diagnose %s"
 msgstr "Za prikaz pogrešaka diska: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:358
-#: big-mount/usr/lib/big-mount/cli.sh:947
+#: big-mount/usr/lib/big-mount/cli.sh:380
+#: big-mount/usr/lib/big-mount/cli.sh:969
 msgid "Technical details:"
 msgstr "Tehničke pojedinosti:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 #: big-mount/usr/lib/big-mount/drive-tui.sh:87
 msgid "DEVICE"
 msgstr "UREĐAJ"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "LABEL"
 msgstr "OZNAKA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "SIZE"
 msgstr "VELIČINA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "FS"
 msgstr "VRSTA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MANAGED BY"
 msgstr "UPRAVLJA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MOUNTED AT"
 msgstr "MONTIRAN U"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "STATE"
 msgstr "STANJE"
 
-#: big-mount/usr/lib/big-mount/cli.sh:384
+#: big-mount/usr/lib/big-mount/cli.sh:406
 msgid "not mounted"
 msgstr "nije montiran"
 
-#: big-mount/usr/lib/big-mount/cli.sh:386
+#: big-mount/usr/lib/big-mount/cli.sh:408
 msgid "in use by the system"
 msgstr "koristi ga sustav"
 
-#: big-mount/usr/lib/big-mount/cli.sh:388
+#: big-mount/usr/lib/big-mount/cli.sh:410
 msgid "READ-ONLY"
 msgstr "SAMO ZA ČITANJE"
 
-#: big-mount/usr/lib/big-mount/cli.sh:390
+#: big-mount/usr/lib/big-mount/cli.sh:412
 msgid "read and write"
 msgstr "čitanje i pisanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:392
+#: big-mount/usr/lib/big-mount/cli.sh:414
 msgid "no write permission"
 msgstr "nema dopuštenja za pisanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:406
+#: big-mount/usr/lib/big-mount/cli.sh:428
 msgid "Storage devices"
 msgstr "Uređaji za pohranu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:420
+#: big-mount/usr/lib/big-mount/cli.sh:442
 msgid "To find out why a device cannot be written to, run: bigmount --diagnose DEVICE"
 msgstr "Da biste saznali zašto na uređaj nije moguće pisati, pokrenite: bigmount --diagnose DEVICE"
 
-#: big-mount/usr/lib/big-mount/cli.sh:422
+#: big-mount/usr/lib/big-mount/cli.sh:444
 msgid "Environment"
 msgstr "Okruženje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:425
+#: big-mount/usr/lib/big-mount/cli.sh:447
 msgid "present: automount disabled"
 msgstr "prisutno: automatsko montiranje isključeno"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
+#: big-mount/usr/lib/big-mount/cli.sh:448
 msgid "available"
 msgstr "dostupno"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
-#: big-mount/usr/lib/big-mount/cli.sh:895
+#: big-mount/usr/lib/big-mount/cli.sh:448
+#: big-mount/usr/lib/big-mount/cli.sh:917
 msgid "not available"
 msgstr "nije dostupno"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "installed"
 msgstr "instalirano"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "missing"
 msgstr "nedostaje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "readable"
 msgstr "čitljiv"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "not readable (fewer details for errors)"
 msgstr "nije čitljiv (manje pojedinosti o pogreškama)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:432
+#: big-mount/usr/lib/big-mount/cli.sh:454
 msgid "kernel log"
 msgstr "zapisnik jezgre"
 
-#: big-mount/usr/lib/big-mount/cli.sh:468
+#: big-mount/usr/lib/big-mount/cli.sh:490
 msgid "Also mounted at %s"
 msgstr "Montiran je i u %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:469
+#: big-mount/usr/lib/big-mount/cli.sh:491
 msgid "Another device is mounted inside it: %s"
 msgstr "U njemu je montiran drugi uređaj: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:470
+#: big-mount/usr/lib/big-mount/cli.sh:492
 msgid "A swap file on it is in use: %s"
 msgstr "Datoteka za izmjenu (swap) na njemu je u uporabi: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:471
+#: big-mount/usr/lib/big-mount/cli.sh:493
 msgid "It is in use as swap space"
 msgstr "Koristi se kao prostor za izmjenu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:472
+#: big-mount/usr/lib/big-mount/cli.sh:494
 msgid "A disk image stored on it is attached: %s"
 msgstr "Slika diska pohranjena na njemu je priključena: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:473
+#: big-mount/usr/lib/big-mount/cli.sh:495
 msgid "It is used by %s (encryption, LVM or RAID)"
 msgstr "Koristi ga %s (šifriranje, LVM ili RAID)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:474
+#: big-mount/usr/lib/big-mount/cli.sh:496
 msgid "Also mounted inside an isolated environment (a container or a sandboxed service): %s"
 msgstr "Montiran je i unutar izoliranog okruženja (kontejnera ili izolirane usluge): %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:503
+#: big-mount/usr/lib/big-mount/cli.sh:525
 msgid "A container or a sandboxed service has its own mount of this device (see below). Unmounting it here does not release the device while that mount exists."
 msgstr "Kontejner ili izolirana usluga ima vlastito montiranje ovog uređaja (pogledajte niže). Odmontiranje ovdje ne oslobađa uređaj dok to montiranje postoji."
 
-#: big-mount/usr/lib/big-mount/cli.sh:504
+#: big-mount/usr/lib/big-mount/cli.sh:526
 msgid "Stop that container or service first. Big-Mount waits for it before saying the device can be disconnected."
 msgstr "Najprije zaustavite taj kontejner ili uslugu. Big-Mount čeka na to prije nego što javi da se uređaj može odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:528
 msgid "No program is using it, but the system still is (see below)."
 msgstr "Ne koristi ga nijedan program, ali ga sustav još koristi (pogledajte niže)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:507
+#: big-mount/usr/lib/big-mount/cli.sh:529
 msgid "Resolve the item listed below, then try again."
 msgstr "Riješite stavku navedenu niže, a zatim pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:509
+#: big-mount/usr/lib/big-mount/cli.sh:531
 msgid "None of your programs is using it. A system service or a program of another user may be holding it, or it was released a moment ago."
 msgstr "Ne koristi ga nijedan vaš program. Možda ga drži usluga sustava ili program drugog korisnika, ili je upravo oslobođen."
 
-#: big-mount/usr/lib/big-mount/cli.sh:510
+#: big-mount/usr/lib/big-mount/cli.sh:532
 msgid "Try again. If it is still busy, show the programs of all users."
 msgstr "Pokušajte ponovno. Ako je i dalje zauzet, prikažite programe svih korisnika."
 
-#: big-mount/usr/lib/big-mount/cli.sh:516
+#: big-mount/usr/lib/big-mount/cli.sh:538
 msgid "%s has a file open for writing on this device."
 msgstr "%s ima datoteku otvorenu za pisanje na ovom uređaju."
 
-#: big-mount/usr/lib/big-mount/cli.sh:517
+#: big-mount/usr/lib/big-mount/cli.sh:539
 msgid "Let it finish, or cancel the operation in that program, then try again."
 msgstr "Pričekajte da završi ili otkažite radnju u tom programu, a zatim pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:518
+#: big-mount/usr/lib/big-mount/cli.sh:540
 msgid "A terminal is open in a folder of this device."
 msgstr "U mapi ovog uređaja otvoren je terminal."
 
-#: big-mount/usr/lib/big-mount/cli.sh:519
+#: big-mount/usr/lib/big-mount/cli.sh:541
 msgid "Type cd in that terminal, or close it, then try again."
 msgstr "Upišite cd u tom terminalu ili ga zatvorite, a zatim pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:520
+#: big-mount/usr/lib/big-mount/cli.sh:542
 msgid "%s is showing or reading files of this device."
 msgstr "%s prikazuje ili čita datoteke ovog uređaja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:521
+#: big-mount/usr/lib/big-mount/cli.sh:543
 msgid "Close the window or tab that shows the device, then try again."
 msgstr "Zatvorite prozor ili karticu koja prikazuje uređaj, a zatim pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:522
+#: big-mount/usr/lib/big-mount/cli.sh:544
 msgid "The file indexer is reading this device."
 msgstr "Indeksator datoteka čita ovaj uređaj."
 
-#: big-mount/usr/lib/big-mount/cli.sh:523
+#: big-mount/usr/lib/big-mount/cli.sh:545
 msgid "It usually finishes in a moment: try again shortly."
 msgstr "Obično završi za trenutak: uskoro pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:524
+#: big-mount/usr/lib/big-mount/cli.sh:546
 msgid "%s is running inside a folder of this device."
 msgstr "%s se izvodi unutar mape ovog uređaja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:525
-#: big-mount/usr/lib/big-mount/cli.sh:527
+#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:549
 msgid "Close that program, then try again."
 msgstr "Zatvorite taj program, a zatim pokušajte ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:526
+#: big-mount/usr/lib/big-mount/cli.sh:548
 msgid "%s is using files on this device."
 msgstr "%s koristi datoteke na ovom uređaju."
 
-#: big-mount/usr/lib/big-mount/cli.sh:543
+#: big-mount/usr/lib/big-mount/cli.sh:565
 msgid "In use"
 msgstr "U uporabi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:569
 msgid "%s is still in use"
 msgstr "%s je još u uporabi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:557
+#: big-mount/usr/lib/big-mount/cli.sh:579
 msgid "Programs using it:"
 msgstr "Programi koji ga koriste:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Application"
 msgstr "Aplikacija"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "process"
 msgstr "proces"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
+#: big-mount/usr/lib/big-mount/cli.sh:581
 msgid "User"
 msgstr "Korisnik"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Activity"
 msgstr "Aktivnost"
 
-#: big-mount/usr/lib/big-mount/cli.sh:577
+#: big-mount/usr/lib/big-mount/cli.sh:599
 msgid "Also keeping it busy:"
 msgstr "Zauzetim ga drže i:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:603
 msgid "An open file does not necessarily mean that something is being copied."
 msgstr "Otvorena datoteka ne znači nužno da se nešto kopira."
 
-#: big-mount/usr/lib/big-mount/cli.sh:608
+#: big-mount/usr/lib/big-mount/cli.sh:630
 msgid "%s is not in use"
 msgstr "%s nije u uporabi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:610
+#: big-mount/usr/lib/big-mount/cli.sh:632
 msgid "No program and nothing in the system is using it. It can be unmounted."
 msgstr "Ne koristi ga nijedan program ni išta u sustavu. Može se odmontirati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:612
+#: big-mount/usr/lib/big-mount/cli.sh:634
 msgid "None of your programs is using %s"
 msgstr "Nijedan vaš program ne koristi %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:614
+#: big-mount/usr/lib/big-mount/cli.sh:636
 msgid "No program of yours, no other mount and no other device is using it. It can probably be unmounted. Programs of other users and of the system are only visible to an administrator."
 msgstr "Ne koristi ga nijedan vaš program, nijedno drugo montiranje ni drugi uređaj. Vjerojatno se može odmontirati. Programi drugih korisnika i sustava vidljivi su samo administratoru."
 
-#: big-mount/usr/lib/big-mount/cli.sh:643
+#: big-mount/usr/lib/big-mount/cli.sh:665
 msgid "The device was disconnected or replaced during the operation. Nothing else was done."
 msgstr "Uređaj je odspojen ili zamijenjen tijekom radnje. Ništa drugo nije učinjeno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:702
+#: big-mount/usr/lib/big-mount/cli.sh:724
 msgid "%s was mounted again at %s"
 msgstr "%s ponovno je montiran u %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:718
+#: big-mount/usr/lib/big-mount/cli.sh:740
 msgid "%s: the encrypted volume could not be locked"
 msgstr "%s: šifrirani volumen nije bilo moguće zaključati"
 
-#: big-mount/usr/lib/big-mount/cli.sh:760
+#: big-mount/usr/lib/big-mount/cli.sh:782
 msgid "They do not start again by themselves when the device comes back."
 msgstr "Ne pokreću se ponovno sami kada se uređaj vrati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:762
+#: big-mount/usr/lib/big-mount/cli.sh:784
 msgid "They start again by themselves when the device is mounted again."
 msgstr "Ponovno se pokreću sami kada se uređaj ponovno montira."
 
-#: big-mount/usr/lib/big-mount/cli.sh:805
-#: big-mount/usr/lib/big-mount/drive.sh:478
+#: big-mount/usr/lib/big-mount/cli.sh:827
+#: big-mount/usr/lib/big-mount/drive.sh:428
 msgid "Another removal of this drive is in progress. Nothing was done."
 msgstr "U tijeku je drugo uklanjanje ovog diska. Ništa nije učinjeno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:843
 msgid "Device removed safely. It can be disconnected now."
 msgstr "Uređaj je sigurno uklonjen. Sada se može odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:823
-#: big-mount/usr/lib/big-mount/drive.sh:497
+#: big-mount/usr/lib/big-mount/cli.sh:845
+#: big-mount/usr/lib/big-mount/drive.sh:447
 msgid "Unmounted. Everything was written to the device."
 msgstr "Odmontirano. Sve je zapisano na uređaj."
 
-#: big-mount/usr/lib/big-mount/cli.sh:835
+#: big-mount/usr/lib/big-mount/cli.sh:857
 msgid "These programs can be asked to close (unsaved changes in them may be lost):"
 msgstr "Od ovih se programa može zatražiti da se zatvore (nespremljene promjene u njima mogu se izgubiti):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close them"
 msgstr "Zatvori ih"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
-#: big-mount/usr/lib/big-mount/cli.sh:1145
-#: big-mount/usr/lib/big-mount/cli.sh:1296
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1372
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
+#: big-mount/usr/lib/big-mount/cli.sh:1167
+#: big-mount/usr/lib/big-mount/cli.sh:1318
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1394
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Cancel"
 msgstr "Odustani"
 
-#: big-mount/usr/lib/big-mount/cli.sh:842
+#: big-mount/usr/lib/big-mount/cli.sh:864
 msgid "Still running: %s"
 msgstr "Još se izvodi: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:845
-#: big-mount/usr/lib/big-mount/drive.sh:502
+#: big-mount/usr/lib/big-mount/cli.sh:867
+#: big-mount/usr/lib/big-mount/drive.sh:452
 msgid "These services use the device and will be stopped when it is unmounted:"
 msgstr "Ove usluge koriste uređaj i bit će zaustavljene kada se on odmontira:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
 msgid "Stop them and continue"
 msgstr "Zaustavi ih i nastavi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:855
+#: big-mount/usr/lib/big-mount/cli.sh:877
 msgid "Nothing was done. Run again with --assume-yes to stop them."
 msgstr "Ništa nije učinjeno. Pokrenite ponovno s --assume-yes da biste ih zaustavili."
 
-#: big-mount/usr/lib/big-mount/cli.sh:859
+#: big-mount/usr/lib/big-mount/cli.sh:881
 msgid "Unmounted, but powering the drive off failed (%s). Wait a moment before disconnecting it."
 msgstr "Odmontirano, ali isključivanje diska nije uspjelo (%s). Pričekajte trenutak prije nego što ga odspojite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:860
-#: big-mount/usr/lib/big-mount/drive.sh:499
+#: big-mount/usr/lib/big-mount/cli.sh:882
+#: big-mount/usr/lib/big-mount/drive.sh:449
 msgid "Refused: this drive holds the running system (%s)."
 msgstr "Odbijeno: na ovom se disku nalazi pokrenuti sustav (%s)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:861
-#: big-mount/usr/lib/big-mount/drive.sh:500
+#: big-mount/usr/lib/big-mount/cli.sh:883
+#: big-mount/usr/lib/big-mount/drive.sh:450
 msgid "Permission to unmount was not granted."
 msgstr "Dopuštenje za odmontiranje nije odobreno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:862
+#: big-mount/usr/lib/big-mount/cli.sh:884
 msgid "Unmounted, but the drive is still in use (%s), so it was not powered off."
 msgstr "Odmontirano, ali disk je još u uporabi (%s), pa nije isključen."
 
-#: big-mount/usr/lib/big-mount/cli.sh:863
+#: big-mount/usr/lib/big-mount/cli.sh:885
 msgid "Unmounted. This drive cannot be powered off by the computer; it can be disconnected now."
 msgstr "Odmontirano. Računalo ne može isključiti ovaj disk; sada se može odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:866
-#: big-mount/usr/lib/big-mount/drive.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:888
+#: big-mount/usr/lib/big-mount/drive.sh:456
 msgid "Could not unmount: %s"
 msgstr "Nije moguće odmontirati: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "The drive reports errors"
 msgstr "Disk prijavljuje pogreške"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "No drive errors found"
 msgstr "Nisu pronađene pogreške diska"
 
-#: big-mount/usr/lib/big-mount/cli.sh:890
-#: big-mount/usr/lib/big-mount/cli.sh:973
+#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:995
 msgid "Drive"
 msgstr "Disk"
 
-#: big-mount/usr/lib/big-mount/cli.sh:891
+#: big-mount/usr/lib/big-mount/cli.sh:913
 #: big-mount/usr/lib/big-mount/drive-diag.sh:288
-#: big-mount/usr/lib/big-mount/drive.sh:241
+#: big-mount/usr/lib/big-mount/drive.sh:191
 msgid "Connection"
 msgstr "Veza"
 
-#: big-mount/usr/lib/big-mount/cli.sh:893
+#: big-mount/usr/lib/big-mount/cli.sh:915
 msgid "no problem reported"
 msgstr "nije prijavljen nikakav problem"
 
-#: big-mount/usr/lib/big-mount/cli.sh:894
+#: big-mount/usr/lib/big-mount/cli.sh:916
 msgid "the drive predicts its own failure"
 msgstr "disk predviđa vlastiti kvar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:900
+#: big-mount/usr/lib/big-mount/cli.sh:922
 msgid "SMART status"
 msgstr "Stanje SMART"
 
-#: big-mount/usr/lib/big-mount/cli.sh:903
+#: big-mount/usr/lib/big-mount/cli.sh:925
 msgid "Since the computer was started, the system recorded no read, write or connection errors for this drive."
 msgstr "Od pokretanja računala sustav nije zabilježio nikakve pogreške čitanja, pisanja ni veze za ovaj disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:905
+#: big-mount/usr/lib/big-mount/cli.sh:927
 msgid "The kernel log cannot be read by your user, so recent errors of this drive cannot be checked."
 msgstr "Vaš korisnički račun ne može čitati zapisnik jezgre, pa nedavne pogreške ovog diska nije moguće provjeriti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:909
+#: big-mount/usr/lib/big-mount/cli.sh:931
 msgid "Problems found:"
 msgstr "Pronađeni problemi:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:934
 #: big-mount/usr/lib/big-mount/drive-diag.sh:228
 msgid "The drive itself reports that it is failing (SMART)."
 msgstr "Sam disk prijavljuje da otkazuje (SMART)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:915
+#: big-mount/usr/lib/big-mount/cli.sh:937
 #: big-mount/usr/lib/big-mount/drive-diag.sh:235
 msgid "Since the computer was started, the connection was slowed down after errors."
 msgstr "Od pokretanja računala veza je usporena nakon pogrešaka."
 
-#: big-mount/usr/lib/big-mount/cli.sh:921
+#: big-mount/usr/lib/big-mount/cli.sh:943
 msgid "Check the data and power cables of the drive, or try another SATA port."
 msgstr "Provjerite podatkovni kabel i kabel napajanja diska ili pokušajte s drugim SATA priključkom."
 
-#: big-mount/usr/lib/big-mount/cli.sh:922
+#: big-mount/usr/lib/big-mount/cli.sh:944
 msgid "An SSD that fails like this may lock itself in a protection mode: it seems to accept writing, but keeps nothing. Installers then cannot create partitions, and erased partitions come back. The drive's own Secure Erase can bring it back to work, but it erases everything on it."
 msgstr "SSD koji ovako otkazuje može se zaključati u zaštitni način rada: čini se da prihvaća pisanje, ali ništa ne zadržava. Instalacijski programi tada ne mogu stvoriti particije, a obrisane se particije vraćaju. Vlastita naredba Secure Erase diska može ga vratiti u rad, ali briše sve što je na njemu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:923
+#: big-mount/usr/lib/big-mount/cli.sh:945
 msgid "If the errors come back, replace the drive."
 msgstr "Ako se pogreške vrate, zamijenite disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:950
+#: big-mount/usr/lib/big-mount/cli.sh:972
 msgid "Secure Erase is available for this drive: bigmount --secure-erase %s"
 msgstr "Za ovaj disk dostupan je Secure Erase: bigmount --secure-erase %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:957
+#: big-mount/usr/lib/big-mount/cli.sh:979
 msgid "Secure Erase works on a whole drive, not on a partition."
 msgstr "Secure Erase radi na cijelom disku, a ne na particiji."
 
-#: big-mount/usr/lib/big-mount/cli.sh:958
+#: big-mount/usr/lib/big-mount/cli.sh:980
 msgid "The kernel gives this drive no sequence number, so another drive connected under the same name could not be told apart from it."
 msgstr "Jezgra ovom disku ne dodjeljuje redni broj, pa se drugi disk priključen pod istim imenom ne bi mogao razlikovati od njega."
 
-#: big-mount/usr/lib/big-mount/cli.sh:959
+#: big-mount/usr/lib/big-mount/cli.sh:981
 msgid "It holds the operating system that is running now. Start the computer from a live USB drive to erase it."
 msgstr "Na njemu se nalazi operacijski sustav koji se upravo izvodi. Da biste ga obrisali, pokrenite računalo s live USB memorije."
 
-#: big-mount/usr/lib/big-mount/cli.sh:960
+#: big-mount/usr/lib/big-mount/cli.sh:982
 msgid "Secure Erase is only offered for drives connected inside the computer, not through USB."
 msgstr "Secure Erase nudi se samo za diskove priključene unutar računala, a ne preko USB-a."
 
-#: big-mount/usr/lib/big-mount/cli.sh:961
+#: big-mount/usr/lib/big-mount/cli.sh:983
 msgid "Secure Erase is only available for SATA drives."
 msgstr "Secure Erase dostupan je samo za SATA diskove."
 
-#: big-mount/usr/lib/big-mount/cli.sh:962
+#: big-mount/usr/lib/big-mount/cli.sh:984
 msgid "This drive does not support Secure Erase."
 msgstr "Ovaj disk ne podržava Secure Erase."
 
-#: big-mount/usr/lib/big-mount/cli.sh:963
+#: big-mount/usr/lib/big-mount/cli.sh:985
 msgid "A security password is set on this drive. Remove it first, in the firmware setup (BIOS) or with the tool of the manufacturer."
 msgstr "Na ovom je disku postavljena sigurnosna lozinka. Najprije je uklonite u postavkama firmvera (BIOS) ili alatom proizvođača."
 
-#: big-mount/usr/lib/big-mount/cli.sh:964
+#: big-mount/usr/lib/big-mount/cli.sh:986
 msgid "This drive cannot be erased."
 msgstr "Ovaj disk nije moguće obrisati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:972
+#: big-mount/usr/lib/big-mount/cli.sh:994
 msgid "Erase the whole drive"
 msgstr "Obriši cijeli disk"
 
-#: big-mount/usr/lib/big-mount/cli.sh:974
+#: big-mount/usr/lib/big-mount/cli.sh:996
 msgid "The drive will erase itself completely, with its own Secure Erase command. Every partition and every file on it will be lost for good. This cannot be undone."
 msgstr "Disk će se potpuno obrisati vlastitom naredbom Secure Erase. Sve particije i sve datoteke na njemu bit će trajno izgubljene. To se ne može poništiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:982
+#: big-mount/usr/lib/big-mount/cli.sh:1004
 msgid "These partitions will be lost:"
 msgstr "Ove će particije biti izgubljene:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:986
+#: big-mount/usr/lib/big-mount/cli.sh:1008
 msgid "The drive announces that erasing takes more than 8 hours."
 msgstr "Disk najavljuje da brisanje traje dulje od 8 sati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:992
+#: big-mount/usr/lib/big-mount/cli.sh:1014
 msgid "Afterwards an empty %s partition table is written and read back, to check that the drive keeps what is written again."
 msgstr "Nakon toga zapisuje se prazna particijska tablica %s i ponovno se čita kako bi se provjerilo da disk opet zadržava ono što se na njega zapiše."
 
-#: big-mount/usr/lib/big-mount/cli.sh:994
+#: big-mount/usr/lib/big-mount/cli.sh:1016
 msgid "Use it to bring back an SSD that no longer keeps what is written, or before giving a drive away. It is not a repair: if the drive fails again, replace it."
 msgstr "Koristite ga da biste vratili u rad SSD koji više ne zadržava ono što se na njega zapiše ili prije nego što disk nekome date. To nije popravak: ako disk ponovno zakaže, zamijenite ga."
 
-#: big-mount/usr/lib/big-mount/cli.sh:995
+#: big-mount/usr/lib/big-mount/cli.sh:1017
 msgid "The computer may have to sleep for a moment first."
 msgstr "Računalo će možda najprije morati nakratko prijeći u stanje spavanja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:996
+#: big-mount/usr/lib/big-mount/cli.sh:1018
 msgid "The administrator password will be requested."
 msgstr "Zatražit će se administratorska lozinka."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1001
+#: big-mount/usr/lib/big-mount/cli.sh:1023
 msgid "The drive is locked against erasing"
 msgstr "Disk je zaključan za brisanje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1004
+#: big-mount/usr/lib/big-mount/cli.sh:1026
 msgid "When the computer starts, its firmware locks the security commands of the drives (they are frozen). Sleeping once usually unlocks them."
 msgstr "Pri pokretanju računala njegov firmver zaključava sigurnosne naredbe diskova (zamrznute su). Jedan prelazak u stanje spavanja obično ih otključava."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1006
+#: big-mount/usr/lib/big-mount/cli.sh:1028
 msgid "The computer will sleep and wake up by itself after about 20 seconds."
 msgstr "Računalo će prijeći u stanje spavanja i samo se probuditi nakon otprilike 20 sekundi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1008
+#: big-mount/usr/lib/big-mount/cli.sh:1030
 msgid "The computer will go to sleep. Wake it up with the power button, and unlock the session if asked: the erase continues afterwards."
 msgstr "Računalo će prijeći u stanje spavanja. Probudite ga tipkom za uključivanje i otključajte sesiju ako se to zatraži: brisanje se zatim nastavlja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1016
+#: big-mount/usr/lib/big-mount/cli.sh:1038
 msgid "Unable to erase the drive"
 msgstr "Nije moguće obrisati disk"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1020
+#: big-mount/usr/lib/big-mount/cli.sh:1042
 msgid "Drive erased"
 msgstr "Disk je obrisan"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1023
+#: big-mount/usr/lib/big-mount/cli.sh:1045
 msgid "The drive was erased and keeps what is written again. It now has an empty %s partition table: you can install a system or create partitions on it."
 msgstr "Disk je obrisan i ponovno zadržava ono što se na njega zapiše. Sada ima praznu particijsku tablicu %s: na njega možete instalirati sustav ili stvoriti particije."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1025
+#: big-mount/usr/lib/big-mount/cli.sh:1047
 msgid "It failed once: keep a copy of what you store on it, and replace it if the errors come back."
 msgstr "Već je jednom zakazao: čuvajte kopiju onoga što na njemu pohranjujete i zamijenite ga ako se pogreške vrate."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1028
+#: big-mount/usr/lib/big-mount/cli.sh:1050
 msgid "The drive is still locked"
 msgstr "Disk je još zaključan"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1030
+#: big-mount/usr/lib/big-mount/cli.sh:1052
 msgid "The drive is still locked against erasing. Nothing was erased."
 msgstr "Disk je još zaključan za brisanje. Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1031
+#: big-mount/usr/lib/big-mount/cli.sh:1053
 msgid "Some computers lock the drives again when they wake up. Try once more, or erase the drive in another computer."
 msgstr "Neka računala pri buđenju ponovno zaključaju diskove. Pokušajte još jednom ili obrišite disk na drugom računalu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1032
+#: big-mount/usr/lib/big-mount/cli.sh:1054
 msgid "If the computer supports hot-plugging SATA drives, disconnecting and connecting the drive while the computer is on also unlocks it."
 msgstr "Ako računalo podržava priključivanje SATA diskova tijekom rada, odspajanje i ponovno priključivanje diska dok je računalo uključeno također ga otključava."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1037
+#: big-mount/usr/lib/big-mount/cli.sh:1059
 msgid "Drive erased, not verified"
 msgstr "Disk je obrisan, ali nije provjeren"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1039
+#: big-mount/usr/lib/big-mount/cli.sh:1061
 msgid "The drive was erased, but writing a new partition table failed (%s), so it could not be checked."
 msgstr "Disk je obrisan, ali zapisivanje nove particijske tablice nije uspjelo (%s), pa ga nije bilo moguće provjeriti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1041
+#: big-mount/usr/lib/big-mount/cli.sh:1063
 msgid "Create a partition table with KDE Partition Manager, and check that it is still there after a restart."
 msgstr "Stvorite particijsku tablicu programom KDE Partition Manager i provjerite je li još ondje nakon ponovnog pokretanja."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1044
-#: big-mount/usr/lib/big-mount/cli.sh:1049
+#: big-mount/usr/lib/big-mount/cli.sh:1066
+#: big-mount/usr/lib/big-mount/cli.sh:1071
 msgid "The drive is failing"
 msgstr "Disk otkazuje"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1046
+#: big-mount/usr/lib/big-mount/cli.sh:1068
 msgid "The drive accepted the erase command, but its old contents are still there: it no longer does what it is told. Replace it."
 msgstr "Disk je prihvatio naredbu za brisanje, ali njegov je stari sadržaj još ondje: više ne radi ono što mu se naredi. Zamijenite ga."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1051
+#: big-mount/usr/lib/big-mount/cli.sh:1073
 msgid "The drive was erased, but it still does not keep what is written. Replace it."
 msgstr "Disk je obrisan, ali i dalje ne zadržava ono što se na njega zapiše. Zamijenite ga."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1055
+#: big-mount/usr/lib/big-mount/cli.sh:1077
 msgid "The drive is still in use. Nothing was erased."
 msgstr "Disk je još u uporabi. Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1056
+#: big-mount/usr/lib/big-mount/cli.sh:1078
 msgid "It holds the operating system that is running now. Nothing was erased."
 msgstr "Na njemu se nalazi operacijski sustav koji se upravo izvodi. Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1057
+#: big-mount/usr/lib/big-mount/cli.sh:1079
 msgid "Permission was not granted. Nothing was erased."
 msgstr "Dopuštenje nije odobreno. Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1060
+#: big-mount/usr/lib/big-mount/cli.sh:1082
 msgid "The drive could not be erased."
 msgstr "Disk nije bilo moguće obrisati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1081
+#: big-mount/usr/lib/big-mount/cli.sh:1103
 #: big-mount/usr/lib/big-mount/drive-erase.sh:56
 msgid "bigmount: Secure Erase works on a whole drive: name the drive itself (%s)"
 msgstr "bigmount: Secure Erase radi na cijelom disku: navedite sam disk (%s)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1091
+#: big-mount/usr/lib/big-mount/cli.sh:1113
 msgid "bigmount: --secure-erase asks for confirmation and needs a terminal"
 msgstr "bigmount: --secure-erase traži potvrdu i treba terminal"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1095
+#: big-mount/usr/lib/big-mount/cli.sh:1117
 #: big-mount/usr/lib/big-mount/drive-erase.sh:213
 msgid "Another operation on this drive is in progress. Nothing was done."
 msgstr "U tijeku je druga radnja na ovom disku. Ništa nije učinjeno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1110
+#: big-mount/usr/lib/big-mount/cli.sh:1132
 msgid "To confirm, type the name of the drive (%s):"
 msgstr "Za potvrdu upišite naziv diska (%s):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1112
-#: big-mount/usr/lib/big-mount/cli.sh:1127
+#: big-mount/usr/lib/big-mount/cli.sh:1134
+#: big-mount/usr/lib/big-mount/cli.sh:1149
 #: big-mount/usr/lib/big-mount/drive-erase.sh:159
 msgid "Nothing was erased."
 msgstr "Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1118
+#: big-mount/usr/lib/big-mount/cli.sh:1140
 #: big-mount/usr/lib/big-mount/drive-erase.sh:79
 #: big-mount/usr/lib/big-mount/drive-erase.sh:128
 #: big-mount/usr/lib/big-mount/drive-erase.sh:201
 #: big-mount/usr/lib/big-mount/drive-erase.sh:204
 #: big-mount/usr/lib/big-mount/drive-erase.sh:221
-#: big-mount/usr/lib/big-mount/lib.sh:1339
+#: big-mount/usr/lib/big-mount/lib.sh:1356
 msgid "The drive was disconnected or replaced. Nothing was erased."
 msgstr "Disk je odspojen ili zamijenjen. Ništa nije obrisano."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1129
+#: big-mount/usr/lib/big-mount/cli.sh:1151
 msgid "These services use the drive and will be stopped:"
 msgstr "Ove usluge koriste disk i bit će zaustavljene:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1145
+#: big-mount/usr/lib/big-mount/cli.sh:1167
 msgid "Sleep now"
 msgstr "Uspavaj sada"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1152
+#: big-mount/usr/lib/big-mount/cli.sh:1174
 msgid "Erasing %s. Do not turn off the computer or disconnect the drive."
 msgstr "Brisanje diska %s. Ne isključujte računalo i ne odspajajte disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1158
+#: big-mount/usr/lib/big-mount/cli.sh:1180
 msgid "Without a graphical session, run it as administrator: sudo bigmount --secure-erase DISK"
 msgstr "Bez grafičke sesije pokrenite ga kao administrator: sudo bigmount --secure-erase DISK"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1226
-#: big-mount/usr/lib/big-mount/cli.sh:1236
-#: big-mount/usr/lib/big-mount/cli.sh:1244
+#: big-mount/usr/lib/big-mount/cli.sh:1201
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1248
+#: big-mount/usr/lib/big-mount/cli.sh:1258
+#: big-mount/usr/lib/big-mount/cli.sh:1266
 msgid "Storage diagnostics"
 msgstr "Dijagnostika pohrane"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
+#: big-mount/usr/lib/big-mount/cli.sh:1201
 msgid "No storage device to diagnose was found."
 msgstr "Nije pronađen nijedan uređaj za pohranu koji bi se mogao dijagnosticirati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1236
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1258
 msgid "Choose a device:"
 msgstr "Odaberite uređaj:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1203
-#: big-mount/usr/lib/big-mount/cli.sh:1206
+#: big-mount/usr/lib/big-mount/cli.sh:1225
+#: big-mount/usr/lib/big-mount/cli.sh:1228
 msgid "Unable to access storage device"
 msgstr "Nije moguće pristupiti uređaju za pohranu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1226
 msgid "Big-Mount could not identify this storage device. It may have been disconnected or become temporarily unavailable."
 msgstr "Big-Mount nije mogao prepoznati ovaj uređaj za pohranu. Možda je odspojen ili je privremeno nedostupan."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1205
+#: big-mount/usr/lib/big-mount/cli.sh:1227
 msgid "If you disconnected it, connect it again and choose Try again."
 msgstr "Ako ste ga odspojili, ponovno ga priključite i odaberite Pokušaj ponovno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "Try again"
 msgstr "Pokušaj ponovno"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1213
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1268
-#: big-mount/usr/lib/big-mount/cli.sh:1361
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1235
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1290
+#: big-mount/usr/lib/big-mount/cli.sh:1383
 msgid "Technical details"
 msgstr "Tehničke pojedinosti"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 #: big-mount/usr/lib/big-mount/ui.sh:241
 msgid "Close"
 msgstr "Zatvori"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1226
+#: big-mount/usr/lib/big-mount/cli.sh:1248
 msgid "This folder is not on a local storage device."
 msgstr "Ova mapa nije na lokalnom uređaju za pohranu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1254
+#: big-mount/usr/lib/big-mount/cli.sh:1276
 msgid "Check the drive…"
 msgstr "Provjeri disk…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1257
+#: big-mount/usr/lib/big-mount/cli.sh:1279
 msgid "Safely remove…"
 msgstr "Sigurno ukloni…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1283
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1305
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "How to solve"
 msgstr "Kako riješiti"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1304
+#: big-mount/usr/lib/big-mount/cli.sh:1326
 msgid "Another operation on this drive is in progress. Try again when it finishes."
 msgstr "U tijeku je druga radnja na ovom disku. Pokušajte ponovno kada završi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "You can now write to this device."
 msgstr "Sada možete pisati na ovaj uređaj."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1324
+#: big-mount/usr/lib/big-mount/cli.sh:1346
 msgid "Unable to fix the device"
 msgstr "Nije moguće popraviti uređaj"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1325
+#: big-mount/usr/lib/big-mount/cli.sh:1347
 msgid "Nothing was changed on the device. See the technical details for more information."
 msgstr "Na uređaju ništa nije promijenjeno. Više informacija potražite u tehničkim pojedinostima."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "Device is busy"
 msgstr "Uređaj je zauzet"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "More options…"
 msgstr "Više mogućnosti…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Refresh the list"
 msgstr "Osvježi popis"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Show technical details"
 msgstr "Prikaži tehničke pojedinosti"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1355
+#: big-mount/usr/lib/big-mount/cli.sh:1377
 msgid "Close the listed programs…"
 msgstr "Zatvori navedene programe…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1356
+#: big-mount/usr/lib/big-mount/cli.sh:1378
 msgid "Show programs of all users (administrator)"
 msgstr "Prikaži programe svih korisnika (administrator)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "What do you want to do?"
 msgstr "Što želite učiniti?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1365
+#: big-mount/usr/lib/big-mount/cli.sh:1387
 msgid "Close these programs?"
 msgstr "Zatvoriti ove programe?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1367
+#: big-mount/usr/lib/big-mount/cli.sh:1389
 msgid "They will be asked to close, as when you close their windows. Unsaved changes in them may be lost: if possible, close them yourself instead."
 msgstr "Od njih će se zatražiti da se zatvore, kao kada zatvorite njihove prozore. Nespremljene promjene u njima mogu se izgubiti: ako je moguće, radije ih sami zatvorite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1369
+#: big-mount/usr/lib/big-mount/cli.sh:1391
 msgid "These will not be closed:"
 msgstr "Ovi se neće zatvoriti:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close programs"
 msgstr "Zatvori programe"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1401
+#: big-mount/usr/lib/big-mount/cli.sh:1423
 msgid "Writing pending data to the device. Do not disconnect it yet."
 msgstr "Zapisivanje podataka na čekanju na uređaj. Nemojte ga još odspajati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "Safely remove"
 msgstr "Sigurno ukloni"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
+#: big-mount/usr/lib/big-mount/cli.sh:1428
 msgid "This folder is not on a removable storage device."
 msgstr "Ova mapa nije na izmjenjivom uređaju za pohranu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "The removal of this drive is already in progress."
 msgstr "Uklanjanje ovog diska već je u tijeku."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1421
-#: big-mount/usr/lib/big-mount/cli.sh:1424
-#: big-mount/usr/lib/big-mount/cli.sh:1433
+#: big-mount/usr/lib/big-mount/cli.sh:1443
+#: big-mount/usr/lib/big-mount/cli.sh:1446
+#: big-mount/usr/lib/big-mount/cli.sh:1455
 msgid "Safe to disconnect"
 msgstr "Može se sigurno odspojiti"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1422
+#: big-mount/usr/lib/big-mount/cli.sh:1444
 msgid "Successfully unmounted and powered off. You can disconnect it now."
 msgstr "Uspješno odmontirano i isključeno. Sada ga možete odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1425
+#: big-mount/usr/lib/big-mount/cli.sh:1447
 msgid "Successfully unmounted. You can disconnect it now."
 msgstr "Uspješno odmontirano. Sada ga možete odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1427
+#: big-mount/usr/lib/big-mount/cli.sh:1449
 msgid "Device unmounted"
 msgstr "Uređaj je odmontiran"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1450
 msgid "All pending data was written and its filesystems were unmounted."
 msgstr "Svi podaci na čekanju zapisani su, a njegovi datotečni sustavi odmontirani."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1434
+#: big-mount/usr/lib/big-mount/cli.sh:1456
 msgid "Successfully unmounted. This drive cannot be powered off by the computer, but you can disconnect it now."
 msgstr "Uspješno odmontirano. Računalo ne može isključiti ovaj disk, ali sada ga možete odspojiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1441
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 #: big-mount/usr/lib/big-mount/drive-erase.sh:235
 msgid "Services use this device"
 msgstr "Ovaj uređaj koriste usluge"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1442
+#: big-mount/usr/lib/big-mount/cli.sh:1464
 msgid "Removing it will stop these services:"
 msgstr "Uklanjanje će zaustaviti ove usluge:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Stop them and remove"
 msgstr "Zaustavi ih i ukloni"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1452
-#: big-mount/usr/lib/big-mount/cli.sh:1467
+#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1489
 msgid "Unable to power off device"
 msgstr "Nije moguće isključiti uređaj"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1453
+#: big-mount/usr/lib/big-mount/cli.sh:1475
 msgid "It was unmounted, but powering it off failed. Wait a moment before disconnecting it."
 msgstr "Odmontiran je, ali isključivanje nije uspjelo. Pričekajte trenutak prije nego što ga odspojite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1457
+#: big-mount/usr/lib/big-mount/cli.sh:1479
 msgid "Unable to remove device"
 msgstr "Nije moguće ukloniti uređaj"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1458
+#: big-mount/usr/lib/big-mount/cli.sh:1480
 msgid "It holds the operating system that is running now."
 msgstr "Na njemu se nalazi operacijski sustav koji se upravo izvodi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1462
-#: big-mount/usr/lib/big-mount/cli.sh:1476
+#: big-mount/usr/lib/big-mount/cli.sh:1484
+#: big-mount/usr/lib/big-mount/cli.sh:1498
 msgid "Unable to unmount device"
 msgstr "Nije moguće odmontirati uređaj"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1485
 msgid "Permission was not granted. The device remains mounted."
 msgstr "Dopuštenje nije odobreno. Uređaj ostaje montiran."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1468
+#: big-mount/usr/lib/big-mount/cli.sh:1490
 msgid "Its filesystems were unmounted, but the drive is still in use, so it was not powered off. Do not disconnect it yet."
 msgstr "Njegovi su datotečni sustavi odmontirani, ali disk je još u uporabi, pa nije isključen. Nemojte ga još odspajati."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1473
+#: big-mount/usr/lib/big-mount/cli.sh:1495
 msgid "Device disconnected"
 msgstr "Uređaj je odspojen"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1496
 msgid "The device was disconnected before the removal finished. If files were being written to it, check them when you connect it again."
 msgstr "Uređaj je odspojen prije završetka uklanjanja. Ako su se na njega zapisivale datoteke, provjerite ih kada ga ponovno priključite."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1477
+#: big-mount/usr/lib/big-mount/cli.sh:1499
 msgid "It remains mounted. Nothing was forced."
 msgstr "Ostaje montiran. Ništa nije učinjeno prisilno."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1523
+#: big-mount/usr/lib/big-mount/cli.sh:1545
 msgid "%s: %s"
 msgstr "%s: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1526
+#: big-mount/usr/lib/big-mount/cli.sh:1548
 msgid "This drive reported serious problems. Copy your files to another drive before trying any repair."
 msgstr "Ovaj je disk prijavio ozbiljne probleme. Kopirajte datoteke na drugi disk prije bilo kakvog pokušaja popravka."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1528
+#: big-mount/usr/lib/big-mount/cli.sh:1550
 msgid "This drive reported problems. Copy what matters to another place."
 msgstr "Ovaj je disk prijavio probleme. Kopirajte ono što je važno na drugo mjesto."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1531
+#: big-mount/usr/lib/big-mount/cli.sh:1553
 msgid "Big-Mount shows what was found and how to rescue the files without writing to the drive."
 msgstr "Big-Mount prikazuje što je pronađeno i kako spasiti datoteke bez pisanja na disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "A drive needs attention"
 msgstr "Disk zahtijeva pozornost"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "Open Big-Mount"
 msgstr "Otvori Big-Mount"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1571
+#: big-mount/usr/lib/big-mount/cli.sh:1593
 msgid "Device: %s\\nFilesystem: %s\\nPossible reason: %s"
 msgstr "Uređaj: %s\\nDatotečni sustav: %s\\nMogući razlog: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "View details"
 msgstr "Prikaži pojedinosti"
 
@@ -1410,7 +1465,7 @@ msgid "Commands such as 'bigmount --diagnose' do not diagnose anything and may p
 msgstr "Naredbe poput 'bigmount --diagnose' ništa ne dijagnosticiraju i mogu ispisati pogreške dopuštenja. Ažurirajte paket big-mount."
 
 #: big-mount/usr/lib/big-mount/doctor.sh:143
-#: big-mount/usr/lib/big-mount/drive.sh:692
+#: big-mount/usr/lib/big-mount/drive.sh:642
 msgid "Big-Mount"
 msgstr "Big-Mount"
 
@@ -1453,7 +1508,7 @@ msgstr "Nedostaje datoteka paketa: %s"
 
 #: big-mount/usr/lib/big-mount/doctor.sh:183
 #: big-mount/usr/lib/big-mount/doctor.sh:195
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Reinstall the big-mount package."
 msgstr "Ponovno instalirajte paket big-mount."
 
@@ -1489,271 +1544,267 @@ msgstr "Instalirana inačica (%s) novija je od one u repozitoriju (%s: %s)"
 msgid "The obsolete package big-mount-git is also installed"
 msgstr "Instaliran je i zastarjeli paket big-mount-git"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:232
+#: big-mount/usr/lib/big-mount/doctor.sh:233
 msgid "Boot service (big-mount.service)"
 msgstr "Usluga pokretanja (big-mount.service)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:234
+#: big-mount/usr/lib/big-mount/doctor.sh:235
 msgid "/etc/bigmountall-no exists: mounting at boot is disabled on purpose"
 msgstr "/etc/bigmountall-no postoji: montiranje pri pokretanju namjerno je isključeno"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:246
+#: big-mount/usr/lib/big-mount/doctor.sh:247
 msgid "Enabled at boot"
 msgstr "Omogućena pri pokretanju"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Not found by systemd"
 msgstr "systemd je nije pronašao"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Not enabled at boot (%s)"
 msgstr "Nije omogućena pri pokretanju (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Enable it: sudo systemctl enable big-mount"
 msgstr "Omogućite je: sudo systemctl enable big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:251
+#: big-mount/usr/lib/big-mount/doctor.sh:252
 msgid "Ran in this boot"
 msgstr "Izvršena pri ovom pokretanju"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:253
+#: big-mount/usr/lib/big-mount/doctor.sh:254
 msgid "State in this boot: %s (%s)"
 msgstr "Stanje pri ovom pokretanju: %s (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:254
+#: big-mount/usr/lib/big-mount/doctor.sh:255
 msgid "See: journalctl -b -u big-mount"
 msgstr "Pogledajte: journalctl -b -u big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:257
+#: big-mount/usr/lib/big-mount/doctor.sh:258
 msgid "The unit is replaced by %s"
 msgstr "Jedinicu zamjenjuje %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:258
+#: big-mount/usr/lib/big-mount/doctor.sh:259
 msgid "A copy in /etc/systemd/system overrides the package: remove it unless it is intended."
 msgstr "Kopija u /etc/systemd/system nadjačava paket: uklonite je ako nije namjerna."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:260
+#: big-mount/usr/lib/big-mount/doctor.sh:261
 msgid "Drop-in files change the unit: %s"
 msgstr "Drop-in datoteke mijenjaju jedinicu: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:270
+#: big-mount/usr/lib/big-mount/doctor.sh:272
 msgid "Partitions handled by Big-Mount at boot: %d"
 msgstr "Particije kojima Big-Mount upravlja pri pokretanju: %d"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:271
+#: big-mount/usr/lib/big-mount/doctor.sh:273
 msgid "Failed at boot"
 msgstr "Nije uspjelo pri pokretanju"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:272
+#: big-mount/usr/lib/big-mount/doctor.sh:274
 msgid "Mounted read-only at boot"
 msgstr "Montirano samo za čitanje pri pokretanju"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:278
+#: big-mount/usr/lib/big-mount/doctor.sh:291
 msgid "Configuration: PERMISSIONS=%s"
 msgstr "Konfiguracija: PERMISSIONS=%s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:279
-msgid "Configuration: unknown PERMISSIONS value, shared is used"
-msgstr "Konfiguracija: nepoznata vrijednost PERMISSIONS, koristi se shared"
-
-#: big-mount/usr/lib/big-mount/doctor.sh:287
+#: big-mount/usr/lib/big-mount/doctor.sh:297
 msgid "Warnings in the journal of this boot"
 msgstr "Upozorenja u dnevniku ovog pokretanja"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:290
+#: big-mount/usr/lib/big-mount/doctor.sh:300
 msgid "The journal is not readable by this user: boot messages not checked"
 msgstr "Ovaj korisnik ne može čitati dnevnik: poruke pokretanja nisu provjerene"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:296
+#: big-mount/usr/lib/big-mount/doctor.sh:306
 msgid "Desktop session"
 msgstr "Sesija radne površine"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:297
+#: big-mount/usr/lib/big-mount/doctor.sh:307
 msgid "Session: %s, desktop: %s, language: %s"
 msgstr "Sesija: %s, radna površina: %s, jezik: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "copying files off a drive"
 msgstr "kopiranje datoteka s diska"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "SMART details"
 msgstr "SMART pojedinosti"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "disk images"
 msgstr "slike diskova"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "lost partitions"
 msgstr "izgubljene particije"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "search by content"
 msgstr "pretraga po sadržaju"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:303
+#: big-mount/usr/lib/big-mount/doctor.sh:313
 msgid "Drive manager, %s: %s"
 msgstr "Upravitelj diskova, %s: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:304
+#: big-mount/usr/lib/big-mount/doctor.sh:314
 msgid "Drive manager, %s: %s is not installed"
 msgstr "Upravitelj diskova, %s: %s nije instaliran"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:307
+#: big-mount/usr/lib/big-mount/doctor.sh:317
 msgid "Application and dialogs: GTK 4 and libadwaita"
 msgstr "Aplikacija i dijalozi: GTK 4 i libadwaita"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:308
+#: big-mount/usr/lib/big-mount/doctor.sh:318
 msgid "The application and the dialogs need gtk4, libadwaita 1.5 or later and python-gobject: bigmount --gui-drive cannot open and questions are asked in the terminal. bigmount --drive works without them"
 msgstr "Aplikacija i dijalozi trebaju gtk4, libadwaita 1.5 ili noviju i python-gobject: bigmount --gui-drive se ne može otvoriti, a pitanja se postavljaju u terminalu. bigmount --drive radi i bez njih"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:310
+#: big-mount/usr/lib/big-mount/doctor.sh:320
 msgid "Notifications: notify-send"
 msgstr "Obavijesti: notify-send"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "notify-send (libnotify) is not installed: no notifications"
 msgstr "notify-send (libnotify) nije instaliran: nema obavijesti"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "Install libnotify."
 msgstr "Instalirajte libnotify."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:314
+#: big-mount/usr/lib/big-mount/doctor.sh:324
 msgid "No session D-Bus: notifications cannot be shown"
 msgstr "Nema D-Bus sesije: obavijesti se ne mogu prikazati"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:319
+#: big-mount/usr/lib/big-mount/doctor.sh:329
 msgid "The read-only notifier is off (it can be turned on in the menu of the application)"
 msgstr "Obavještavač o uređajima samo za čitanje je isključen (može se uključiti u izborniku aplikacije)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:321
+#: big-mount/usr/lib/big-mount/doctor.sh:331
 msgid "The read-only notifier is running"
 msgstr "Obavještavač o uređajima samo za čitanje je pokrenut"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "The read-only notifier is on but not running"
 msgstr "Obavještavač o uređajima samo za čitanje je uključen, ali nije pokrenut"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "It starts at the next login."
 msgstr "Pokrenut će se pri sljedećoj prijavi."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:334
+#: big-mount/usr/lib/big-mount/doctor.sh:344
 msgid "Storage stack"
 msgstr "Podsustav za pohranu"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:345
+#: big-mount/usr/lib/big-mount/doctor.sh:355
 msgid "Missing program: %s"
 msgstr "Nedostaje program: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:346
+#: big-mount/usr/lib/big-mount/doctor.sh:356
 msgid "Install the dependencies of big-mount (util-linux, udisks2, lsof, glib2)."
 msgstr "Instalirajte zavisnosti paketa big-mount (util-linux, udisks2, lsof, glib2)."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:349
+#: big-mount/usr/lib/big-mount/doctor.sh:359
 msgid "UDisks2 answers on the system D-Bus"
 msgstr "UDisks2 odgovara na D-Busu sustava"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "UDisks2 does not answer on the system D-Bus"
 msgstr "UDisks2 ne odgovara na D-Busu sustava"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "Plasma and Big-Mount cannot mount or remove devices. Check: systemctl status udisks2"
 msgstr "Plasma i Big-Mount ne mogu montirati ni uklanjati uređaje. Provjerite: systemctl status udisks2"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:355
+#: big-mount/usr/lib/big-mount/doctor.sh:365
 msgid "Polkit knows the action of Big-Mount"
 msgstr "Polkit poznaje radnju Big-Mounta"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "Polkit does not know org.biglinux.big-mount.inspect-processes"
 msgstr "Polkit ne poznaje org.biglinux.big-mount.inspect-processes"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "'Show programs of all users' will not work. Reinstall the big-mount package."
 msgstr "'Prikaži programe svih korisnika' neće raditi. Ponovno instalirajte paket big-mount."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:361
+#: big-mount/usr/lib/big-mount/doctor.sh:371
 msgid "Kernel log readable (needed to explain read-only devices)"
 msgstr "Zapisnik jezgre je čitljiv (potreban za objašnjenje uređaja samo za čitanje)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:363
+#: big-mount/usr/lib/big-mount/doctor.sh:373
 msgid "Kernel log not readable by this user: read-only causes are explained with fewer details"
 msgstr "Ovaj korisnik ne može čitati zapisnik jezgre: uzroci uređaja samo za čitanje objašnjavaju se s manje pojedinosti"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:376
+#: big-mount/usr/lib/big-mount/doctor.sh:386
 msgid "%s: %s, %s, removable"
 msgstr "%s: %s, %s, izmjenjiv"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:378
+#: big-mount/usr/lib/big-mount/doctor.sh:388
 msgid "%s: %s, %s, internal"
 msgstr "%s: %s, %s, unutarnji"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:382
+#: big-mount/usr/lib/big-mount/doctor.sh:392
 msgid "The kernel has no /sys/block entry for it"
 msgstr "Jezgra za njega nema unos u /sys/block"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:384
+#: big-mount/usr/lib/big-mount/doctor.sh:394
 msgid "UDisks2 does not know this device: Plasma and Big-Mount cannot manage it"
 msgstr "UDisks2 ne poznaje ovaj uređaj: Plasma i Big-Mount njime ne mogu upravljati"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:391
+#: big-mount/usr/lib/big-mount/doctor.sh:401
 msgid "%s: the drive reports problems (%s)"
 msgstr "%s: disk prijavljuje probleme (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:392
+#: big-mount/usr/lib/big-mount/doctor.sh:402
 msgid "For details: bigmount --diagnose %s"
 msgstr "Za pojedinosti: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:403
+#: big-mount/usr/lib/big-mount/doctor.sh:413
 msgid "NVMe controller /dev/%s: storage %s"
 msgstr "NVMe upravljač /dev/%s: pohrana %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "Mounted read-only: %s"
 msgstr "Montirano samo za čitanje: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "To know why: bigmount --diagnose DEVICE"
 msgstr "Za uzrok: bigmount --diagnose DEVICE"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:424
+#: big-mount/usr/lib/big-mount/doctor.sh:434
 msgid "Outside Big-Mount (for reference)"
 msgstr "Izvan Big-Mounta (za informaciju)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:430
+#: big-mount/usr/lib/big-mount/doctor.sh:440
 msgid "Settings files that do not belong to you (Plasma cannot save them, so settings seem to reset)"
 msgstr "Datoteke postavki koje vam ne pripadaju (Plasma ih ne može spremiti, pa se čini da se postavke vraćaju na zadano)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:431
+#: big-mount/usr/lib/big-mount/doctor.sh:441
 msgid "Usually left by a graphical program run with sudo. An administrator can give them back with chown."
 msgstr "Obično ih ostavi grafički program pokrenut sa sudo. Administrator vam ih može vratiti naredbom chown."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:433
+#: big-mount/usr/lib/big-mount/doctor.sh:443
 msgid "All your settings files belong to you"
 msgstr "Sve vaše datoteke postavki pripadaju vama"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:440
+#: big-mount/usr/lib/big-mount/doctor.sh:450
 msgid "Keep the system consistent: update everything at once (sudo pacman -Syu), never only some packages."
 msgstr "Održavajte sustav usklađenim: ažurirajte sve odjednom (sudo pacman -Syu), nikada samo neke pakete."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:453
+#: big-mount/usr/lib/big-mount/doctor.sh:463
 msgid "Big-Mount check (nothing is changed; labels, serial numbers, UUIDs and personal paths are left out)"
 msgstr "Provjera Big-Mounta (ništa se ne mijenja; oznake, serijski brojevi, UUID-ovi i osobne putanje izostavljeni su)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:463
+#: big-mount/usr/lib/big-mount/doctor.sh:473
 msgid "Result: %s, %s."
 msgstr "Rezultat: %s, %s."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:464
+#: big-mount/usr/lib/big-mount/doctor.sh:474
 msgid "Big-Mount and the storage stack look healthy."
 msgstr "Big-Mount i podsustav za pohranu izgledaju ispravno."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:465
+#: big-mount/usr/lib/big-mount/doctor.sh:475
 msgid "To report a problem, attach this output: bigmount --doctor > big-mount-report.txt"
 msgstr "Da biste prijavili problem, priložite ovaj ispis: bigmount --doctor > big-mount-report.txt"
 
@@ -1847,7 +1898,7 @@ msgstr "TestDisk nije instaliran (paket testdisk)."
 #: big-mount/usr/lib/big-mount/drive-copy.sh:119
 #: big-mount/usr/lib/big-mount/drive-copy.sh:433
 #: big-mount/usr/lib/big-mount/drive-recovery.sh:676
-#: big-mount/usr/lib/big-mount/drive.sh:608
+#: big-mount/usr/lib/big-mount/drive.sh:558
 msgid "Permission was not granted."
 msgstr "Dopuštenje nije odobreno."
 
@@ -2194,12 +2245,12 @@ msgid "Log:"
 msgstr "Zapisnik:"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:239
+#: big-mount/usr/lib/big-mount/drive.sh:189
 msgid "Serial number"
 msgstr "Serijski broj"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:255
+#: big-mount/usr/lib/big-mount/drive.sh:205
 msgid "Label"
 msgstr "Oznaka"
 
@@ -2379,7 +2430,7 @@ msgstr "Nepoznato"
 
 #: big-mount/usr/lib/big-mount/drive-detect.sh:342
 #: big-mount/usr/lib/big-mount/drive-diag.sh:292
-#: big-mount/usr/lib/big-mount/drive.sh:245
+#: big-mount/usr/lib/big-mount/drive.sh:195
 msgid "Health"
 msgstr "Zdravlje"
 
@@ -2481,12 +2532,12 @@ msgid "The drive already replaced damaged sectors with spare ones."
 msgstr "Disk je već zamijenio oštećene sektore rezervnima."
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:286
-#: big-mount/usr/lib/big-mount/drive.sh:236
+#: big-mount/usr/lib/big-mount/drive.sh:186
 msgid "Type"
 msgstr "Vrsta"
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:287
-#: big-mount/usr/lib/big-mount/drive.sh:240
+#: big-mount/usr/lib/big-mount/drive.sh:190
 msgid "Capacity"
 msgstr "Kapacitet"
 
@@ -2756,298 +2807,298 @@ msgstr "Datoteke se mogu normalno čitati: izlistajte ih i odaberite što ćete 
 msgid "The files cannot be opened normally: search for them by content."
 msgstr "Datoteke se ne mogu normalno otvoriti: potražite ih po sadržaju."
 
-#: big-mount/usr/lib/big-mount/drive.sh:112
+#: big-mount/usr/lib/big-mount/drive.sh:62
 msgid "Usage: bigmount --drive [COMMAND] [OPTIONS]"
 msgstr "Uporaba: bigmount --drive [NAREDBA] [OPCIJE]"
 
-#: big-mount/usr/lib/big-mount/drive.sh:113
+#: big-mount/usr/lib/big-mount/drive.sh:63
 msgid "Without a command: the interactive manager (needs a terminal)."
 msgstr "Bez naredbe: interaktivni upravitelj (treba terminal)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:115
+#: big-mount/usr/lib/big-mount/drive.sh:65
 msgid "storage devices and what is known about their health"
 msgstr "uređaji za pohranu i ono što se zna o njihovu zdravlju"
 
-#: big-mount/usr/lib/big-mount/drive.sh:116
+#: big-mount/usr/lib/big-mount/drive.sh:66
 msgid "everything known about one drive"
 msgstr "sve što se zna o jednom disku"
 
-#: big-mount/usr/lib/big-mount/drive.sh:117
+#: big-mount/usr/lib/big-mount/drive.sh:67
 msgid "which drive a device, folder or UUID is"
 msgstr "kojem disku pripada uređaj, mapa ili UUID"
 
-#: big-mount/usr/lib/big-mount/drive.sh:118
+#: big-mount/usr/lib/big-mount/drive.sh:68
 msgid "explain its state; --smart also reads SMART (asks for a password)"
 msgstr "objašnjava njegovo stanje; --smart čita i SMART (traži lozinku)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:119
+#: big-mount/usr/lib/big-mount/drive.sh:69
 msgid "mount a volume without changing it (the default)"
 msgstr "montira volumen bez mijenjanja (zadano)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:120
+#: big-mount/usr/lib/big-mount/drive.sh:70
 msgid "also block writing on the device itself (asks for a password)"
 msgstr "blokira i pisanje na samom uređaju (traži lozinku)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:121
+#: big-mount/usr/lib/big-mount/drive.sh:71
 msgid "unmount first if it is mounted with writing enabled"
 msgstr "najprije odmontira ako je montiran s omogućenim pisanjem"
 
-#: big-mount/usr/lib/big-mount/drive.sh:122
+#: big-mount/usr/lib/big-mount/drive.sh:72
 msgid "mount with writing enabled (refused on a drive at risk)"
 msgstr "montira s omogućenim pisanjem (odbija se na ugroženom disku)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:123
+#: big-mount/usr/lib/big-mount/drive.sh:73
 msgid "unmount one volume safely; a whole drive: all of its volumes"
 msgstr "sigurno odmontira jedan volumen; cijeli disk: sve njegove volumene"
 
-#: big-mount/usr/lib/big-mount/drive.sh:124
+#: big-mount/usr/lib/big-mount/drive.sh:74
 msgid "unmount everything on the drive and power it off"
 msgstr "odmontira sve na disku i isključuje ga"
 
-#: big-mount/usr/lib/big-mount/drive.sh:125
+#: big-mount/usr/lib/big-mount/drive.sh:75
 msgid "also stop the services that use it (asked first in the window)"
 msgstr "zaustavlja i usluge koje ga koriste (u prozoru se prethodno pita)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:126
+#: big-mount/usr/lib/big-mount/drive.sh:76
 msgid "which programs keep a volume busy, and which of them may be closed"
 msgstr "koji programi drže volumen zauzetim i koji se od njih smiju zatvoriti"
 
-#: big-mount/usr/lib/big-mount/drive.sh:127
+#: big-mount/usr/lib/big-mount/drive.sh:77
 msgid "ask your programs that keep it busy to close (never the system, never one that is writing)"
 msgstr "traži od vaših programa koji ga drže zauzetim da se zatvore (nikada sustav, nikada program koji piše)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:128
+#: big-mount/usr/lib/big-mount/drive.sh:78
 msgid "block or allow writing on the device (asks for a password)"
 msgstr "blokira ili dopušta pisanje na uređaju (traži lozinku)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:129
+#: big-mount/usr/lib/big-mount/drive.sh:79
 msgid "unlock an encrypted volume"
 msgstr "otključava šifrirani volumen"
 
-#: big-mount/usr/lib/big-mount/drive.sh:130
+#: big-mount/usr/lib/big-mount/drive.sh:80
 msgid "where files can be copied to"
 msgstr "kamo se datoteke mogu kopirati"
 
-#: big-mount/usr/lib/big-mount/drive.sh:131
+#: big-mount/usr/lib/big-mount/drive.sh:81
 msgid "copy files in the background and follow the progress"
 msgstr "kopira datoteke u pozadini i prati napredak"
 
-#: big-mount/usr/lib/big-mount/drive.sh:132
+#: big-mount/usr/lib/big-mount/drive.sh:82
 msgid "copy only this file or folder of the source (repeatable)"
 msgstr "kopira samo ovu datoteku ili mapu izvora (može se ponavljati)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:133
+#: big-mount/usr/lib/big-mount/drive.sh:83
 msgid "copy the items listed in FILE, separated by NUL"
 msgstr "kopira stavke navedene u FILE, odvojene znakom NUL"
 
-#: big-mount/usr/lib/big-mount/drive.sh:134
+#: big-mount/usr/lib/big-mount/drive.sh:84
 msgid "copy found files out of the folder of that search"
 msgstr "kopira pronađene datoteke iz mape te pretrage"
 
-#: big-mount/usr/lib/big-mount/drive.sh:135
+#: big-mount/usr/lib/big-mount/drive.sh:85
 msgid "files that already exist: keep them (default), keep them aside, replace them"
 msgstr "datoteke koje već postoje: zadržati (zadano), zamijeniti uz čuvanje starih, zamijeniti"
 
-#: big-mount/usr/lib/big-mount/drive.sh:136
+#: big-mount/usr/lib/big-mount/drive.sh:86
 msgid "how to check the result (full reads the source again)"
 msgstr "način provjere rezultata (full ponovno čita izvor)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:137
+#: big-mount/usr/lib/big-mount/drive.sh:87
 msgid "set aside a file that does not advance for N seconds (default 90, 0: never)"
 msgstr "odgađa datoteku koja ne napreduje N sekundi (zadano 90, 0: nikada)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:138
+#: big-mount/usr/lib/big-mount/drive.sh:88
 msgid "limit the reading speed"
 msgstr "ograničava brzinu čitanja"
 
-#: big-mount/usr/lib/big-mount/drive.sh:139
+#: big-mount/usr/lib/big-mount/drive.sh:89
 msgid "measure the total first (auto: not on a drive at risk)"
 msgstr "najprije mjeri ukupnu količinu (auto: ne na ugroženom disku)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:140
+#: big-mount/usr/lib/big-mount/drive.sh:90
 msgid "accept a destination on the same physical disk"
 msgstr "prihvaća odredište na istom fizičkom disku"
 
-#: big-mount/usr/lib/big-mount/drive.sh:141
+#: big-mount/usr/lib/big-mount/drive.sh:91
 msgid "accept a drive at risk that is mounted with writing enabled"
 msgstr "prihvaća ugroženi disk koji je montiran s omogućenim pisanjem"
 
-#: big-mount/usr/lib/big-mount/drive.sh:142
+#: big-mount/usr/lib/big-mount/drive.sh:92
 msgid "accept a destination on a drive with critical alerts"
 msgstr "prihvaća odredište na disku s kritičnim upozorenjima"
 
-#: big-mount/usr/lib/big-mount/drive.sh:143
+#: big-mount/usr/lib/big-mount/drive.sh:93
 msgid "start and return, the copy continues in the background"
 msgstr "pokreće i vraća se, kopiranje se nastavlja u pozadini"
 
-#: big-mount/usr/lib/big-mount/drive.sh:144
+#: big-mount/usr/lib/big-mount/drive.sh:94
 msgid "copies and images, running and past"
 msgstr "kopije i slike, aktivne i prošle"
 
-#: big-mount/usr/lib/big-mount/drive.sh:145
+#: big-mount/usr/lib/big-mount/drive.sh:95
 msgid "progress of one of them"
 msgstr "napredak jednog od njih"
 
-#: big-mount/usr/lib/big-mount/drive.sh:146
+#: big-mount/usr/lib/big-mount/drive.sh:96
 msgid "stop it safely (it can be resumed later)"
 msgstr "sigurno ga zaustavlja (može se nastaviti kasnije)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:147
+#: big-mount/usr/lib/big-mount/drive.sh:97
 msgid "continue it, also after a shutdown; optionally try what was set aside"
 msgstr "nastavlja ga, i nakon isključivanja računala; po želji ponovno pokušava odgođeno"
 
-#: big-mount/usr/lib/big-mount/drive.sh:148
+#: big-mount/usr/lib/big-mount/drive.sh:98
 msgid "report of a drive or of a copy (--output FILE [--replace])"
 msgstr "izvješće o disku ili kopiji (--output FILE [--replace])"
 
-#: big-mount/usr/lib/big-mount/drive.sh:149
+#: big-mount/usr/lib/big-mount/drive.sh:99
 msgid "which ways of recovering files can be used on it, and which is advised"
 msgstr "koji se načini oporavka datoteka mogu na njemu koristiti i koji se preporučuje"
 
-#: big-mount/usr/lib/big-mount/drive.sh:150
+#: big-mount/usr/lib/big-mount/drive.sh:100
 msgid "make a disk image with GNU ddrescue"
 msgstr "izrađuje sliku diska programom GNU ddrescue"
 
-#: big-mount/usr/lib/big-mount/drive.sh:151
+#: big-mount/usr/lib/big-mount/drive.sh:101
 msgid "read the partition table with TestDisk; --search also looks for lost ones. Nothing is changed"
 msgstr "čita particijsku tablicu programom TestDisk; --search traži i izgubljene particije. Ništa se ne mijenja"
 
-#: big-mount/usr/lib/big-mount/drive.sh:152
+#: big-mount/usr/lib/big-mount/drive.sh:102
 msgid "list the files that exist in a folder, by type (not deleted ones)"
 msgstr "izlistava datoteke koje postoje u mapi, po vrsti (ne izbrisane)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:153
+#: big-mount/usr/lib/big-mount/drive.sh:103
 msgid "search for files by content with PhotoRec"
 msgstr "traži datoteke po sadržaju programom PhotoRec"
 
-#: big-mount/usr/lib/big-mount/drive.sh:154
+#: big-mount/usr/lib/big-mount/drive.sh:104
 msgid "only these types: photos,videos,documents,audio,archives (default: all)"
 msgstr "samo ove vrste: photos,videos,documents,audio,archives (zadano: sve)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:155
+#: big-mount/usr/lib/big-mount/drive.sh:105
 msgid "what a search found"
 msgstr "što je pretraga pronašla"
 
-#: big-mount/usr/lib/big-mount/drive.sh:156
+#: big-mount/usr/lib/big-mount/drive.sh:106
 msgid "whether Secure Erase can be used on a drive, and what would be lost"
 msgstr "može li se na disku koristiti Secure Erase i što bi se izgubilo"
 
-#: big-mount/usr/lib/big-mount/drive.sh:157
+#: big-mount/usr/lib/big-mount/drive.sh:107
 msgid "machine-readable output"
 msgstr "strojno čitljiv ispis"
 
-#: big-mount/usr/lib/big-mount/drive.sh:158
+#: big-mount/usr/lib/big-mount/drive.sh:108
 msgid "say what would be done, change nothing"
 msgstr "kaže što bi se učinilo, ne mijenja ništa"
 
-#: big-mount/usr/lib/big-mount/drive.sh:159
+#: big-mount/usr/lib/big-mount/drive.sh:109
 msgid "TARGET is a device (/dev/sdb1) or a folder inside a mounted device."
 msgstr "TARGET je uređaj (/dev/sdb1) ili mapa unutar montiranog uređaja."
 
-#: big-mount/usr/lib/big-mount/drive.sh:200
+#: big-mount/usr/lib/big-mount/drive.sh:150
 msgid "bigmount: more than one device has this UUID: %s. Name the device."
 msgstr "bigmount: više uređaja ima ovaj UUID: %s. Navedite uređaj."
 
-#: big-mount/usr/lib/big-mount/drive.sh:222
+#: big-mount/usr/lib/big-mount/drive.sh:172
 msgid "The list of devices could not be read."
 msgstr "Popis uređaja nije bilo moguće pročitati."
 
-#: big-mount/usr/lib/big-mount/drive.sh:237
+#: big-mount/usr/lib/big-mount/drive.sh:187
 msgid "Manufacturer"
 msgstr "Proizvođač"
 
-#: big-mount/usr/lib/big-mount/drive.sh:238
+#: big-mount/usr/lib/big-mount/drive.sh:188
 msgid "Model"
 msgstr "Model"
 
-#: big-mount/usr/lib/big-mount/drive.sh:243
+#: big-mount/usr/lib/big-mount/drive.sh:193
 msgid "Partition table"
 msgstr "Particijska tablica"
 
-#: big-mount/usr/lib/big-mount/drive.sh:257
+#: big-mount/usr/lib/big-mount/drive.sh:207
 msgid "Size"
 msgstr "Veličina"
 
-#: big-mount/usr/lib/big-mount/drive.sh:264
+#: big-mount/usr/lib/big-mount/drive.sh:214
 msgid "Space"
 msgstr "Prostor"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "Writing"
 msgstr "Pisanje"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "blocked on the device"
 msgstr "blokirano na uređaju"
 
-#: big-mount/usr/lib/big-mount/drive.sh:377
+#: big-mount/usr/lib/big-mount/drive.sh:327
 msgid "smartctl is not installed (package smartmontools), so SMART details cannot be read."
 msgstr "smartctl nije instaliran (paket smartmontools), pa se SMART pojedinosti ne mogu pročitati."
 
-#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:332
 msgid "Permission to read SMART was not granted."
 msgstr "Dopuštenje za čitanje SMART podataka nije odobreno."
 
-#: big-mount/usr/lib/big-mount/drive.sh:383
+#: big-mount/usr/lib/big-mount/drive.sh:333
 #: big-mount/usr/lib/big-mount/drive-tui.sh:120
 msgid "The drive did not report SMART data. Many USB adapters do not pass it through."
 msgstr "Disk nije prijavio SMART podatke. Mnogi USB prilagodnici ih ne prosljeđuju."
 
-#: big-mount/usr/lib/big-mount/drive.sh:406
+#: big-mount/usr/lib/big-mount/drive.sh:356
 msgid "Mounted read-only at %s"
 msgstr "Montiran samo za čitanje u %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:407
+#: big-mount/usr/lib/big-mount/drive.sh:357
 msgid "Mounted at %s"
 msgstr "Montiran u %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:409
+#: big-mount/usr/lib/big-mount/drive.sh:359
 msgid "Writing is also blocked on the device itself until it is disconnected."
 msgstr "Pisanje je blokirano i na samom uređaju dok se ne odspoji."
 
-#: big-mount/usr/lib/big-mount/drive.sh:432
-#: big-mount/usr/lib/big-mount/drive.sh:596
-#: big-mount/usr/lib/big-mount/drive.sh:616
+#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:546
+#: big-mount/usr/lib/big-mount/drive.sh:566
 msgid "Name a device, such as /dev/sdb1."
 msgstr "Navedite uređaj, primjerice /dev/sdb1."
 
-#: big-mount/usr/lib/big-mount/drive.sh:504
+#: big-mount/usr/lib/big-mount/drive.sh:454
 msgid "Nothing was done. Use bigmount --unmount to confirm stopping them."
 msgstr "Ništa nije učinjeno. Upotrijebite bigmount --unmount da biste potvrdili njihovo zaustavljanje."
 
-#: big-mount/usr/lib/big-mount/drive.sh:602
+#: big-mount/usr/lib/big-mount/drive.sh:552
 msgid "Writing is now blocked on this device until it is disconnected."
 msgstr "Pisanje na ovaj uređaj sada je blokirano dok se ne odspoji."
 
-#: big-mount/usr/lib/big-mount/drive.sh:603
+#: big-mount/usr/lib/big-mount/drive.sh:553
 msgid "Writing is allowed on this device again."
 msgstr "Pisanje na ovaj uređaj ponovno je dopušteno."
 
-#: big-mount/usr/lib/big-mount/drive.sh:606
+#: big-mount/usr/lib/big-mount/drive.sh:556
 msgid "Another volume of this drive is mounted with writing enabled. Unmount it first."
 msgstr "Drugi volumen ovog diska montiran je s omogućenim pisanjem. Najprije ga odmontirajte."
 
-#: big-mount/usr/lib/big-mount/drive.sh:607
+#: big-mount/usr/lib/big-mount/drive.sh:557
 msgid "Refused: this drive holds the running system."
 msgstr "Odbijeno: na ovom se disku nalazi pokrenuti sustav."
 
-#: big-mount/usr/lib/big-mount/drive.sh:609
+#: big-mount/usr/lib/big-mount/drive.sh:559
 msgid "The helper failed (exit %s)."
 msgstr "Pomoćni program nije uspio (izlazni kôd %s)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:618
+#: big-mount/usr/lib/big-mount/drive.sh:568
 msgid "Unlocking in the terminal needs an interactive terminal."
 msgstr "Za otključavanje u terminalu potreban je interaktivni terminal."
 
-#: big-mount/usr/lib/big-mount/drive.sh:679
+#: big-mount/usr/lib/big-mount/drive.sh:629
 msgid "bigmount: the graphical application does not run as administrator. Open it as your user; it asks for the password when it needs it."
 msgstr "bigmount: grafička aplikacija ne radi kao administrator. Otvorite je pod svojim korisničkim računom; lozinku će zatražiti kada joj bude potrebna."
 
-#: big-mount/usr/lib/big-mount/drive.sh:683
+#: big-mount/usr/lib/big-mount/drive.sh:633
 msgid "bigmount: there is no graphical session here. Use the manager in the terminal: bigmount --drive"
 msgstr "bigmount: ovdje nema grafičke sesije. Koristite upravitelj u terminalu: bigmount --drive"
 
-#: big-mount/usr/lib/big-mount/drive.sh:693
+#: big-mount/usr/lib/big-mount/drive.sh:643
 msgid "The application needs GTK 4, libadwaita 1.5 or later and PyGObject (packages gtk4, libadwaita and python-gobject). The same tools work in the terminal: bigmount --drive"
 msgstr "Aplikacija treba GTK 4, libadwaita 1.5 ili noviju i PyGObject (paketi gtk4, libadwaita i python-gobject). Isti alati rade u terminalu: bigmount --drive"
 
@@ -3274,191 +3325,191 @@ msgstr "Pratiti njegov napredak?"
 msgid "Resume it?"
 msgstr "Nastaviti ga?"
 
-#: big-mount/usr/lib/big-mount/lib.sh:184
+#: big-mount/usr/lib/big-mount/lib.sh:186
 msgid "No device or folder was given."
 msgstr "Nije naveden nijedan uređaj ni mapa."
 
-#: big-mount/usr/lib/big-mount/lib.sh:185
+#: big-mount/usr/lib/big-mount/lib.sh:187
 msgid "'%s' does not exist. If it is a removable device, it may have been disconnected."
 msgstr "'%s' ne postoji. Ako je to izmjenjivi uređaj, možda je odspojen."
 
-#: big-mount/usr/lib/big-mount/lib.sh:186
+#: big-mount/usr/lib/big-mount/lib.sh:188
 msgid "'%s' is not available. If it is a removable device, it may have been disconnected."
 msgstr "'%s' nije dostupan. Ako je to izmjenjivi uređaj, možda je odspojen."
 
-#: big-mount/usr/lib/big-mount/lib.sh:193
+#: big-mount/usr/lib/big-mount/lib.sh:195
 msgid "'%s' is an NVMe controller, not a storage device. Its storage is: %s"
 msgstr "'%s' je NVMe upravljač, a ne uređaj za pohranu. Njegova pohrana je: %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:195
+#: big-mount/usr/lib/big-mount/lib.sh:197
 msgid "'%s' is not a storage device."
 msgstr "'%s' nije uređaj za pohranu."
 
-#: big-mount/usr/lib/big-mount/lib.sh:196
+#: big-mount/usr/lib/big-mount/lib.sh:198
 msgid "'%s' is not on a local storage device (it may be a network share or a memory filesystem)."
 msgstr "'%s' nije na lokalnom uređaju za pohranu (možda je mrežni dijeljeni resurs ili datotečni sustav u memoriji)."
 
-#: big-mount/usr/lib/big-mount/lib.sh:197
+#: big-mount/usr/lib/big-mount/lib.sh:199
 msgid "'%s' is not a local storage device or a folder on one"
 msgstr "'%s' nije lokalni uređaj za pohranu ni mapa na njemu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:542
+#: big-mount/usr/lib/big-mount/lib.sh:557
 msgid "Dolphin (file manager)"
 msgstr "Dolphin (upravitelj datoteka)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:545
+#: big-mount/usr/lib/big-mount/lib.sh:560
 msgid "KDE thumbnail generator"
 msgstr "KDE generator sličica"
 
-#: big-mount/usr/lib/big-mount/lib.sh:546
+#: big-mount/usr/lib/big-mount/lib.sh:561
 msgid "KDE trash"
 msgstr "KDE smeće"
 
-#: big-mount/usr/lib/big-mount/lib.sh:547
+#: big-mount/usr/lib/big-mount/lib.sh:562
 msgid "KDE file service (kioworker)"
 msgstr "KDE usluga za datoteke (kioworker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:548
+#: big-mount/usr/lib/big-mount/lib.sh:563
 msgid "KDE file service (%s)"
 msgstr "KDE usluga za datoteke (%s)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:551
+#: big-mount/usr/lib/big-mount/lib.sh:566
 msgid "Baloo file indexer"
 msgstr "Baloo indeksator datoteka"
 
-#: big-mount/usr/lib/big-mount/lib.sh:552
+#: big-mount/usr/lib/big-mount/lib.sh:567
 msgid "File indexer (Tracker)"
 msgstr "Indeksator datoteka (Tracker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:554
+#: big-mount/usr/lib/big-mount/lib.sh:569
 msgid "Terminal"
 msgstr "Terminal"
 
-#: big-mount/usr/lib/big-mount/lib.sh:556
+#: big-mount/usr/lib/big-mount/lib.sh:571
 msgid "Command shell (terminal)"
 msgstr "Naredbena ljuska (terminal)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:558
+#: big-mount/usr/lib/big-mount/lib.sh:573
 msgid "Media player"
 msgstr "Reproduktor medija"
 
-#: big-mount/usr/lib/big-mount/lib.sh:559
+#: big-mount/usr/lib/big-mount/lib.sh:574
 msgid "Thumbnail generator"
 msgstr "Generator sličica"
 
-#: big-mount/usr/lib/big-mount/lib.sh:560
+#: big-mount/usr/lib/big-mount/lib.sh:575
 msgid "Document viewer"
 msgstr "Preglednik dokumenata"
 
-#: big-mount/usr/lib/big-mount/lib.sh:561
+#: big-mount/usr/lib/big-mount/lib.sh:576
 msgid "Image viewer"
 msgstr "Preglednik slika"
 
-#: big-mount/usr/lib/big-mount/lib.sh:562
+#: big-mount/usr/lib/big-mount/lib.sh:577
 msgid "Text editor"
 msgstr "Uređivač teksta"
 
-#: big-mount/usr/lib/big-mount/lib.sh:564
+#: big-mount/usr/lib/big-mount/lib.sh:579
 msgid "Web browser"
 msgstr "Web preglednik"
 
-#: big-mount/usr/lib/big-mount/lib.sh:565
+#: big-mount/usr/lib/big-mount/lib.sh:580
 msgid "File manager"
 msgstr "Upravitelj datoteka"
 
-#: big-mount/usr/lib/big-mount/lib.sh:567
+#: big-mount/usr/lib/big-mount/lib.sh:582
 msgid "Copy or archive operation"
 msgstr "Kopiranje ili arhiviranje"
 
-#: big-mount/usr/lib/big-mount/lib.sh:568
+#: big-mount/usr/lib/big-mount/lib.sh:583
 msgid "Synchronization service"
 msgstr "Usluga sinkronizacije"
 
-#: big-mount/usr/lib/big-mount/lib.sh:569
+#: big-mount/usr/lib/big-mount/lib.sh:584
 msgid "Backup"
 msgstr "Izrada sigurnosnih kopija"
 
-#: big-mount/usr/lib/big-mount/lib.sh:579
+#: big-mount/usr/lib/big-mount/lib.sh:594
 msgid "Current folder is on the device"
 msgstr "Trenutna mapa nalazi se na uređaju"
 
-#: big-mount/usr/lib/big-mount/lib.sh:580
+#: big-mount/usr/lib/big-mount/lib.sh:595
 msgid "Root folder (chroot) is on the device"
 msgstr "Korijenska mapa (chroot) nalazi se na uređaju"
 
-#: big-mount/usr/lib/big-mount/lib.sh:581
+#: big-mount/usr/lib/big-mount/lib.sh:596
 msgid "Program running from the device"
 msgstr "Program se izvodi s uređaja"
 
-#: big-mount/usr/lib/big-mount/lib.sh:582
+#: big-mount/usr/lib/big-mount/lib.sh:597
 msgid "File mapped in memory"
 msgstr "Datoteka mapirana u memoriju"
 
-#: big-mount/usr/lib/big-mount/lib.sh:585
+#: big-mount/usr/lib/big-mount/lib.sh:600
 msgid "Open for writing"
 msgstr "Otvoreno za pisanje"
 
-#: big-mount/usr/lib/big-mount/lib.sh:586
+#: big-mount/usr/lib/big-mount/lib.sh:601
 msgid "Open for reading and writing"
 msgstr "Otvoreno za čitanje i pisanje"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Folder open"
 msgstr "Mapa je otvorena"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Open for reading"
 msgstr "Otvoreno za čitanje"
 
-#: big-mount/usr/lib/big-mount/lib.sh:694
+#: big-mount/usr/lib/big-mount/lib.sh:709
 msgid "belongs to another user or to the system"
 msgstr "pripada drugom korisniku ili sustavu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:697
+#: big-mount/usr/lib/big-mount/lib.sh:712
 msgid "part of the desktop session"
 msgstr "dio sesije radne površine"
 
-#: big-mount/usr/lib/big-mount/lib.sh:700
+#: big-mount/usr/lib/big-mount/lib.sh:715
 msgid "a terminal: type 'cd' in it or close the tab"
 msgstr "terminal: upišite u njemu 'cd' ili zatvorite karticu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:703
+#: big-mount/usr/lib/big-mount/lib.sh:718
 msgid "this tool"
 msgstr "ovaj alat"
 
-#: big-mount/usr/lib/big-mount/lib.sh:708
+#: big-mount/usr/lib/big-mount/lib.sh:723
 msgid "has a file open for writing: finish or cancel the operation in the application"
 msgstr "ima datoteku otvorenu za pisanje: dovršite ili otkažite radnju u aplikaciji"
 
-#: big-mount/usr/lib/big-mount/lib.sh:973
+#: big-mount/usr/lib/big-mount/lib.sh:990
 msgid "%s is unmounted here, but %s (PID %s) still has it mounted at %s"
 msgstr "%s je ovdje odmontiran, ali ga %s (PID %s) još ima montiranog u %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:977
+#: big-mount/usr/lib/big-mount/lib.sh:994
 msgid "%s is unmounted, but its filesystem driver is still writing to it"
 msgstr "%s je odmontiran, ali upravljački program njegova datotečnog sustava još piše na njega"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1003
+#: big-mount/usr/lib/big-mount/lib.sh:1020
 msgid "%s is still mounted at %s after being unmounted"
 msgstr "%s je i dalje montiran u %s nakon odmontiranja"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1347
+#: big-mount/usr/lib/big-mount/lib.sh:1364
 msgid "%s is mounted at %s"
 msgstr "%s je montiran u %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1350
+#: big-mount/usr/lib/big-mount/lib.sh:1367
 msgid "%s is in use (encryption, LVM or RAID)"
 msgstr "%s je u uporabi (šifriranje, LVM ili RAID)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1364
+#: big-mount/usr/lib/big-mount/lib.sh:1381
 msgid "%s belongs to a filesystem that spans several drives"
 msgstr "%s pripada datotečnom sustavu koji se proteže preko više diskova"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1370
+#: big-mount/usr/lib/big-mount/lib.sh:1387
 msgid "UDisks2 does not know this drive."
 msgstr "UDisks2 ne poznaje ovaj disk."
 
-#: big-mount/usr/lib/big-mount/cli.sh:530
+#: big-mount/usr/lib/big-mount/cli.sh:552
 #, sh-printf-format
 msgid "In total, %d program is using it."
 msgid_plural "In total, %d programs are using it."
@@ -3466,7 +3517,7 @@ msgstr[0] "Ukupno ga koristi %d program."
 msgstr[1] "Ukupno ga koriste %d programa."
 msgstr[2] "Ukupno ga koristi %d programa."
 
-#: big-mount/usr/lib/big-mount/cli.sh:898
+#: big-mount/usr/lib/big-mount/cli.sh:920
 #, sh-printf-format
 msgid "no failure predicted (%s damaged sector was replaced by a spare one)"
 msgid_plural "no failure predicted (%s damaged sectors were replaced by spare ones)"
@@ -3474,7 +3525,7 @@ msgstr[0] "kvar nije predviđen (%s oštećeni sektor zamijenjen je rezervnim)"
 msgstr[1] "kvar nije predviđen (%s oštećena sektora zamijenjena su rezervnima)"
 msgstr[2] "kvar nije predviđen (%s oštećenih sektora zamijenjeno je rezervnima)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:913
+#: big-mount/usr/lib/big-mount/cli.sh:935
 #: big-mount/usr/lib/big-mount/drive-diag.sh:233
 #, sh-printf-format
 msgid "Since the computer was started, it stopped answering and the connection had to be reset (%s kernel message)."
@@ -3483,7 +3534,7 @@ msgstr[0] "Od pokretanja računala prestao je odgovarati i vezu je trebalo ponov
 msgstr[1] "Od pokretanja računala prestao je odgovarati i vezu je trebalo ponovno uspostaviti (%s poruke jezgre)."
 msgstr[2] "Od pokretanja računala prestao je odgovarati i vezu je trebalo ponovno uspostaviti (%s poruka jezgre)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:914
+#: big-mount/usr/lib/big-mount/cli.sh:936
 #: big-mount/usr/lib/big-mount/drive-diag.sh:232
 #, sh-printf-format
 msgid "Since the computer was started, reading or writing failed (%s kernel message)."
@@ -3492,7 +3543,7 @@ msgstr[0] "Od pokretanja računala čitanje ili pisanje nije uspjelo (%s poruka 
 msgstr[1] "Od pokretanja računala čitanje ili pisanje nije uspjelo (%s poruke jezgre)."
 msgstr[2] "Od pokretanja računala čitanje ili pisanje nije uspjelo (%s poruka jezgre)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:916
+#: big-mount/usr/lib/big-mount/cli.sh:938
 #: big-mount/usr/lib/big-mount/drive-diag.sh:234
 #, sh-printf-format
 msgid "Since the computer was started, the USB connection was reset or lost %s time."
@@ -3501,7 +3552,7 @@ msgstr[0] "Od pokretanja računala USB veza resetirana je ili izgubljena %s put.
 msgstr[1] "Od pokretanja računala USB veza resetirana je ili izgubljena %s puta."
 msgstr[2] "Od pokretanja računala USB veza resetirana je ili izgubljena %s puta."
 
-#: big-mount/usr/lib/big-mount/cli.sh:988
+#: big-mount/usr/lib/big-mount/cli.sh:1010
 #, sh-printf-format
 msgid "The drive announces that erasing takes about %d minute."
 msgid_plural "The drive announces that erasing takes about %d minutes."
@@ -3509,7 +3560,7 @@ msgstr[0] "Disk najavljuje da brisanje traje oko %d minute."
 msgstr[1] "Disk najavljuje da brisanje traje oko %d minute."
 msgstr[2] "Disk najavljuje da brisanje traje oko %d minuta."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:439
+#: big-mount/usr/lib/big-mount/doctor.sh:449
 #, sh-printf-format
 msgid "%d package has a newer version in the last synchronized package list"
 msgid_plural "%d packages have newer versions in the last synchronized package list"
@@ -3517,7 +3568,7 @@ msgstr[0] "%d paket ima noviju inačicu na posljednjem sinkroniziranom popisu pa
 msgstr[1] "%d paketa imaju novije inačice na posljednjem sinkroniziranom popisu paketa"
 msgstr[2] "%d paketa ima novije inačice na posljednjem sinkroniziranom popisu paketa"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:461
+#: big-mount/usr/lib/big-mount/doctor.sh:471
 #, sh-printf-format
 msgid "%d problem"
 msgid_plural "%d problems"
@@ -3525,7 +3576,7 @@ msgstr[0] "%d problem"
 msgstr[1] "%d problema"
 msgstr[2] "%d problema"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:462
+#: big-mount/usr/lib/big-mount/doctor.sh:472
 #, sh-printf-format
 msgid "%d warning"
 msgid_plural "%d warnings"
@@ -5323,3 +5374,27 @@ msgstr "Zaštiti uređaj za pohranu, pročitaj njegovo zdravlje ili izradi sliku
 #: locale/templates/org.biglinux.big-mount.policy.in:25
 msgid "Authentication is required to protect this storage device, read its health or make a disk image"
 msgstr "Potrebna je ovjera za zaštitu ovog uređaja za pohranu, čitanje njegova zdravlja ili izradu slike diska"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:39
+msgid "Clear the check mark of an NTFS partition with ntfsfix"
+msgstr "Ukloni oznaku provjere NTFS particije pomoću ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:40
+msgid "Authentication is required to clear the check mark of this NTFS partition with ntfsfix"
+msgstr "Potrebna je ovjera za uklanjanje oznake provjere ove NTFS particije pomoću ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:52
+msgid "Change how internal partitions are mounted at startup"
+msgstr "Promijeni kako se unutarnje particije montiraju pri pokretanju"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:53
+msgid "Authentication is required to change how internal partitions are mounted at startup"
+msgstr "Potrebna je ovjera za promjenu načina na koji se unutarnje particije montiraju pri pokretanju"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:65
+msgid "Change who owns the files of internal partitions and whether their programs can act as administrator"
+msgstr "Promijeni tko je vlasnik datoteka unutarnjih particija i mogu li se njihovi programi pokretati kao administrator"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:66
+msgid "Authentication is required to change who owns the files of an internal partition or whether its programs can act as administrator"
+msgstr "Potrebna je ovjera za promjenu vlasnika datoteka unutarnje particije ili toga mogu li se njezini programi pokretati kao administrator"

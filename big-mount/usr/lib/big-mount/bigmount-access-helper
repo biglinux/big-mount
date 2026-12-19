@@ -1,0 +1,15 @@
+#!/bin/bash
+#
+# bigmount-access-helper - changes who owns the files of the internal
+# partitions and whether programs stored there run with special privileges
+# (OWNER and NOSUID), and resets a partition that has them.
+#
+# Started through pkexec by the settings page (polkit action
+# org.biglinux.big-mount.configure-access, the password every time). It runs
+# bigmount-config-helper, which checks every argument, with BM_ACCESS_GRANTED
+# set: that helper's own action keeps the authorization for a while and
+# refuses these keys without it. pkexec never passes the variable on from a
+# caller. Same commands and exit codes as bigmount-config-helper.
+
+export BM_ACCESS_GRANTED=1
+exec /usr/lib/big-mount/bigmount-config-helper "$@"

@@ -41,6 +41,7 @@ bm_usage() {
       "--gui-drive-check [DISK]" $"the same application, opened on the health of the drive" \
       "--notifier" $"session service: warn about read-only devices" \
       "--doctor" $"check the installation and the storage stack (for bug reports)" \
+      "--config-list" $"the settings of the automount and of each partition, as JSON" \
       "-V, --version" $"show the version and the source revision" \
       "-h, --help" $"show this help"
    printf '\n%s\n' $"TARGET is a device (/dev/sdb1) or any folder inside a mounted device."
@@ -94,6 +95,7 @@ bm_main() {
       -h | --help) bm_usage ;;
       -V | --version) bm_load doctor.sh && bm_cmd_version ;;
       --doctor) bm_load doctor.sh && bm_cmd_doctor "${args[@]}" ;;
+      --config-list) bm_load config.sh && bm_cmd_config_list ;;
       --diagnose) BM_UI="tty"; bm_ui_init; bm_cmd_diagnose "${args[@]}" ;;
       --busy) BM_UI="tty"; bm_ui_init; bm_cmd_busy "${args[@]}" ;;
       --unmount) BM_UI="tty"; bm_ui_init; bm_cmd_remove unmount "${args[@]}" ;;
@@ -146,6 +148,13 @@ bm_cause_text() {
             $"If it still happens, check the partition in Windows: open the Command Prompt as administrator and run chkdsk with the /f option for that drive letter."
             $"Big-Mount never repairs NTFS by itself, because the repair tools available on Linux may discard data that Windows still needs.")
          ;;
+      ntfs-unsafe-kernel)
+         C_TITLE=$"Read-only device"
+         C_REASON=$"The kernel NTFS driver does not write to a partition marked for checking, after a power cut or because Windows asked for it."
+         C_HELP=($"The safest way: start Windows, let it check the partition, then shut it down completely (hold the Shift key while you click Shut down)."
+            $"Or choose lowntfs-3g as the NTFS driver of this disk in General Adjustments > Disks and partitions, under More options (NTFS_DRIVER in its file in /etc/big-mount.d). lowntfs-3g writes to it from the next startup and keeps the mark, so Windows still checks it."
+            $"Or use Allow saving again on that page, which clears the mark with ntfsfix. It fixes only basic errors, and Windows will no longer check the partition by itself.")
+         ;;
       fs-errors)
          C_TITLE=$"The filesystem needs attention"
          C_REASON=$"The system found errors in the filesystem and stopped writing to it to protect your files."
@@ -166,6 +175,11 @@ bm_cause_text() {
          C_HELP=($"Mount it again with writing enabled.")
          C_FIX_LABEL=$"Mount again with writing"
          C_FIX_INFO=$"The device will be unmounted and mounted again with writing enabled. Nothing on it is changed. Programs using it must be closed first."
+         ;;
+      mounted-ro-setting)
+         C_TITLE=$"Read-only by choice"
+         C_REASON=$"This partition is set to be mounted read-only at startup."
+         C_HELP=($"To write to it, turn off Protect against changes for this disk in General Adjustments > Disks and partitions, or remove READONLY=yes from its file in /etc/big-mount.d. The change takes effect at the next startup.")
          ;;
       permission)
          C_TITLE=$"No permission to write"
@@ -220,11 +234,19 @@ bm_fs_label() {
    esac
 }
 
-# Turn a diagnosis into the text cause key (permission on an OS partition is
-# explained differently)
+# Turn a diagnosis into the text cause key: permission on an OS partition,
+# a read-only chosen in the settings and the kernel NTFS driver refusing an
+# uncleanly closed volume are explained differently
 bm_cause_key() {
    REPLY="$D_CAUSE"
    if [ "$D_CAUSE" = permission ] && [ -z "$D_FIX" ]; then REPLY=permission-os; fi
+   if [ "$D_CAUSE" = mounted-ro ] && [ "$D_DETAIL" = "big-mount: readonly-setting" ]; then
+      REPLY=mounted-ro-setting
+   fi
+   # Hibernation is never worked around: Windows would lose its session
+   if [ "$D_CAUSE" = ntfs-unsafe ] && [ "${D_FSTYPE:-}" = ntfs ] && [[ $D_DETAIL != *[Hh]ibernat* ]]; then
+      REPLY=ntfs-unsafe-kernel
+   fi
 }
 
 # The mount point that matters among several: a system one if the device
@@ -384,7 +406,7 @@ bm_overview() {
          state=$"not mounted"
       elif bm_is_system_mount "$mp"; then
          state=$"in use by the system"
-      elif findmnt -n -o VFS-OPTIONS --mountpoint "$mp" 2>/dev/null | grep -qE '(^|,)ro(,|$)'; then
+      elif findmnt -n -o OPTIONS --mountpoint "$mp" 2>/dev/null | grep -qE '(^|,)ro(,|$)'; then
          state=$"READ-ONLY"; hint=1
       elif [ -w "$mp" ]; then
          state=$"read and write"

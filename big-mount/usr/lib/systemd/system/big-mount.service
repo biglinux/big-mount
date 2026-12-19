@@ -2,11 +2,17 @@
 Description=BigLinux automount internal partitions
 After=local-fs.target
 RequiresMountsFor=/mnt
+# Logins wait for the mounts, so a Steam library or a folder synced at
+# login is in /mnt when the session starts
+Before=systemd-user-sessions.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/bigmount
+# A oneshot has no start timeout by default: a mount that hangs (a failing
+# disk) would hold the login screen back forever
+TimeoutStartSec=90s
 # NTFS mounts start a FUSE daemon (mount.lowntfs-3g) inside this unit. Only
 # the script itself may be killed when the unit stops or restarts: the daemon
 # has to live until its filesystem is unmounted, otherwise the volume vanishes

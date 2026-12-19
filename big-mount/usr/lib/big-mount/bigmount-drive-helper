@@ -33,7 +33,7 @@ die() { printf 'bigmount-drive-helper: %s\n' "$1" >&2; exit "${2:-2}"; }
 . "$BM_LIB/lib.sh" || exit 1
 
 verb="$1" dev="$2"
-[[ $dev =~ ^/dev/[A-Za-z0-9._/:+-]+$ ]] && [[ $dev != *..* ]] || die "not a device name"
+bm_device_name "$dev" || die "not a device name"
 dev="$(readlink -f -- "$dev")"
 [ -b "$dev" ] || die "not a block device"
 

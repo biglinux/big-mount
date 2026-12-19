@@ -151,4 +151,228 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/big-mount/bigmount-drive-helper</annotate>
   </action>
+  <!-- Changes the volume, so the password is asked every time. Its own program:
+       pkexec takes the first action that names a program, so two actions on one
+       program would not tell which one guards it -->
+  <action id="org.biglinux.big-mount.ntfsfix">
+    <description>Clear the check mark of an NTFS partition with ntfsfix</description>
+    <description xml:lang="zh_TW">使用 ntfsfix 清除 NTFS 分割區的檢查標記</description>
+    <description xml:lang="zh_CN">使用 ntfsfix 清除 NTFS 分区的检查标记</description>
+    <description xml:lang="uk">Зняти позначку перевірки з розділу NTFS за допомогою ntfsfix</description>
+    <description xml:lang="tr">Bir NTFS bölümünün denetim işaretini ntfsfix ile temizle</description>
+    <description xml:lang="sv">Rensa kontrollmarkeringen på en NTFS-partition med ntfsfix</description>
+    <description xml:lang="sk">Odstrániť značku kontroly oddielu NTFS pomocou ntfsfix</description>
+    <description xml:lang="ru">Сбросить метку проверки раздела NTFS с помощью ntfsfix</description>
+    <description xml:lang="ro">Elimină marcajul de verificare al unei partiții NTFS cu ntfsfix</description>
+    <description xml:lang="pt_BR">Limpar a marca de verificação de uma partição NTFS com o ntfsfix</description>
+    <description xml:lang="pt">Limpar a marca de verificação de uma partição NTFS com o ntfsfix</description>
+    <description xml:lang="pl">Usuń znacznik sprawdzenia partycji NTFS za pomocą ntfsfix</description>
+    <description xml:lang="nl">De controlemarkering van een NTFS-partitie wissen met ntfsfix</description>
+    <description xml:lang="nb">Fjern merket for sjekking på en NTFS-partisjon med ntfsfix</description>
+    <description xml:lang="ko">NTFS 파티션의 검사 표시를 ntfsfix로 지우기</description>
+    <description xml:lang="ja">ntfsfix で NTFS パーティションのチェック用マークを消去する</description>
+    <description xml:lang="it">Rimuovi il contrassegno di controllo di una partizione NTFS con ntfsfix</description>
+    <description xml:lang="is">Hreinsa athugunarmerki NTFS-disksneiðar með ntfsfix</description>
+    <description xml:lang="hu">Egy NTFS-partíció ellenőrzési jelölésének törlése az ntfsfix segítségével</description>
+    <description xml:lang="hr">Ukloni oznaku provjere NTFS particije pomoću ntfsfix</description>
+    <description xml:lang="he">ניקוי סימון הבדיקה של מחיצת NTFS באמצעות ntfsfix</description>
+    <description xml:lang="fr">Effacer la marque de vérification d’une partition NTFS avec ntfsfix</description>
+    <description xml:lang="fi">Poista NTFS-osion tarkistusmerkintä ntfsfix-työkalulla</description>
+    <description xml:lang="et">Eemalda NTFS-partitsiooni kontrollimärge käsuga ntfsfix</description>
+    <description xml:lang="es">Quitar la marca de comprobación de una partición NTFS con ntfsfix</description>
+    <description xml:lang="en">Clear the check mark of an NTFS partition with ntfsfix</description>
+    <description xml:lang="el">Αφαίρεση της σήμανσης ελέγχου μιας κατάτμησης NTFS με το ntfsfix</description>
+    <description xml:lang="de">Die Überprüfungsmarkierung einer NTFS-Partition mit ntfsfix entfernen</description>
+    <description xml:lang="da">Fjern kontrolmarkeringen på en NTFS-partition med ntfsfix</description>
+    <description xml:lang="cs">Vymazat z oddílu NTFS značku kontroly pomocí ntfsfix</description>
+    <description xml:lang="bg">Изчистване на маркировката за проверка на NTFS дял с ntfsfix</description>
+    <description xml:lang="be">Зняць пазнаку праверкі з раздзела NTFS з дапамогай ntfsfix</description>
+    <message>Authentication is required to clear the check mark of this NTFS partition with ntfsfix</message>
+    <message xml:lang="zh_TW">需要通過身分驗證才能使用 ntfsfix 清除此 NTFS 分割區的檢查標記</message>
+    <message xml:lang="zh_CN">使用 ntfsfix 清除此 NTFS 分区的检查标记需要身份验证</message>
+    <message xml:lang="uk">Щоб зняти позначку перевірки з цього розділу NTFS за допомогою ntfsfix, слід пройти розпізнавання</message>
+    <message xml:lang="tr">Bu NTFS bölümünün denetim işaretini ntfsfix ile temizlemek için kimlik doğrulama gerekir</message>
+    <message xml:lang="sv">Autentisering krävs för att rensa kontrollmarkeringen på den här NTFS-partitionen med ntfsfix</message>
+    <message xml:lang="sk">Na odstránenie značky kontroly tohto oddielu NTFS pomocou ntfsfix sa vyžaduje overenie totožnosti</message>
+    <message xml:lang="ru">Чтобы сбросить метку проверки этого раздела NTFS с помощью ntfsfix, требуется аутентификация</message>
+    <message xml:lang="ro">Este necesară autentificarea pentru a elimina marcajul de verificare al acestei partiții NTFS cu ntfsfix</message>
+    <message xml:lang="pt_BR">É necessário autenticar-se para limpar a marca de verificação desta partição NTFS com o ntfsfix</message>
+    <message xml:lang="pt">É necessária autenticação para limpar a marca de verificação desta partição NTFS com o ntfsfix</message>
+    <message xml:lang="pl">Wymagane jest uwierzytelnienie, aby usunąć znacznik sprawdzenia tej partycji NTFS za pomocą ntfsfix</message>
+    <message xml:lang="nl">Authenticatie is vereist om de controlemarkering van deze NTFS-partitie te wissen met ntfsfix</message>
+    <message xml:lang="nb">Autentisering kreves for å fjerne merket for sjekking på denne NTFS-partisjonen med ntfsfix</message>
+    <message xml:lang="ko">ntfsfix로 이 NTFS 파티션의 검사 표시를 지우려면 인증이 필요합니다</message>
+    <message xml:lang="ja">ntfsfix でこの NTFS パーティションのチェック用マークを消去するには、認証が必要です</message>
+    <message xml:lang="it">È richiesta l'autenticazione per rimuovere il contrassegno di controllo di questa partizione NTFS con ntfsfix</message>
+    <message xml:lang="is">Auðkenningar er krafist til að hreinsa athugunarmerki þessarar NTFS-disksneiðar með ntfsfix</message>
+    <message xml:lang="hu">Hitelesítés szükséges ennek az NTFS-partíciónak az ellenőrzési jelölésének törléséhez az ntfsfix segítségével</message>
+    <message xml:lang="hr">Potrebna je ovjera za uklanjanje oznake provjere ove NTFS particije pomoću ntfsfix</message>
+    <message xml:lang="he">נדרש אימות כדי לנקות את סימון הבדיקה של מחיצת ה־NTFS הזו באמצעות ntfsfix</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour effacer la marque de vérification de cette partition NTFS avec ntfsfix</message>
+    <message xml:lang="fi">Tämän NTFS-osion tarkistusmerkinnän poistaminen ntfsfix-työkalulla vaatii tunnistautumisen</message>
+    <message xml:lang="et">Autentimine on vajalik, et eemaldada selle NTFS-partitsiooni kontrollimärge käsuga ntfsfix</message>
+    <message xml:lang="es">Se requiere autenticación para quitar la marca de comprobación de esta partición NTFS con ntfsfix</message>
+    <message xml:lang="en">Authentication is required to clear the check mark of this NTFS partition with ntfsfix</message>
+    <message xml:lang="el">Απαιτείται πιστοποίηση για την αφαίρεση της σήμανσης ελέγχου αυτής της κατάτμησης NTFS με το ntfsfix</message>
+    <message xml:lang="de">Legitimierung ist erforderlich, um die Überprüfungsmarkierung dieser NTFS-Partition mit ntfsfix zu entfernen</message>
+    <message xml:lang="da">Der kræves godkendelse for at fjerne kontrolmarkeringen på denne NTFS-partition med ntfsfix</message>
+    <message xml:lang="cs">K vymazání značky kontroly tohoto oddílu NTFS pomocí ntfsfix je vyžadováno ověření</message>
+    <message xml:lang="bg">За да изчистите маркировката за проверка на този NTFS дял с ntfsfix, е необходима идентификация</message>
+    <message xml:lang="be">Каб зняць пазнаку праверкі з гэтага раздзела NTFS з дапамогай ntfsfix, патрабуецца аўтэнтыфікацыя</message>
+    <icon_name>big-mount</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/big-mount/bigmount-ntfsfix-helper</annotate>
+  </action>
+  <!-- Writes /etc/big-mount.conf and /etc/big-mount.d: how internal partitions are mounted at the next boot -->
+  <action id="org.biglinux.big-mount.configure">
+    <description>Change how internal partitions are mounted at startup</description>
+    <description xml:lang="zh_TW">變更開機時掛載內部分割區的方式</description>
+    <description xml:lang="zh_CN">更改启动时挂载内部分区的方式</description>
+    <description xml:lang="uk">Змінити, як внутрішні розділи монтуються під час запуску</description>
+    <description xml:lang="tr">Dahili bölümlerin başlangıçta nasıl bağlanacağını değiştir</description>
+    <description xml:lang="sv">Ändra hur interna partitioner monteras vid start</description>
+    <description xml:lang="sk">Zmeniť, ako sa vnútorné oddiely pripájajú pri spustení</description>
+    <description xml:lang="ru">Изменить, как внутренние разделы монтируются при запуске</description>
+    <description xml:lang="ro">Schimbă modul în care partițiile interne sunt montate la pornire</description>
+    <description xml:lang="pt_BR">Alterar como as partições internas são montadas ao iniciar</description>
+    <description xml:lang="pt">Alterar como as partições internas são montadas ao iniciar</description>
+    <description xml:lang="pl">Zmień sposób montowania partycji wewnętrznych przy starcie</description>
+    <description xml:lang="nl">Wijzigen hoe interne partities bij het opstarten worden aangekoppeld</description>
+    <description xml:lang="nb">Endre hvordan interne partisjoner monteres ved oppstart</description>
+    <description xml:lang="ko">시작 시 내부 파티션을 마운트하는 방식 변경</description>
+    <description xml:lang="ja">起動時に内蔵パーティションをマウントする方法を変更します</description>
+    <description xml:lang="it">Cambia come vengono montate le partizioni interne all'avvio</description>
+    <description xml:lang="is">Breyta því hvernig innri disksneiðar eru tengdar við ræsingu</description>
+    <description xml:lang="hu">A belső partíciók indításkori csatolásának módosítása</description>
+    <description xml:lang="hr">Promijeni kako se unutarnje particije montiraju pri pokretanju</description>
+    <description xml:lang="he">שינוי האופן שבו מחיצות פנימיות מעוגנות בהפעלה</description>
+    <description xml:lang="fr">Modifier le montage des partitions internes au démarrage</description>
+    <description xml:lang="fi">Muuta, miten sisäiset osiot liitetään käynnistyksessä</description>
+    <description xml:lang="et">Muuda, kuidas sisemised partitsioonid käivitamisel haagitakse</description>
+    <description xml:lang="es">Cambiar cómo se montan las particiones internas al iniciar</description>
+    <description xml:lang="en">Change how internal partitions are mounted at startup</description>
+    <description xml:lang="el">Αλλαγή του τρόπου προσάρτησης των εσωτερικών διαμερισμάτων κατά την εκκίνηση</description>
+    <description xml:lang="de">Ändern, wie interne Partitionen beim Start eingehängt werden</description>
+    <description xml:lang="da">Ændr, hvordan interne partitioner monteres ved opstart</description>
+    <description xml:lang="cs">Změnit, jak se vnitřní oddíly připojují při spuštění</description>
+    <description xml:lang="bg">Промяна на начина, по който вътрешните дялове се монтират при стартиране</description>
+    <description xml:lang="be">Змяніць, як унутраныя раздзелы мантуюцца пры запуску</description>
+    <message>Authentication is required to change how internal partitions are mounted at startup</message>
+    <message xml:lang="zh_TW">需要通過身分驗證才能變更開機時掛載內部分割區的方式</message>
+    <message xml:lang="zh_CN">更改启动时挂载内部分区的方式需要身份验证</message>
+    <message xml:lang="uk">Щоб змінити, як внутрішні розділи монтуються під час запуску, слід пройти розпізнавання</message>
+    <message xml:lang="tr">Dahili bölümlerin başlangıçta nasıl bağlanacağını değiştirmek için kimlik doğrulama gerekir</message>
+    <message xml:lang="sv">Autentisering krävs för att ändra hur interna partitioner monteras vid start</message>
+    <message xml:lang="sk">Zmena spôsobu pripájania vnútorných oddielov pri spustení vyžaduje overenie totožnosti</message>
+    <message xml:lang="ru">Чтобы изменить, как внутренние разделы монтируются при запуске, требуется аутентификация</message>
+    <message xml:lang="ro">Este necesară autentificarea pentru a schimba modul în care partițiile interne sunt montate la pornire</message>
+    <message xml:lang="pt_BR">É necessário autenticar-se para alterar como as partições internas são montadas ao iniciar</message>
+    <message xml:lang="pt">É necessária autenticação para alterar como as partições internas são montadas ao iniciar</message>
+    <message xml:lang="pl">Wymagane jest uwierzytelnienie, aby zmienić sposób montowania partycji wewnętrznych przy starcie</message>
+    <message xml:lang="nl">Authenticatie is vereist om te wijzigen hoe interne partities bij het opstarten worden aangekoppeld</message>
+    <message xml:lang="nb">Autentisering kreves for å endre hvordan interne partisjoner monteres ved oppstart</message>
+    <message xml:lang="ko">시작 시 내부 파티션을 마운트하는 방식을 변경하려면 인증이 필요합니다</message>
+    <message xml:lang="ja">起動時に内蔵パーティションをマウントする方法を変更するには、認証が必要です</message>
+    <message xml:lang="it">È richiesta l'autenticazione per cambiare come vengono montate le partizioni interne all'avvio</message>
+    <message xml:lang="is">Auðkenningar er krafist til að breyta því hvernig innri disksneiðar eru tengdar við ræsingu</message>
+    <message xml:lang="hu">Hitelesítés szükséges a belső partíciók indításkori csatolásának módosításához</message>
+    <message xml:lang="hr">Potrebna je ovjera za promjenu načina na koji se unutarnje particije montiraju pri pokretanju</message>
+    <message xml:lang="he">נדרש אימות כדי לשנות את האופן שבו מחיצות פנימיות מעוגנות בהפעלה</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour modifier le montage des partitions internes au démarrage</message>
+    <message xml:lang="fi">Sisäisten osioiden käynnistyksenaikaisen liittämisen muuttaminen vaatii tunnistautumisen</message>
+    <message xml:lang="et">Autentimine on vajalik, et muuta, kuidas sisemised partitsioonid käivitamisel haagitakse</message>
+    <message xml:lang="es">Se requiere autenticación para cambiar cómo se montan las particiones internas al iniciar</message>
+    <message xml:lang="en">Authentication is required to change how internal partitions are mounted at startup</message>
+    <message xml:lang="el">Απαιτείται πιστοποίηση για την αλλαγή του τρόπου προσάρτησης των εσωτερικών διαμερισμάτων κατά την εκκίνηση</message>
+    <message xml:lang="de">Legitimierung ist erforderlich, um zu ändern, wie interne Partitionen beim Start eingehängt werden</message>
+    <message xml:lang="da">Der kræves godkendelse for at ændre, hvordan interne partitioner monteres ved opstart</message>
+    <message xml:lang="cs">Pro změnu toho, jak se vnitřní oddíly připojují při spuštění, je vyžadováno ověření</message>
+    <message xml:lang="bg">За да промените начина, по който вътрешните дялове се монтират при стартиране, е необходима идентификация</message>
+    <message xml:lang="be">Каб змяніць, як унутраныя раздзелы мантуюцца пры запуску, патрабуецца аўтэнтыфікацыя</message>
+    <icon_name>big-mount</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/big-mount/bigmount-config-helper</annotate>
+  </action>
+  <!-- OWNER and NOSUID: who owns the files and whether programs stored there act as root, so the password is asked every time -->
+  <action id="org.biglinux.big-mount.configure-access">
+    <description>Change who owns the files of internal partitions and whether their programs can act as administrator</description>
+    <description xml:lang="zh_TW">變更內部分割區中檔案的擁有者，以及其中的程式能否以管理員身分執行</description>
+    <description xml:lang="zh_CN">更改内部分区中文件的所有者，以及其中的程序能否以管理员身份运行</description>
+    <description xml:lang="uk">Змінити, кому належать файли внутрішніх розділів і чи можуть їхні програми запускатися від імені адміністратора</description>
+    <description xml:lang="tr">Dahili bölümlerdeki dosyaların sahibini ve bu bölümlerdeki programların yönetici olarak çalışıp çalışamayacağını değiştir</description>
+    <description xml:lang="sv">Ändra vem som äger filerna på interna partitioner och om deras program kan köras som administratör</description>
+    <description xml:lang="sk">Zmeniť, kto vlastní súbory vnútorných oddielov a či sa ich programy môžu spúšťať ako správca</description>
+    <description xml:lang="ru">Изменить, кто владеет файлами внутренних разделов и могут ли их программы запускаться от имени администратора</description>
+    <description xml:lang="ro">Schimbă cine este proprietarul fișierelor de pe partițiile interne și dacă programele lor pot rula ca administrator</description>
+    <description xml:lang="pt_BR">Alterar quem é dono dos arquivos das partições internas e se os programas delas podem agir como administrador</description>
+    <description xml:lang="pt">Alterar quem é o proprietário dos ficheiros das partições internas e se os respetivos programas podem ser executados como administrador</description>
+    <description xml:lang="pl">Zmień właściciela plików na partycjach wewnętrznych i to, czy ich programy mogą działać z uprawnieniami administratora</description>
+    <description xml:lang="nl">Wijzigen wie de eigenaar is van de bestanden op interne partities en of de programma's daarop als beheerder kunnen worden uitgevoerd</description>
+    <description xml:lang="nb">Endre hvem som eier filene på interne partisjoner, og om programmene på dem kan kjøre som administrator</description>
+    <description xml:lang="ko">내부 파티션 파일의 소유자와 해당 프로그램을 관리자 권한으로 실행할 수 있는지 여부 변경</description>
+    <description xml:lang="ja">内蔵パーティション上のファイルの所有者と、そこにあるプログラムを管理者として実行できるかどうかを変更します</description>
+    <description xml:lang="it">Cambia chi è il proprietario dei file delle partizioni interne e se i loro programmi possono essere eseguiti come amministratore</description>
+    <description xml:lang="is">Breyta því hver á skrár innri disksneiða og hvort forrit þeirra geti keyrt sem kerfisstjóri</description>
+    <description xml:lang="hu">Annak módosítása, hogy ki a belső partíciók fájljainak tulajdonosa, és futtathatók-e a rajtuk lévő programok rendszergazdai jogosultsággal</description>
+    <description xml:lang="hr">Promijeni tko je vlasnik datoteka unutarnjih particija i mogu li se njihovi programi pokretati kao administrator</description>
+    <description xml:lang="he">שינוי הבעלים של קובצי המחיצות הפנימיות והאפשרות של התוכניות שבהן לפעול כמנהל</description>
+    <description xml:lang="fr">Modifier le propriétaire des fichiers des partitions internes et la possibilité pour leurs programmes de s’exécuter en tant qu’administrateur</description>
+    <description xml:lang="fi">Muuta, kuka omistaa sisäisten osioiden tiedostot ja voivatko niiden ohjelmat toimia pääkäyttäjänä</description>
+    <description xml:lang="et">Muuda, kellele sisemiste partitsioonide failid kuuluvad ja kas nende programmid võivad töötada administraatorina</description>
+    <description xml:lang="es">Cambiar quién es el propietario de los archivos de las particiones internas y si sus programas pueden ejecutarse como administrador</description>
+    <description xml:lang="en">Change who owns the files of internal partitions and whether their programs can act as administrator</description>
+    <description xml:lang="el">Αλλαγή του κατόχου των αρχείων των εσωτερικών διαμερισμάτων και του αν τα προγράμματά τους μπορούν να εκτελούνται ως διαχειριστής</description>
+    <description xml:lang="de">Ändern, wem die Dateien interner Partitionen gehören und ob deren Programme als Administrator ausgeführt werden können</description>
+    <description xml:lang="da">Ændr, hvem der ejer filerne på interne partitioner, og om programmerne på dem kan køre som administrator</description>
+    <description xml:lang="cs">Změnit, komu patří soubory vnitřních oddílů a zda se jejich programy mohou spouštět jako správce</description>
+    <description xml:lang="bg">Промяна на собственика на файловете във вътрешните дялове и на това дали програмите им могат да се изпълняват като администратор</description>
+    <description xml:lang="be">Змяніць, каму належаць файлы ўнутраных раздзелаў і ці могуць іх праграмы запускацца ад імя адміністратара</description>
+    <message>Authentication is required to change who owns the files of an internal partition or whether its programs can act as administrator</message>
+    <message xml:lang="zh_TW">需要通過身分驗證才能變更內部分割區中檔案的擁有者，或其中的程式能否以管理員身分執行</message>
+    <message xml:lang="zh_CN">更改内部分区中文件的所有者，或其中的程序能否以管理员身份运行，需要身份验证</message>
+    <message xml:lang="uk">Щоб змінити, кому належать файли внутрішнього розділу або чи можуть його програми запускатися від імені адміністратора, слід пройти розпізнавання</message>
+    <message xml:lang="tr">Dahili bir bölümdeki dosyaların sahibini veya bu bölümdeki programların yönetici olarak çalışıp çalışamayacağını değiştirmek için kimlik doğrulama gerekir</message>
+    <message xml:lang="sv">Autentisering krävs för att ändra vem som äger filerna på en intern partition eller om dess program kan köras som administratör</message>
+    <message xml:lang="sk">Zmena vlastníka súborov vnútorného oddielu alebo toho, či sa jeho programy môžu spúšťať ako správca, vyžaduje overenie totožnosti</message>
+    <message xml:lang="ru">Чтобы изменить, кто владеет файлами внутреннего раздела или могут ли его программы запускаться от имени администратора, требуется аутентификация</message>
+    <message xml:lang="ro">Este necesară autentificarea pentru a schimba cine este proprietarul fișierelor de pe o partiție internă sau dacă programele ei pot rula ca administrator</message>
+    <message xml:lang="pt_BR">É necessário autenticar-se para alterar quem é dono dos arquivos de uma partição interna ou se os programas dela podem agir como administrador</message>
+    <message xml:lang="pt">É necessária autenticação para alterar quem é o proprietário dos ficheiros de uma partição interna ou se os respetivos programas podem ser executados como administrador</message>
+    <message xml:lang="pl">Wymagane jest uwierzytelnienie, aby zmienić właściciela plików na partycji wewnętrznej lub to, czy jej programy mogą działać z uprawnieniami administratora</message>
+    <message xml:lang="nl">Authenticatie is vereist om te wijzigen wie de eigenaar is van de bestanden op een interne partitie, dan wel of de programma's daarop als beheerder kunnen worden uitgevoerd</message>
+    <message xml:lang="nb">Autentisering kreves for å endre hvem som eier filene på en intern partisjon, eller om programmene på den kan kjøre som administrator</message>
+    <message xml:lang="ko">내부 파티션 파일의 소유자 또는 해당 프로그램을 관리자 권한으로 실행할 수 있는지 여부를 변경하려면 인증이 필요합니다</message>
+    <message xml:lang="ja">内蔵パーティション上のファイルの所有者、またはそこにあるプログラムを管理者として実行できるかどうかを変更するには、認証が必要です</message>
+    <message xml:lang="it">È richiesta l'autenticazione per cambiare chi è il proprietario dei file di una partizione interna o se i suoi programmi possono essere eseguiti come amministratore</message>
+    <message xml:lang="is">Auðkenningar er krafist til að breyta því hver á skrár innri disksneiðar eða hvort forrit hennar geti keyrt sem kerfisstjóri</message>
+    <message xml:lang="hu">Hitelesítés szükséges annak módosításához, hogy ki egy belső partíció fájljainak tulajdonosa, illetve futtathatók-e a rajta lévő programok rendszergazdai jogosultsággal</message>
+    <message xml:lang="hr">Potrebna je ovjera za promjenu vlasnika datoteka unutarnje particije ili toga mogu li se njezini programi pokretati kao administrator</message>
+    <message xml:lang="he">נדרש אימות כדי לשנות את הבעלים של קובצי מחיצה פנימית או את האפשרות של התוכניות שבה לפעול כמנהל</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour modifier le propriétaire des fichiers d’une partition interne ou la possibilité pour ses programmes de s’exécuter en tant qu’administrateur</message>
+    <message xml:lang="fi">Sen muuttaminen, kuka omistaa sisäisen osion tiedostot tai voivatko sen ohjelmat toimia pääkäyttäjänä, vaatii tunnistautumisen</message>
+    <message xml:lang="et">Autentimine on vajalik, et muuta, kellele sisemise partitsiooni failid kuuluvad või kas selle programmid võivad töötada administraatorina</message>
+    <message xml:lang="es">Se requiere autenticación para cambiar quién es el propietario de los archivos de una partición interna o si sus programas pueden ejecutarse como administrador</message>
+    <message xml:lang="en">Authentication is required to change who owns the files of an internal partition or whether its programs can act as administrator</message>
+    <message xml:lang="el">Απαιτείται πιστοποίηση για την αλλαγή του κατόχου των αρχείων ενός εσωτερικού διαμερίσματος ή του αν τα προγράμματά του μπορούν να εκτελούνται ως διαχειριστής</message>
+    <message xml:lang="de">Legitimierung ist erforderlich, um zu ändern, wem die Dateien einer internen Partition gehören oder ob deren Programme als Administrator ausgeführt werden können</message>
+    <message xml:lang="da">Der kræves godkendelse for at ændre, hvem der ejer filerne på en intern partition, eller om programmerne på den kan køre som administrator</message>
+    <message xml:lang="cs">Pro změnu toho, komu patří soubory vnitřního oddílu nebo zda se jeho programy mohou spouštět jako správce, je vyžadováno ověření</message>
+    <message xml:lang="bg">За да промените собственика на файловете във вътрешен дял или това дали програмите му могат да се изпълняват като администратор, е необходима идентификация</message>
+    <message xml:lang="be">Каб змяніць, каму належаць файлы ўнутранага раздзела або ці могуць яго праграмы запускацца ад імя адміністратара, патрабуецца аўтэнтыфікацыя</message>
+    <icon_name>big-mount</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/big-mount/bigmount-access-helper</annotate>
+  </action>
 </policyconfig>

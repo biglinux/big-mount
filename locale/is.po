@@ -11,91 +11,113 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
-#: big-mount/usr/bin/bigmount:83
+#: big-mount/usr/bin/bigmount:97
 msgid "bigmount: mounting the internal partitions needs administrator rights. big-mount.service does it at every boot."
 msgstr "bigmount: kerfisstjóraréttindi þarf til að tengja innri disksneiðarnar. big-mount.service gerir það við hverja ræsingu."
 
-#: big-mount/usr/bin/bigmount:84
+#: big-mount/usr/bin/bigmount:98
 msgid "To mount them now:            sudo systemctl restart big-mount"
 msgstr "Til að tengja þær núna:      sudo systemctl restart big-mount"
 
-#: big-mount/usr/bin/bigmount:85
+#: big-mount/usr/bin/bigmount:99
 msgid "To see what would be mounted: bigmount --dry-run"
 msgstr "Til að sjá hvað yrði tengt:  bigmount --dry-run"
 
-#: big-mount/usr/bin/bigmount:86
+#: big-mount/usr/bin/bigmount:100
 msgid "To check the installation:    bigmount --doctor"
 msgstr "Til að athuga uppsetninguna: bigmount --doctor"
 
-#: big-mount/usr/bin/bigmount:96
+#: big-mount/usr/bin/bigmount:114
+msgid "bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
+msgstr "bigmount: big-mount.service tengir disksneiðarnar, svo þær haldast tengdar eftir að þessum skjáhermi er lokað. Endurræsi hana; skilaboð hennar: journalctl -b -u big-mount"
+
+#: big-mount/usr/bin/bigmount:125
 msgid "cannot open the lock file /run/lock/big-mount.lock, giving up"
 msgstr "get ekki opnað læsingarskrána /run/lock/big-mount.lock, hætti við"
 
-#: big-mount/usr/bin/bigmount:101
+#: big-mount/usr/bin/bigmount:130
 msgid "another bigmount is still running, giving up"
 msgstr "annað bigmount-ferli er enn í gangi, hætti við"
 
-#: big-mount/usr/bin/bigmount:143
+#: big-mount/usr/bin/bigmount:172
 msgid "last login '%s' is not a known account, ignoring it"
 msgstr "síðasti innskráði notandi '%s' er ekki þekktur aðgangur, hunsa hann"
 
-#: big-mount/usr/bin/bigmount:164
-msgid "/etc/big-mount.conf: unknown value '%s', using shared"
-msgstr "/etc/big-mount.conf: óþekkt gildi '%s', nota shared"
+#: big-mount/usr/bin/bigmount:186 big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:629 big-mount/usr/lib/big-mount/doctor.sh:280
+#: big-mount/usr/lib/big-mount/doctor.sh:286
+msgid "%s: ignoring '%s', not a valid setting"
+msgstr "%s: hunsa '%s', það er ekki gild stilling"
 
-#: big-mount/usr/bin/bigmount:283
+#: big-mount/usr/bin/bigmount:201
+msgid "owner '%s' is not a known account, using the last login"
+msgstr "eigandinn '%s' er ekki þekktur aðgangur, nota síðasta innskráða notanda"
+
+#: big-mount/usr/bin/bigmount:337
 msgid "%s: skipped, %s is not a filesystem"
 msgstr "%s: sleppt, %s er ekki skráakerfi"
 
-#: big-mount/usr/bin/bigmount:289
+#: big-mount/usr/bin/bigmount:343
 msgid "%s: skipped, virtual device"
 msgstr "%s: sleppt, sýndartæki"
 
-#: big-mount/usr/bin/bigmount:296
+#: big-mount/usr/bin/bigmount:351
 msgid "%s: skipped, already mounted"
 msgstr "%s: sleppt, er þegar tengt"
 
-#: big-mount/usr/bin/bigmount:332
+#: big-mount/usr/bin/bigmount:405
 msgid "waiting for udev to finish processing %s"
 msgstr "bíð eftir að udev ljúki vinnslu á %s"
 
-#: big-mount/usr/bin/bigmount:382
+#: big-mount/usr/bin/bigmount:464
 msgid "%s: udev has no information about it yet, not mounting"
 msgstr "%s: udev hefur engar upplýsingar um það enn, tengi það ekki"
 
-#: big-mount/usr/bin/bigmount:386
+#: big-mount/usr/bin/bigmount:469
 msgid "%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)"
 msgstr "%s: sleppt, falið af udev/UDisks (UDISKS_IGNORE)"
 
-#: big-mount/usr/bin/bigmount:394
+#: big-mount/usr/bin/bigmount:478
 msgid "%s: left to UDisks, external device (%s)"
 msgstr "%s: látið UDisks eftir, ytra tæki (%s)"
 
-#: big-mount/usr/bin/bigmount:400
+#: big-mount/usr/bin/bigmount:485
 msgid "%s: skipped, listed in /etc/fstab"
 msgstr "%s: sleppt, skráð í /etc/fstab"
 
-#: big-mount/usr/bin/bigmount:452
+#: big-mount/usr/bin/bigmount:500
+msgid "%s: skipped, mounting at startup is turned off in the settings"
+msgstr "%s: sleppt, tenging við ræsingu er óvirk í stillingunum"
+
+#: big-mount/usr/bin/bigmount:568
 msgid "%s: device changed during the scan, not mounting"
 msgstr "%s: tækið breyttist á meðan leitað var, tengi það ekki"
 
-#: big-mount/usr/bin/bigmount:478
+#: big-mount/usr/bin/bigmount:621
+msgid "%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g"
+msgstr "%s: NTFS-rekill kjarnans hafnaði tengingunni (útgangskóði %s), reyni lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:623
+msgid "%s: this kernel has no read-write NTFS driver, using lowntfs-3g"
+msgstr "%s: þessi kjarni hefur engan NTFS-rekil með skrifaðgangi, nota lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:646
 msgid "%s: NTFS refused read-write mount (%s), retrying read-only"
 msgstr "%s: NTFS hafnaði tengingu með skrifaðgangi (%s), reyni aftur aðeins til lestrar"
 
-#: big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:667
 msgid "%s: mount of %s on %s failed (exit %s)"
 msgstr "%s: mistókst að tengja %s í %s (útgangskóði %s)"
 
-#: big-mount/usr/bin/bigmount:516
+#: big-mount/usr/bin/bigmount:701
 msgid "%s: the driver mounted %s read-only on its own (%s)"
 msgstr "%s: rekillinn tengdi %s aðeins til lestrar af sjálfsdáðum (%s)"
 
-#: big-mount/usr/bin/bigmount:523
+#: big-mount/usr/bin/bigmount:708
 msgid "%s: would be mounted %s on %s (%s)"
 msgstr "%s: %s yrði tengt í %s (%s)"
 
-#: big-mount/usr/bin/bigmount:525
+#: big-mount/usr/bin/bigmount:710
 msgid "%s: mounted %s on %s (%s)"
 msgstr "%s: %s tengt í %s (%s)"
 
@@ -176,1196 +198,1229 @@ msgid "check the installation and the storage stack (for bug reports)"
 msgstr "athuga uppsetninguna og geymslukerfið (fyrir villutilkynningar)"
 
 #: big-mount/usr/lib/big-mount/cli.sh:44
+msgid "the settings of the automount and of each partition, as JSON"
+msgstr "stillingar sjálfvirkrar tengingar og hverrar disksneiðar, sem JSON"
+
+#: big-mount/usr/lib/big-mount/cli.sh:45
 msgid "show the version and the source revision"
 msgstr "sýna útgáfuna og endurskoðun frumkóðans"
 
-#: big-mount/usr/lib/big-mount/cli.sh:45
+#: big-mount/usr/lib/big-mount/cli.sh:46
 msgid "show this help"
 msgstr "sýna þessa hjálp"
 
-#: big-mount/usr/lib/big-mount/cli.sh:46
+#: big-mount/usr/lib/big-mount/cli.sh:47
 msgid "TARGET is a device (/dev/sdb1) or any folder inside a mounted device."
 msgstr "TARGET er tæki (/dev/sdb1) eða hvaða mappa sem er innan tengds tækis."
 
-#: big-mount/usr/lib/big-mount/cli.sh:106
-#: big-mount/usr/lib/big-mount/cli.sh:799
-#: big-mount/usr/lib/big-mount/cli.sh:1070
-#: big-mount/usr/lib/big-mount/doctor.sh:447
-#: big-mount/usr/lib/big-mount/drive.sh:227
+#: big-mount/usr/lib/big-mount/cli.sh:108
+#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:1092
+#: big-mount/usr/lib/big-mount/doctor.sh:457
+#: big-mount/usr/lib/big-mount/drive.sh:177
 msgid "bigmount: unknown option '%s' (see bigmount --help)"
 msgstr "bigmount: óþekktur valkostur '%s' (sjá bigmount --help)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:120
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:122
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "Device ready"
 msgstr "Tækið er tilbúið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:121
+#: big-mount/usr/lib/big-mount/cli.sh:123
 msgid "You can read and write files on this device."
 msgstr "Þú getur lesið og skrifað skrár á þetta tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:124
+#: big-mount/usr/lib/big-mount/cli.sh:126
 msgid "Device not mounted"
 msgstr "Tækið er ekki tengt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:125
+#: big-mount/usr/lib/big-mount/cli.sh:127
 msgid "The filesystem is not mounted at the moment."
 msgstr "Skráakerfið er ekki tengt eins og er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:126
+#: big-mount/usr/lib/big-mount/cli.sh:128
 msgid "Open the device in the file manager (Dolphin) to mount it."
 msgstr "Opnaðu tækið í skráastjóranum (Dolphin) til að tengja það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:129
-#: big-mount/usr/lib/big-mount/cli.sh:135
-#: big-mount/usr/lib/big-mount/cli.sh:142
-#: big-mount/usr/lib/big-mount/cli.sh:164
+#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:173
 msgid "Read-only device"
 msgstr "Skrifvarið tæki"
 
-#: big-mount/usr/lib/big-mount/cli.sh:130
+#: big-mount/usr/lib/big-mount/cli.sh:132
 msgid "The device itself is write-protected, so no system can write to it."
 msgstr "Tækið sjálft er skrifvarið, svo ekkert kerfi getur skrifað á það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:133
 msgid "SD cards and some USB drives have a small lock switch on the side. Remove the device, move the switch to the unlocked position and connect it again."
 msgstr "SD-kort og sum USB-drif eru með lítinn læsingarrofa á hliðinni. Fjarlægðu tækið, færðu rofann í ólæsta stöðu og stingdu því aftur í samband."
 
-#: big-mount/usr/lib/big-mount/cli.sh:132
+#: big-mount/usr/lib/big-mount/cli.sh:134
 msgid "If there is no switch, the device may have locked itself because of wear. Copy your files to another place as soon as possible."
 msgstr "Ef enginn rofi er á því gæti tækið hafa læst sér sjálft vegna slits. Afritaðu skrárnar þínar á annan stað eins fljótt og auðið er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:136
+#: big-mount/usr/lib/big-mount/cli.sh:138
 msgid "This kind of filesystem cannot be written on Linux with the driver in use."
 msgstr "Ekki er hægt að skrifa á þessa tegund skráakerfis í Linux með reklinum sem er í notkun."
 
-#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:139
 msgid "CDs, DVDs and disk images (ISO, SquashFS) are read-only by nature."
 msgstr "Geisladiskar, DVD-diskar og diskmyndir (ISO, SquashFS) eru í eðli sínu skrifvarin."
 
-#: big-mount/usr/lib/big-mount/cli.sh:138
+#: big-mount/usr/lib/big-mount/cli.sh:140
 msgid "Drives formatted on a Mac (HFS+ with journaling, APFS) can only be read on Linux."
 msgstr "Drif sem forsniðin eru á Mac (HFS+ með færsluskrá, APFS) er aðeins hægt að lesa í Linux."
 
-#: big-mount/usr/lib/big-mount/cli.sh:139
+#: big-mount/usr/lib/big-mount/cli.sh:141
 msgid "To write to it, copy the files elsewhere and format the device with a filesystem such as exFAT. Formatting erases everything on it."
 msgstr "Til að skrifa á það skaltu afrita skrárnar annað og forsníða tækið með skráakerfi á borð við exFAT. Forsníðing þurrkar út allt sem á því er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:143
+#: big-mount/usr/lib/big-mount/cli.sh:145
 msgid "Windows did not close this NTFS partition properly (hibernation, Fast Startup or an interrupted shutdown). Writing to it now could damage files."
 msgstr "Windows lokaði þessari NTFS-disksneið ekki rétt (dvali, hröð ræsing eða slitin lokun). Ef skrifað er á hana núna gætu skrár skemmst."
 
-#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:146
 msgid "Start Windows and shut it down completely: hold the Shift key while you click Shut down."
 msgstr "Ræstu Windows og slökktu alveg á því: haltu Shift-lyklinum niðri á meðan þú smellir á „Shut down“."
 
-#: big-mount/usr/lib/big-mount/cli.sh:145
+#: big-mount/usr/lib/big-mount/cli.sh:147
 msgid "To avoid this in the future, disable Fast Startup in Windows: Control Panel > Power Options > Choose what the power buttons do."
 msgstr "Til að forðast þetta framvegis skaltu slökkva á hraðri ræsingu (Fast Startup) í Windows: Control Panel > Power Options > Choose what the power buttons do."
 
-#: big-mount/usr/lib/big-mount/cli.sh:146
+#: big-mount/usr/lib/big-mount/cli.sh:148
 msgid "If it still happens, check the partition in Windows: open the Command Prompt as administrator and run chkdsk with the /f option for that drive letter."
 msgstr "Ef þetta gerist enn skaltu athuga disksneiðina í Windows: opnaðu Command Prompt sem stjórnandi og keyrðu chkdsk með valkostinum /f fyrir drifbókstaf hennar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:147
+#: big-mount/usr/lib/big-mount/cli.sh:149
 msgid "Big-Mount never repairs NTFS by itself, because the repair tools available on Linux may discard data that Windows still needs."
 msgstr "Big-Mount gerir aldrei við NTFS upp á eigin spýtur, því viðgerðartólin sem í boði eru í Linux gætu fleygt gögnum sem Windows þarf enn á að halda."
 
-#: big-mount/usr/lib/big-mount/cli.sh:150
+#: big-mount/usr/lib/big-mount/cli.sh:153
+msgid "The kernel NTFS driver does not write to a partition marked for checking, after a power cut or because Windows asked for it."
+msgstr "NTFS-rekill kjarnans skrifar ekki á disksneið sem er merkt til athugunar, hvort sem það er eftir rafmagnsleysi eða vegna þess að Windows bað um það."
+
+#: big-mount/usr/lib/big-mount/cli.sh:154
+msgid "The safest way: start Windows, let it check the partition, then shut it down completely (hold the Shift key while you click Shut down)."
+msgstr "Öruggast er að ræsa Windows, láta það athuga disksneiðina og slökkva síðan alveg á því (haltu Shift-lyklinum niðri á meðan þú smellir á „Slökkva á“)."
+
+#: big-mount/usr/lib/big-mount/cli.sh:155
+msgid "Or choose lowntfs-3g as the NTFS driver of this disk in General Adjustments > Disks and partitions, under More options (NTFS_DRIVER in its file in /etc/big-mount.d). lowntfs-3g writes to it from the next startup and keeps the mark, so Windows still checks it."
+msgstr "Eða veldu lowntfs-3g sem NTFS-rekil þessa disks í Almennar stillingar > Diskar og disksneiðar, undir Fleiri valkostir (NTFS_DRIVER í skrá hans í /etc/big-mount.d). lowntfs-3g skrifar á hann frá næstu ræsingu og heldur merkinu, svo Windows athugar hann enn."
+
+#: big-mount/usr/lib/big-mount/cli.sh:156
+msgid "Or use Allow saving again on that page, which clears the mark with ntfsfix. It fixes only basic errors, and Windows will no longer check the partition by itself."
+msgstr "Eða notaðu Leyfa vistun aftur á þeirri síðu, sem hreinsar merkið með ntfsfix. Það lagar aðeins grunnvillur og Windows mun ekki lengur athuga disksneiðina sjálfvirkt."
+
+#: big-mount/usr/lib/big-mount/cli.sh:159
 msgid "The filesystem needs attention"
 msgstr "Skráakerfið þarfnast athygli"
 
-#: big-mount/usr/lib/big-mount/cli.sh:151
+#: big-mount/usr/lib/big-mount/cli.sh:160
 msgid "The system found errors in the filesystem and stopped writing to it to protect your files."
 msgstr "Kerfið fann villur í skráakerfinu og hætti að skrifa á það til að vernda skrárnar þínar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:161
 msgid "First copy your important files to another place."
 msgstr "Afritaðu fyrst mikilvægar skrár á annan stað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:153
+#: big-mount/usr/lib/big-mount/cli.sh:162
 msgid "Then check the filesystem with the device unmounted, for example with KDE Partition Manager (Check)."
 msgstr "Athugaðu síðan skráakerfið á meðan tækið er aftengt, til dæmis með KDE Partition Manager (Yfirfara)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:154
+#: big-mount/usr/lib/big-mount/cli.sh:163
 msgid "Do not write to the device until it has been checked."
 msgstr "Ekki skrifa á tækið fyrr en það hefur verið athugað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:157
+#: big-mount/usr/lib/big-mount/cli.sh:166
 msgid "The device has read or write errors"
 msgstr "Lestrar- eða skrifvillur eru á tækinu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:158
+#: big-mount/usr/lib/big-mount/cli.sh:167
 msgid "The device reported read or write errors. This is usually a bad cable, a weak USB port or a failing drive."
 msgstr "Tækið tilkynnti lestrar- eða skrifvillur. Yfirleitt veldur því léleg snúra, veikt USB-tengi eða drif sem er að bila."
 
-#: big-mount/usr/lib/big-mount/cli.sh:159
-#: big-mount/usr/lib/big-mount/cli.sh:920
+#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:942
 msgid "Copy your important files to another place as soon as possible."
 msgstr "Afritaðu mikilvægar skrár á annan stað eins fljótt og auðið er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:160
+#: big-mount/usr/lib/big-mount/cli.sh:169
 msgid "Try another cable and connect the device directly to the computer, without a hub."
 msgstr "Prófaðu aðra snúru og tengdu tækið beint við tölvuna, án USB-fjöltengis."
 
-#: big-mount/usr/lib/big-mount/cli.sh:161
+#: big-mount/usr/lib/big-mount/cli.sh:170
 msgid "Check the health of the drive in KDE Partition Manager (SMART status)."
 msgstr "Athugaðu ástand drifsins í KDE Partition Manager (SMART-staða)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:165
+#: big-mount/usr/lib/big-mount/cli.sh:174
 msgid "The filesystem was mounted read-only, but no problem was found with it."
 msgstr "Skráakerfið var tengt aðeins til lestrar, en ekkert vandamál fannst í því."
 
-#: big-mount/usr/lib/big-mount/cli.sh:166
+#: big-mount/usr/lib/big-mount/cli.sh:175
 msgid "Mount it again with writing enabled."
 msgstr "Tengdu það aftur með skrifaðgangi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:167
+#: big-mount/usr/lib/big-mount/cli.sh:176
 msgid "Mount again with writing"
 msgstr "Tengja aftur með skrifaðgangi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:177
 msgid "The device will be unmounted and mounted again with writing enabled. Nothing on it is changed. Programs using it must be closed first."
 msgstr "Tækið verður aftengt og tengt aftur með skrifaðgangi. Engu á því er breytt. Fyrst þarf að loka forritum sem nota það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:171
-#: big-mount/usr/lib/big-mount/cli.sh:179
-#: big-mount/usr/lib/big-mount/cli.sh:184
+#: big-mount/usr/lib/big-mount/cli.sh:180
+msgid "Read-only by choice"
+msgstr "Skrifvarið að eigin vali"
+
+#: big-mount/usr/lib/big-mount/cli.sh:181
+msgid "This partition is set to be mounted read-only at startup."
+msgstr "Þessi disksneið er stillt á að tengjast aðeins til lestrar við ræsingu."
+
+#: big-mount/usr/lib/big-mount/cli.sh:182
+msgid "To write to it, turn off Protect against changes for this disk in General Adjustments > Disks and partitions, or remove READONLY=yes from its file in /etc/big-mount.d. The change takes effect at the next startup."
+msgstr "Til að skrifa á hann skaltu slökkva á Verja gegn breytingum fyrir þennan disk í Almennar stillingar > Diskar og disksneiðar, eða fjarlægja READONLY=yes úr skrá hans í /etc/big-mount.d. Breytingin tekur gildi við næstu ræsingu."
+
+#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:193
 #: big-mount/usr/lib/big-mount/cli.sh:198
+#: big-mount/usr/lib/big-mount/cli.sh:212
 msgid "No permission to write"
 msgstr "Engin skrifheimild"
 
-#: big-mount/usr/lib/big-mount/cli.sh:172
+#: big-mount/usr/lib/big-mount/cli.sh:186
 msgid "The device accepts writing, but its main folder belongs to another user and you are not allowed to change it."
 msgstr "Tækið tekur við skrifum, en aðalmappa þess tilheyrir öðrum notanda og þú mátt ekki breyta henni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:173
+#: big-mount/usr/lib/big-mount/cli.sh:187
 msgid "You can become the owner of the main folder. Only that folder changes: the files and folders inside it keep their owners."
 msgstr "Þú getur orðið eigandi aðalmöppunnar. Aðeins sú mappa breytist: skrárnar og möppurnar í henni halda eigendum sínum."
 
-#: big-mount/usr/lib/big-mount/cli.sh:174
+#: big-mount/usr/lib/big-mount/cli.sh:188
 msgid "This is the usual fix for drives formatted with a Linux filesystem (ext4, Btrfs, XFS)."
 msgstr "Þetta er venjulega lausnin fyrir drif sem eru forsniðin með Linux-skráakerfi (ext4, Btrfs, XFS)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:175
+#: big-mount/usr/lib/big-mount/cli.sh:189
 msgid "Become owner of the main folder"
 msgstr "Gerast eigandi aðalmöppunnar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:176
+#: big-mount/usr/lib/big-mount/cli.sh:190
 msgid "The main folder of the device will belong to you (not recursive: the files and folders inside keep their owners). The administrator password may be requested."
 msgstr "Aðalmappa tækisins verður í þinni eigu (ekki endurkvæmt: skrárnar og möppurnar í henni halda eigendum sínum). Mögulega verður beðið um lykilorð kerfisstjóra."
 
-#: big-mount/usr/lib/big-mount/cli.sh:180
+#: big-mount/usr/lib/big-mount/cli.sh:194
 msgid "This partition contains an operating system. Its folders belong to that system and must keep their owners."
 msgstr "Þessi disksneið inniheldur stýrikerfi. Möppur hennar tilheyra því kerfi og verða að halda eigendum sínum."
 
-#: big-mount/usr/lib/big-mount/cli.sh:181
+#: big-mount/usr/lib/big-mount/cli.sh:195
 msgid "Save your files in a folder that belongs to you, for example your home folder on that system."
 msgstr "Vistaðu skrárnar þínar í möppu sem tilheyrir þér, til dæmis í heimamöppunni þinni á því kerfi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:199
 msgid "This folder belongs to %s, and only its owner can create or change files in it."
 msgstr "Eigandi þessarar möppu er %s og aðeins eigandinn getur búið til eða breytt skrám í henni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:186
+#: big-mount/usr/lib/big-mount/cli.sh:200
 msgid "Save your files in a folder of your own, for example in your home folder."
 msgstr "Vistaðu skrárnar þínar í eigin möppu, til dæmis í heimamöppunni þinni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:189
+#: big-mount/usr/lib/big-mount/cli.sh:203
 msgid "System partition"
 msgstr "Kerfisdisksneið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:190
+#: big-mount/usr/lib/big-mount/cli.sh:204
 msgid "This partition holds the operating system that is running now. Only the system and administrators write here."
 msgstr "Þessi disksneið geymir stýrikerfið sem er í gangi núna. Aðeins kerfið og kerfisstjórar skrifa hingað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:191
+#: big-mount/usr/lib/big-mount/cli.sh:205
 msgid "Save your files in your home folder."
 msgstr "Vistaðu skrárnar þínar í heimamöppunni þinni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:194
+#: big-mount/usr/lib/big-mount/cli.sh:208
 msgid "Swap space"
 msgstr "Diskminni"
 
-#: big-mount/usr/lib/big-mount/cli.sh:195
+#: big-mount/usr/lib/big-mount/cli.sh:209
 msgid "This partition is used as swap space (virtual memory), not to store files."
 msgstr "Þessi disksneið er notuð sem diskminni (sýndarminni), ekki til að geyma skrár."
 
-#: big-mount/usr/lib/big-mount/cli.sh:199
+#: big-mount/usr/lib/big-mount/cli.sh:213
 msgid "The device was mounted for another user, so only that user can write to it."
 msgstr "Tækið var tengt fyrir annan notanda, svo aðeins sá notandi getur skrifað á það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:200
+#: big-mount/usr/lib/big-mount/cli.sh:214
 msgid "Unmount it and open it again from the file manager while you are logged in."
 msgstr "Aftengdu það og opnaðu það aftur úr skráastjóranum undir þínum eigin notandaaðgangi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:202
+#: big-mount/usr/lib/big-mount/cli.sh:216
 msgid "This internal partition is mounted by Big-Mount at boot. An administrator can choose who may write to it with PERMISSIONS in /etc/big-mount.conf."
 msgstr "Big-Mount tengir þessa innri disksneið við ræsingu. Kerfisstjóri getur valið hverjir mega skrifa á hana með PERMISSIONS í /etc/big-mount.conf."
 
-#: big-mount/usr/lib/big-mount/cli.sh:204
+#: big-mount/usr/lib/big-mount/cli.sh:218
 msgid "Mount again for my user"
 msgstr "Tengja aftur fyrir minn notanda"
 
-#: big-mount/usr/lib/big-mount/cli.sh:205
+#: big-mount/usr/lib/big-mount/cli.sh:219
 msgid "The device will be unmounted and mounted again for your user. Nothing on it is changed. Programs using it must be closed first."
 msgstr "Tækið verður aftengt og tengt aftur fyrir þinn notanda. Engu á því er breytt. Fyrst þarf að loka forritum sem nota það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:208
+#: big-mount/usr/lib/big-mount/cli.sh:222
 msgid "Unknown state"
 msgstr "Óþekkt staða"
 
-#: big-mount/usr/lib/big-mount/cli.sh:209
+#: big-mount/usr/lib/big-mount/cli.sh:223
 msgid "The state of this device could not be determined."
 msgstr "Ekki tókst að ákvarða stöðu þessa tækis."
 
-#: big-mount/usr/lib/big-mount/cli.sh:218
-#: big-mount/usr/lib/big-mount/cli.sh:880
+#: big-mount/usr/lib/big-mount/cli.sh:232
+#: big-mount/usr/lib/big-mount/cli.sh:902
 #: big-mount/usr/lib/big-mount/doctor.sh:55
 msgid "unknown"
 msgstr "óþekkt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:249
+#: big-mount/usr/lib/big-mount/cli.sh:271
 msgid "system"
 msgstr "kerfið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:254
+#: big-mount/usr/lib/big-mount/cli.sh:276
 msgid "other"
 msgstr "annað"
 
-#: big-mount/usr/lib/big-mount/cli.sh:267
-#: big-mount/usr/lib/big-mount/cli.sh:551
+#: big-mount/usr/lib/big-mount/cli.sh:289
+#: big-mount/usr/lib/big-mount/cli.sh:573
 #: big-mount/usr/lib/big-mount/drive-diag.sh:289
-#: big-mount/usr/lib/big-mount/drive.sh:242
+#: big-mount/usr/lib/big-mount/drive.sh:192
 msgid "Device"
 msgstr "Tæki"
 
-#: big-mount/usr/lib/big-mount/cli.sh:268
-#: big-mount/usr/lib/big-mount/cli.sh:552
-#: big-mount/usr/lib/big-mount/drive.sh:256
+#: big-mount/usr/lib/big-mount/cli.sh:290
+#: big-mount/usr/lib/big-mount/cli.sh:574
+#: big-mount/usr/lib/big-mount/drive.sh:206
 msgid "Filesystem"
 msgstr "Skráakerfi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:270
-#: big-mount/usr/lib/big-mount/cli.sh:553
-#: big-mount/usr/lib/big-mount/drive.sh:260
+#: big-mount/usr/lib/big-mount/cli.sh:292
+#: big-mount/usr/lib/big-mount/cli.sh:575
+#: big-mount/usr/lib/big-mount/drive.sh:210
 msgid "Mounted at"
 msgstr "Tengt í"
 
-#: big-mount/usr/lib/big-mount/cli.sh:271
+#: big-mount/usr/lib/big-mount/cli.sh:293
 msgid "Folder"
 msgstr "Mappa"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
+#: big-mount/usr/lib/big-mount/cli.sh:295
 msgid "Writable, but not by your user"
 msgstr "Skrifanlegt, en ekki fyrir þinn notanda"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
-#: big-mount/usr/lib/big-mount/drive.sh:259
+#: big-mount/usr/lib/big-mount/cli.sh:295
+#: big-mount/usr/lib/big-mount/drive.sh:209
 msgid "Status"
 msgstr "Staða"
 
-#: big-mount/usr/lib/big-mount/cli.sh:277
-#: big-mount/usr/lib/big-mount/cli.sh:919
+#: big-mount/usr/lib/big-mount/cli.sh:299
+#: big-mount/usr/lib/big-mount/cli.sh:941
 msgid "How to solve:"
 msgstr "Hvernig á að leysa þetta:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:281
+#: big-mount/usr/lib/big-mount/cli.sh:303
 msgid "Attention: the filesystem has recorded errors. Copy important files elsewhere and check it soon."
 msgstr "Athugaðu: skráakerfið hefur skráð villur. Afritaðu mikilvægar skrár annað og láttu athuga það fljótlega."
 
-#: big-mount/usr/lib/big-mount/cli.sh:284
+#: big-mount/usr/lib/big-mount/cli.sh:306
 msgid "Attention: the drive that holds this device reported errors since the computer was started. Copy important files elsewhere and check the drive."
 msgstr "Athugaðu: drifið sem geymir þetta tæki hefur tilkynnt villur frá því að tölvan var ræst. Afritaðu mikilvægar skrár annað og athugaðu drifið."
 
-#: big-mount/usr/lib/big-mount/cli.sh:356
+#: big-mount/usr/lib/big-mount/cli.sh:378
 msgid "To see the errors of the drive: bigmount --diagnose %s"
 msgstr "Til að sjá villur drifsins: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:358
-#: big-mount/usr/lib/big-mount/cli.sh:947
+#: big-mount/usr/lib/big-mount/cli.sh:380
+#: big-mount/usr/lib/big-mount/cli.sh:969
 msgid "Technical details:"
 msgstr "Tæknilegar upplýsingar:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 #: big-mount/usr/lib/big-mount/drive-tui.sh:87
 msgid "DEVICE"
 msgstr "TÆKI"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "LABEL"
 msgstr "MERKI"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "SIZE"
 msgstr "STÆRÐ"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "FS"
 msgstr "TEGUND"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MANAGED BY"
 msgstr "STÝRT AF"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MOUNTED AT"
 msgstr "TENGT Í"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "STATE"
 msgstr "STAÐA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:384
+#: big-mount/usr/lib/big-mount/cli.sh:406
 msgid "not mounted"
 msgstr "ekki tengt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:386
+#: big-mount/usr/lib/big-mount/cli.sh:408
 msgid "in use by the system"
 msgstr "í notkun hjá kerfinu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:388
+#: big-mount/usr/lib/big-mount/cli.sh:410
 msgid "READ-ONLY"
 msgstr "SKRIFVARIÐ"
 
-#: big-mount/usr/lib/big-mount/cli.sh:390
+#: big-mount/usr/lib/big-mount/cli.sh:412
 msgid "read and write"
 msgstr "lestur og skrif"
 
-#: big-mount/usr/lib/big-mount/cli.sh:392
+#: big-mount/usr/lib/big-mount/cli.sh:414
 msgid "no write permission"
 msgstr "engin skrifheimild"
 
-#: big-mount/usr/lib/big-mount/cli.sh:406
+#: big-mount/usr/lib/big-mount/cli.sh:428
 msgid "Storage devices"
 msgstr "Gagnageymslutæki"
 
-#: big-mount/usr/lib/big-mount/cli.sh:420
+#: big-mount/usr/lib/big-mount/cli.sh:442
 msgid "To find out why a device cannot be written to, run: bigmount --diagnose DEVICE"
 msgstr "Til að komast að því hvers vegna ekki er hægt að skrifa á tæki skaltu keyra: bigmount --diagnose TÆKI"
 
-#: big-mount/usr/lib/big-mount/cli.sh:422
+#: big-mount/usr/lib/big-mount/cli.sh:444
 msgid "Environment"
 msgstr "Umhverfi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:425
+#: big-mount/usr/lib/big-mount/cli.sh:447
 msgid "present: automount disabled"
 msgstr "til staðar: sjálfvirk tenging óvirk"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
+#: big-mount/usr/lib/big-mount/cli.sh:448
 msgid "available"
 msgstr "tiltækt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
-#: big-mount/usr/lib/big-mount/cli.sh:895
+#: big-mount/usr/lib/big-mount/cli.sh:448
+#: big-mount/usr/lib/big-mount/cli.sh:917
 msgid "not available"
 msgstr "ekki tiltækt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "installed"
 msgstr "uppsett"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "missing"
 msgstr "vantar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "readable"
 msgstr "lesanlegur"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "not readable (fewer details for errors)"
 msgstr "ekki lesanlegur (minni upplýsingar um villur)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:432
+#: big-mount/usr/lib/big-mount/cli.sh:454
 msgid "kernel log"
 msgstr "kjarnaannáll"
 
-#: big-mount/usr/lib/big-mount/cli.sh:468
+#: big-mount/usr/lib/big-mount/cli.sh:490
 msgid "Also mounted at %s"
 msgstr "Einnig tengt í %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:469
+#: big-mount/usr/lib/big-mount/cli.sh:491
 msgid "Another device is mounted inside it: %s"
 msgstr "Annað tæki er tengt inni í því: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:470
+#: big-mount/usr/lib/big-mount/cli.sh:492
 msgid "A swap file on it is in use: %s"
 msgstr "Diskminnisskrá á því er í notkun: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:471
+#: big-mount/usr/lib/big-mount/cli.sh:493
 msgid "It is in use as swap space"
 msgstr "Það er í notkun sem diskminni"
 
-#: big-mount/usr/lib/big-mount/cli.sh:472
+#: big-mount/usr/lib/big-mount/cli.sh:494
 msgid "A disk image stored on it is attached: %s"
 msgstr "Diskmynd sem geymd er á því er hengd við kerfið: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:473
+#: big-mount/usr/lib/big-mount/cli.sh:495
 msgid "It is used by %s (encryption, LVM or RAID)"
 msgstr "Það er notað af %s (dulritun, LVM eða RAID)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:474
+#: big-mount/usr/lib/big-mount/cli.sh:496
 msgid "Also mounted inside an isolated environment (a container or a sandboxed service): %s"
 msgstr "Einnig tengt inni í einangruðu umhverfi (gámi eða þjónustu í sandkassa): %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:503
+#: big-mount/usr/lib/big-mount/cli.sh:525
 msgid "A container or a sandboxed service has its own mount of this device (see below). Unmounting it here does not release the device while that mount exists."
 msgstr "Gámur eða þjónusta í sandkassa er með eigin tengingu á þessu tæki (sjá hér fyrir neðan). Aftenging hér losar ekki tækið á meðan sú tenging er til staðar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:504
+#: big-mount/usr/lib/big-mount/cli.sh:526
 msgid "Stop that container or service first. Big-Mount waits for it before saying the device can be disconnected."
 msgstr "Stöðvaðu fyrst þann gám eða þá þjónustu. Big-Mount bíður eftir því áður en það segir að óhætt sé að taka tækið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:528
 msgid "No program is using it, but the system still is (see below)."
 msgstr "Ekkert forrit er að nota það, en kerfið er enn að því (sjá hér fyrir neðan)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:507
+#: big-mount/usr/lib/big-mount/cli.sh:529
 msgid "Resolve the item listed below, then try again."
 msgstr "Leystu úr atriðinu hér fyrir neðan og reyndu svo aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:509
+#: big-mount/usr/lib/big-mount/cli.sh:531
 msgid "None of your programs is using it. A system service or a program of another user may be holding it, or it was released a moment ago."
 msgstr "Ekkert af forritunum þínum er að nota það. Kerfisþjónusta eða forrit annars notanda gæti verið að halda því, eða það var losað rétt í þessu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:510
+#: big-mount/usr/lib/big-mount/cli.sh:532
 msgid "Try again. If it is still busy, show the programs of all users."
 msgstr "Reyndu aftur. Ef það er enn upptekið skaltu birta forrit allra notenda."
 
-#: big-mount/usr/lib/big-mount/cli.sh:516
+#: big-mount/usr/lib/big-mount/cli.sh:538
 msgid "%s has a file open for writing on this device."
 msgstr "%s er með skrá opna til skrifunar á þessu tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:517
+#: big-mount/usr/lib/big-mount/cli.sh:539
 msgid "Let it finish, or cancel the operation in that program, then try again."
 msgstr "Leyfðu því að ljúka, eða hættu við aðgerðina í því forriti, og reyndu svo aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:518
+#: big-mount/usr/lib/big-mount/cli.sh:540
 msgid "A terminal is open in a folder of this device."
 msgstr "Skjáhermir er opinn í möppu á þessu tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:519
+#: big-mount/usr/lib/big-mount/cli.sh:541
 msgid "Type cd in that terminal, or close it, then try again."
 msgstr "Skrifaðu cd í þann skjáhermi, eða lokaðu honum, og reyndu svo aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:520
+#: big-mount/usr/lib/big-mount/cli.sh:542
 msgid "%s is showing or reading files of this device."
 msgstr "%s er að birta eða lesa skrár af þessu tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:521
+#: big-mount/usr/lib/big-mount/cli.sh:543
 msgid "Close the window or tab that shows the device, then try again."
 msgstr "Lokaðu glugganum eða flipanum sem sýnir tækið og reyndu svo aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:522
+#: big-mount/usr/lib/big-mount/cli.sh:544
 msgid "The file indexer is reading this device."
 msgstr "Atriðaskráning skráa er að lesa þetta tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:523
+#: big-mount/usr/lib/big-mount/cli.sh:545
 msgid "It usually finishes in a moment: try again shortly."
 msgstr "Henni lýkur yfirleitt á augabragði: reyndu aftur innan skamms."
 
-#: big-mount/usr/lib/big-mount/cli.sh:524
+#: big-mount/usr/lib/big-mount/cli.sh:546
 msgid "%s is running inside a folder of this device."
 msgstr "%s er í gangi inni í möppu á þessu tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:525
-#: big-mount/usr/lib/big-mount/cli.sh:527
+#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:549
 msgid "Close that program, then try again."
 msgstr "Lokaðu því forriti og reyndu svo aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:526
+#: big-mount/usr/lib/big-mount/cli.sh:548
 msgid "%s is using files on this device."
 msgstr "%s er að nota skrár á þessu tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:543
+#: big-mount/usr/lib/big-mount/cli.sh:565
 msgid "In use"
 msgstr "Í notkun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:569
 msgid "%s is still in use"
 msgstr "%s er enn í notkun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:557
+#: big-mount/usr/lib/big-mount/cli.sh:579
 msgid "Programs using it:"
 msgstr "Forrit sem nota það:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Application"
 msgstr "Forrit"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "process"
 msgstr "ferli"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
+#: big-mount/usr/lib/big-mount/cli.sh:581
 msgid "User"
 msgstr "Notandi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Activity"
 msgstr "Virkni"
 
-#: big-mount/usr/lib/big-mount/cli.sh:577
+#: big-mount/usr/lib/big-mount/cli.sh:599
 msgid "Also keeping it busy:"
 msgstr "Annað sem heldur því uppteknu:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:603
 msgid "An open file does not necessarily mean that something is being copied."
 msgstr "Opin skrá þýðir ekki endilega að verið sé að afrita eitthvað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:608
+#: big-mount/usr/lib/big-mount/cli.sh:630
 msgid "%s is not in use"
 msgstr "%s er ekki í notkun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:610
+#: big-mount/usr/lib/big-mount/cli.sh:632
 msgid "No program and nothing in the system is using it. It can be unmounted."
 msgstr "Ekkert forrit og ekkert í kerfinu er að nota það. Það má aftengja það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:612
+#: big-mount/usr/lib/big-mount/cli.sh:634
 msgid "None of your programs is using %s"
 msgstr "Ekkert af forritunum þínum er að nota %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:614
+#: big-mount/usr/lib/big-mount/cli.sh:636
 msgid "No program of yours, no other mount and no other device is using it. It can probably be unmounted. Programs of other users and of the system are only visible to an administrator."
 msgstr "Ekkert af forritunum þínum, engin önnur tenging og ekkert annað tæki er að nota það. Líklega má aftengja það. Forrit annarra notenda og kerfisins eru aðeins sýnileg kerfisstjóra."
 
-#: big-mount/usr/lib/big-mount/cli.sh:643
+#: big-mount/usr/lib/big-mount/cli.sh:665
 msgid "The device was disconnected or replaced during the operation. Nothing else was done."
 msgstr "Tækið var tekið úr sambandi eða því skipt út á meðan aðgerðin stóð yfir. Ekkert annað var gert."
 
-#: big-mount/usr/lib/big-mount/cli.sh:702
+#: big-mount/usr/lib/big-mount/cli.sh:724
 msgid "%s was mounted again at %s"
 msgstr "%s var tengt aftur í %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:718
+#: big-mount/usr/lib/big-mount/cli.sh:740
 msgid "%s: the encrypted volume could not be locked"
 msgstr "%s: ekki tókst að læsa dulritaða gagnamiðlinum"
 
-#: big-mount/usr/lib/big-mount/cli.sh:760
+#: big-mount/usr/lib/big-mount/cli.sh:782
 msgid "They do not start again by themselves when the device comes back."
 msgstr "Þær ræsast ekki aftur sjálfkrafa þegar tækið kemur aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:762
+#: big-mount/usr/lib/big-mount/cli.sh:784
 msgid "They start again by themselves when the device is mounted again."
 msgstr "Þær ræsast aftur sjálfkrafa þegar tækið er tengt aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:805
-#: big-mount/usr/lib/big-mount/drive.sh:478
+#: big-mount/usr/lib/big-mount/cli.sh:827
+#: big-mount/usr/lib/big-mount/drive.sh:428
 msgid "Another removal of this drive is in progress. Nothing was done."
 msgstr "Verið er að fjarlægja þetta drif í annarri aðgerð. Ekkert var gert."
 
-#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:843
 msgid "Device removed safely. It can be disconnected now."
 msgstr "Tækið var fjarlægt á öruggan hátt. Nú má taka það úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:823
-#: big-mount/usr/lib/big-mount/drive.sh:497
+#: big-mount/usr/lib/big-mount/cli.sh:845
+#: big-mount/usr/lib/big-mount/drive.sh:447
 msgid "Unmounted. Everything was written to the device."
 msgstr "Aftengt. Allt var skrifað á tækið."
 
-#: big-mount/usr/lib/big-mount/cli.sh:835
+#: big-mount/usr/lib/big-mount/cli.sh:857
 msgid "These programs can be asked to close (unsaved changes in them may be lost):"
 msgstr "Hægt er að biðja þessi forrit um að hætta (óvistaðar breytingar í þeim gætu glatast):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close them"
 msgstr "Loka þeim"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
-#: big-mount/usr/lib/big-mount/cli.sh:1145
-#: big-mount/usr/lib/big-mount/cli.sh:1296
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1372
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
+#: big-mount/usr/lib/big-mount/cli.sh:1167
+#: big-mount/usr/lib/big-mount/cli.sh:1318
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1394
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Cancel"
 msgstr "Hætta við"
 
-#: big-mount/usr/lib/big-mount/cli.sh:842
+#: big-mount/usr/lib/big-mount/cli.sh:864
 msgid "Still running: %s"
 msgstr "Enn í gangi: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:845
-#: big-mount/usr/lib/big-mount/drive.sh:502
+#: big-mount/usr/lib/big-mount/cli.sh:867
+#: big-mount/usr/lib/big-mount/drive.sh:452
 msgid "These services use the device and will be stopped when it is unmounted:"
 msgstr "Þessar þjónustur nota tækið og verða stöðvaðar þegar það er aftengt:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
 msgid "Stop them and continue"
 msgstr "Stöðva þær og halda áfram"
 
-#: big-mount/usr/lib/big-mount/cli.sh:855
+#: big-mount/usr/lib/big-mount/cli.sh:877
 msgid "Nothing was done. Run again with --assume-yes to stop them."
 msgstr "Ekkert var gert. Keyrðu aftur með --assume-yes til að stöðva þær."
 
-#: big-mount/usr/lib/big-mount/cli.sh:859
+#: big-mount/usr/lib/big-mount/cli.sh:881
 msgid "Unmounted, but powering the drive off failed (%s). Wait a moment before disconnecting it."
 msgstr "Aftengt, en ekki tókst að slökkva á drifinu (%s). Bíddu andartak áður en þú tekur það úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:860
-#: big-mount/usr/lib/big-mount/drive.sh:499
+#: big-mount/usr/lib/big-mount/cli.sh:882
+#: big-mount/usr/lib/big-mount/drive.sh:449
 msgid "Refused: this drive holds the running system (%s)."
 msgstr "Hafnað: þetta drif geymir kerfið sem er í gangi (%s)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:861
-#: big-mount/usr/lib/big-mount/drive.sh:500
+#: big-mount/usr/lib/big-mount/cli.sh:883
+#: big-mount/usr/lib/big-mount/drive.sh:450
 msgid "Permission to unmount was not granted."
 msgstr "Heimild til að aftengja var ekki veitt."
 
-#: big-mount/usr/lib/big-mount/cli.sh:862
+#: big-mount/usr/lib/big-mount/cli.sh:884
 msgid "Unmounted, but the drive is still in use (%s), so it was not powered off."
 msgstr "Aftengt, en drifið er enn í notkun (%s), svo ekki var slökkt á því."
 
-#: big-mount/usr/lib/big-mount/cli.sh:863
+#: big-mount/usr/lib/big-mount/cli.sh:885
 msgid "Unmounted. This drive cannot be powered off by the computer; it can be disconnected now."
 msgstr "Aftengt. Tölvan getur ekki slökkt á þessu drifi; nú má taka það úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:866
-#: big-mount/usr/lib/big-mount/drive.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:888
+#: big-mount/usr/lib/big-mount/drive.sh:456
 msgid "Could not unmount: %s"
 msgstr "Gat ekki aftengt: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "The drive reports errors"
 msgstr "Drifið tilkynnir villur"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "No drive errors found"
 msgstr "Engar villur fundust á drifinu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:890
-#: big-mount/usr/lib/big-mount/cli.sh:973
+#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:995
 msgid "Drive"
 msgstr "Drif"
 
-#: big-mount/usr/lib/big-mount/cli.sh:891
+#: big-mount/usr/lib/big-mount/cli.sh:913
 #: big-mount/usr/lib/big-mount/drive-diag.sh:288
-#: big-mount/usr/lib/big-mount/drive.sh:241
+#: big-mount/usr/lib/big-mount/drive.sh:191
 msgid "Connection"
 msgstr "Tenging"
 
-#: big-mount/usr/lib/big-mount/cli.sh:893
+#: big-mount/usr/lib/big-mount/cli.sh:915
 msgid "no problem reported"
 msgstr "ekkert vandamál tilkynnt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:894
+#: big-mount/usr/lib/big-mount/cli.sh:916
 msgid "the drive predicts its own failure"
 msgstr "drifið spáir eigin bilun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:900
+#: big-mount/usr/lib/big-mount/cli.sh:922
 msgid "SMART status"
 msgstr "SMART-staða"
 
-#: big-mount/usr/lib/big-mount/cli.sh:903
+#: big-mount/usr/lib/big-mount/cli.sh:925
 msgid "Since the computer was started, the system recorded no read, write or connection errors for this drive."
 msgstr "Frá því að tölvan var ræst hefur kerfið ekki skráð neinar lestrar-, skrif- eða tengivillur fyrir þetta drif."
 
-#: big-mount/usr/lib/big-mount/cli.sh:905
+#: big-mount/usr/lib/big-mount/cli.sh:927
 msgid "The kernel log cannot be read by your user, so recent errors of this drive cannot be checked."
 msgstr "Notandinn þinn getur ekki lesið kjarnaannálinn, svo ekki er hægt að athuga nýlegar villur þessa drifs."
 
-#: big-mount/usr/lib/big-mount/cli.sh:909
+#: big-mount/usr/lib/big-mount/cli.sh:931
 msgid "Problems found:"
 msgstr "Vandamál sem fundust:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:934
 #: big-mount/usr/lib/big-mount/drive-diag.sh:228
 msgid "The drive itself reports that it is failing (SMART)."
 msgstr "Drifið sjálft tilkynnir að það sé að bila (SMART)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:915
+#: big-mount/usr/lib/big-mount/cli.sh:937
 #: big-mount/usr/lib/big-mount/drive-diag.sh:235
 msgid "Since the computer was started, the connection was slowed down after errors."
 msgstr "Frá því að tölvan var ræst var hægt á tengingunni eftir villur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:921
+#: big-mount/usr/lib/big-mount/cli.sh:943
 msgid "Check the data and power cables of the drive, or try another SATA port."
 msgstr "Athugaðu gagna- og rafmagnssnúrur drifsins, eða prófaðu annað SATA-tengi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:922
+#: big-mount/usr/lib/big-mount/cli.sh:944
 msgid "An SSD that fails like this may lock itself in a protection mode: it seems to accept writing, but keeps nothing. Installers then cannot create partitions, and erased partitions come back. The drive's own Secure Erase can bring it back to work, but it erases everything on it."
 msgstr "SSD-drif sem bilar svona getur læst sér í verndarham: það virðist taka við skrifum en geymir ekkert. Uppsetningarforrit geta þá ekki búið til disksneiðar og eyddar disksneiðar birtast aftur. Eigin Secure Erase drifsins getur komið því aftur í gagnið, en það þurrkar út allt sem á því er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:923
+#: big-mount/usr/lib/big-mount/cli.sh:945
 msgid "If the errors come back, replace the drive."
 msgstr "Ef villurnar koma aftur skaltu skipta drifinu út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:950
+#: big-mount/usr/lib/big-mount/cli.sh:972
 msgid "Secure Erase is available for this drive: bigmount --secure-erase %s"
 msgstr "Secure Erase er í boði fyrir þetta drif: bigmount --secure-erase %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:957
+#: big-mount/usr/lib/big-mount/cli.sh:979
 msgid "Secure Erase works on a whole drive, not on a partition."
 msgstr "Secure Erase virkar á heilt drif, ekki á disksneið."
 
-#: big-mount/usr/lib/big-mount/cli.sh:958
+#: big-mount/usr/lib/big-mount/cli.sh:980
 msgid "The kernel gives this drive no sequence number, so another drive connected under the same name could not be told apart from it."
 msgstr "Kjarninn gefur þessu drifi ekkert raðnúmer, svo ekki væri hægt að greina það frá öðru drifi sem tengt væri undir sama heiti."
 
-#: big-mount/usr/lib/big-mount/cli.sh:959
+#: big-mount/usr/lib/big-mount/cli.sh:981
 msgid "It holds the operating system that is running now. Start the computer from a live USB drive to erase it."
 msgstr "Það geymir stýrikerfið sem er í gangi núna. Ræstu tölvuna af USB-lykli með lifandi kerfi (live) til að þurrka það út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:960
+#: big-mount/usr/lib/big-mount/cli.sh:982
 msgid "Secure Erase is only offered for drives connected inside the computer, not through USB."
 msgstr "Secure Erase er aðeins í boði fyrir drif sem tengd eru inni í tölvunni, ekki í gegnum USB."
 
-#: big-mount/usr/lib/big-mount/cli.sh:961
+#: big-mount/usr/lib/big-mount/cli.sh:983
 msgid "Secure Erase is only available for SATA drives."
 msgstr "Secure Erase er aðeins í boði fyrir SATA-drif."
 
-#: big-mount/usr/lib/big-mount/cli.sh:962
+#: big-mount/usr/lib/big-mount/cli.sh:984
 msgid "This drive does not support Secure Erase."
 msgstr "Þetta drif styður ekki Secure Erase."
 
-#: big-mount/usr/lib/big-mount/cli.sh:963
+#: big-mount/usr/lib/big-mount/cli.sh:985
 msgid "A security password is set on this drive. Remove it first, in the firmware setup (BIOS) or with the tool of the manufacturer."
 msgstr "Öryggislykilorð er stillt á þessu drifi. Fjarlægðu það fyrst, í uppsetningu fastbúnaðar (BIOS) eða með tóli framleiðandans."
 
-#: big-mount/usr/lib/big-mount/cli.sh:964
+#: big-mount/usr/lib/big-mount/cli.sh:986
 msgid "This drive cannot be erased."
 msgstr "Ekki er hægt að þurrka út þetta drif."
 
-#: big-mount/usr/lib/big-mount/cli.sh:972
+#: big-mount/usr/lib/big-mount/cli.sh:994
 msgid "Erase the whole drive"
 msgstr "Þurrka út allt drifið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:974
+#: big-mount/usr/lib/big-mount/cli.sh:996
 msgid "The drive will erase itself completely, with its own Secure Erase command. Every partition and every file on it will be lost for good. This cannot be undone."
 msgstr "Drifið þurrkar sjálft sig alveg út með eigin Secure Erase-skipun. Allar disksneiðar og allar skrár á því glatast fyrir fullt og allt. Ekki er hægt að afturkalla þetta."
 
-#: big-mount/usr/lib/big-mount/cli.sh:982
+#: big-mount/usr/lib/big-mount/cli.sh:1004
 msgid "These partitions will be lost:"
 msgstr "Þessar disksneiðar glatast:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:986
+#: big-mount/usr/lib/big-mount/cli.sh:1008
 msgid "The drive announces that erasing takes more than 8 hours."
 msgstr "Drifið gefur upp að útþurrkunin taki meira en 8 klukkustundir."
 
-#: big-mount/usr/lib/big-mount/cli.sh:992
+#: big-mount/usr/lib/big-mount/cli.sh:1014
 msgid "Afterwards an empty %s partition table is written and read back, to check that the drive keeps what is written again."
 msgstr "Að því loknu er tóm %s-disksneiðatafla skrifuð og lesin aftur, til að athuga hvort drifið haldi aftur því sem skrifað er."
 
-#: big-mount/usr/lib/big-mount/cli.sh:994
+#: big-mount/usr/lib/big-mount/cli.sh:1016
 msgid "Use it to bring back an SSD that no longer keeps what is written, or before giving a drive away. It is not a repair: if the drive fails again, replace it."
 msgstr "Notaðu þetta til að koma aftur í gagnið SSD-drifi sem heldur ekki lengur því sem skrifað er, eða áður en þú lætur drif frá þér. Þetta er ekki viðgerð: ef drifið bilar aftur skaltu skipta því út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:995
+#: big-mount/usr/lib/big-mount/cli.sh:1017
 msgid "The computer may have to sleep for a moment first."
 msgstr "Tölvan gæti þurft að fara snöggvast í svefnham fyrst."
 
-#: big-mount/usr/lib/big-mount/cli.sh:996
+#: big-mount/usr/lib/big-mount/cli.sh:1018
 msgid "The administrator password will be requested."
 msgstr "Beðið verður um lykilorð kerfisstjóra."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1001
+#: big-mount/usr/lib/big-mount/cli.sh:1023
 msgid "The drive is locked against erasing"
 msgstr "Drifið er læst gegn útþurrkun"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1004
+#: big-mount/usr/lib/big-mount/cli.sh:1026
 msgid "When the computer starts, its firmware locks the security commands of the drives (they are frozen). Sleeping once usually unlocks them."
 msgstr "Þegar tölvan ræsist læsir fastbúnaður hennar öryggisskipunum drifanna (þær eru frosnar). Ef tölvan fer einu sinni í svefnham losnar læsingin yfirleitt."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1006
+#: big-mount/usr/lib/big-mount/cli.sh:1028
 msgid "The computer will sleep and wake up by itself after about 20 seconds."
 msgstr "Tölvan fer í svefnham og vaknar sjálfkrafa eftir um 20 sekúndur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1008
+#: big-mount/usr/lib/big-mount/cli.sh:1030
 msgid "The computer will go to sleep. Wake it up with the power button, and unlock the session if asked: the erase continues afterwards."
 msgstr "Tölvan fer í svefnham. Vektu hana með aflrofanum og aflæstu setunni ef beðið er um það: útþurrkunin heldur áfram eftir það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1016
+#: big-mount/usr/lib/big-mount/cli.sh:1038
 msgid "Unable to erase the drive"
 msgstr "Ekki tókst að þurrka út drifið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1020
+#: big-mount/usr/lib/big-mount/cli.sh:1042
 msgid "Drive erased"
 msgstr "Drifið var þurrkað út"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1023
+#: big-mount/usr/lib/big-mount/cli.sh:1045
 msgid "The drive was erased and keeps what is written again. It now has an empty %s partition table: you can install a system or create partitions on it."
 msgstr "Drifið var þurrkað út og heldur aftur því sem skrifað er. Það er nú með tóma %s-disksneiðatöflu: þú getur sett upp kerfi eða búið til disksneiðar á því."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1025
+#: big-mount/usr/lib/big-mount/cli.sh:1047
 msgid "It failed once: keep a copy of what you store on it, and replace it if the errors come back."
 msgstr "Það bilaði einu sinni: geymdu afrit af því sem þú vistar á því og skiptu því út ef villurnar koma aftur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1028
+#: big-mount/usr/lib/big-mount/cli.sh:1050
 msgid "The drive is still locked"
 msgstr "Drifið er enn læst"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1030
+#: big-mount/usr/lib/big-mount/cli.sh:1052
 msgid "The drive is still locked against erasing. Nothing was erased."
 msgstr "Drifið er enn læst gegn útþurrkun. Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1031
+#: big-mount/usr/lib/big-mount/cli.sh:1053
 msgid "Some computers lock the drives again when they wake up. Try once more, or erase the drive in another computer."
 msgstr "Sumar tölvur læsa drifunum aftur þegar þær vakna. Reyndu einu sinni enn, eða þurrkaðu drifið út í annarri tölvu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1032
+#: big-mount/usr/lib/big-mount/cli.sh:1054
 msgid "If the computer supports hot-plugging SATA drives, disconnecting and connecting the drive while the computer is on also unlocks it."
 msgstr "Ef tölvan styður tengingu SATA-drifa í gangi (hot-plug) losnar læsingin líka ef drifið er tekið úr sambandi og stungið aftur í samband á meðan kveikt er á tölvunni."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1037
+#: big-mount/usr/lib/big-mount/cli.sh:1059
 msgid "Drive erased, not verified"
 msgstr "Drifið var þurrkað út, ekki sannreynt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1039
+#: big-mount/usr/lib/big-mount/cli.sh:1061
 msgid "The drive was erased, but writing a new partition table failed (%s), so it could not be checked."
 msgstr "Drifið var þurrkað út, en ekki tókst að skrifa nýja disksneiðatöflu (%s), svo ekki var hægt að athuga það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1041
+#: big-mount/usr/lib/big-mount/cli.sh:1063
 msgid "Create a partition table with KDE Partition Manager, and check that it is still there after a restart."
 msgstr "Búðu til disksneiðatöflu með KDE Partition Manager og athugaðu hvort hún sé enn til staðar eftir endurræsingu."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1044
-#: big-mount/usr/lib/big-mount/cli.sh:1049
+#: big-mount/usr/lib/big-mount/cli.sh:1066
+#: big-mount/usr/lib/big-mount/cli.sh:1071
 msgid "The drive is failing"
 msgstr "Drifið er að bila"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1046
+#: big-mount/usr/lib/big-mount/cli.sh:1068
 msgid "The drive accepted the erase command, but its old contents are still there: it no longer does what it is told. Replace it."
 msgstr "Drifið samþykkti útþurrkunarskipunina, en gamla innihaldið er enn til staðar: það gerir ekki lengur það sem því er sagt. Skiptu því út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1051
+#: big-mount/usr/lib/big-mount/cli.sh:1073
 msgid "The drive was erased, but it still does not keep what is written. Replace it."
 msgstr "Drifið var þurrkað út, en það heldur enn ekki því sem skrifað er. Skiptu því út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1055
+#: big-mount/usr/lib/big-mount/cli.sh:1077
 msgid "The drive is still in use. Nothing was erased."
 msgstr "Drifið er enn í notkun. Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1056
+#: big-mount/usr/lib/big-mount/cli.sh:1078
 msgid "It holds the operating system that is running now. Nothing was erased."
 msgstr "Það geymir stýrikerfið sem er í gangi núna. Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1057
+#: big-mount/usr/lib/big-mount/cli.sh:1079
 msgid "Permission was not granted. Nothing was erased."
 msgstr "Heimild var ekki veitt. Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1060
+#: big-mount/usr/lib/big-mount/cli.sh:1082
 msgid "The drive could not be erased."
 msgstr "Ekki tókst að þurrka út drifið."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1081
+#: big-mount/usr/lib/big-mount/cli.sh:1103
 #: big-mount/usr/lib/big-mount/drive-erase.sh:56
 msgid "bigmount: Secure Erase works on a whole drive: name the drive itself (%s)"
 msgstr "bigmount: Secure Erase virkar á heilt drif: tilgreindu drifið sjálft (%s)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1091
+#: big-mount/usr/lib/big-mount/cli.sh:1113
 msgid "bigmount: --secure-erase asks for confirmation and needs a terminal"
 msgstr "bigmount: --secure-erase biður um staðfestingu og þarf skjáhermi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1095
+#: big-mount/usr/lib/big-mount/cli.sh:1117
 #: big-mount/usr/lib/big-mount/drive-erase.sh:213
 msgid "Another operation on this drive is in progress. Nothing was done."
 msgstr "Önnur aðgerð á þessu drifi er í gangi. Ekkert var gert."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1110
+#: big-mount/usr/lib/big-mount/cli.sh:1132
 msgid "To confirm, type the name of the drive (%s):"
 msgstr "Til að staðfesta skaltu slá inn heiti drifsins (%s):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1112
-#: big-mount/usr/lib/big-mount/cli.sh:1127
+#: big-mount/usr/lib/big-mount/cli.sh:1134
+#: big-mount/usr/lib/big-mount/cli.sh:1149
 #: big-mount/usr/lib/big-mount/drive-erase.sh:159
 msgid "Nothing was erased."
 msgstr "Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1118
+#: big-mount/usr/lib/big-mount/cli.sh:1140
 #: big-mount/usr/lib/big-mount/drive-erase.sh:79
 #: big-mount/usr/lib/big-mount/drive-erase.sh:128
 #: big-mount/usr/lib/big-mount/drive-erase.sh:201
 #: big-mount/usr/lib/big-mount/drive-erase.sh:204
 #: big-mount/usr/lib/big-mount/drive-erase.sh:221
-#: big-mount/usr/lib/big-mount/lib.sh:1339
+#: big-mount/usr/lib/big-mount/lib.sh:1356
 msgid "The drive was disconnected or replaced. Nothing was erased."
 msgstr "Drifið var tekið úr sambandi eða því skipt út. Ekkert var þurrkað út."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1129
+#: big-mount/usr/lib/big-mount/cli.sh:1151
 msgid "These services use the drive and will be stopped:"
 msgstr "Þessar þjónustur nota drifið og verða stöðvaðar:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1145
+#: big-mount/usr/lib/big-mount/cli.sh:1167
 msgid "Sleep now"
 msgstr "Svæfa núna"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1152
+#: big-mount/usr/lib/big-mount/cli.sh:1174
 msgid "Erasing %s. Do not turn off the computer or disconnect the drive."
 msgstr "Útþurrkun stendur yfir: %s. Ekki slökkva á tölvunni eða taka drifið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1158
+#: big-mount/usr/lib/big-mount/cli.sh:1180
 msgid "Without a graphical session, run it as administrator: sudo bigmount --secure-erase DISK"
 msgstr "Án myndrænnar setu skaltu keyra þetta sem kerfisstjóri: sudo bigmount --secure-erase DISKUR"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1226
-#: big-mount/usr/lib/big-mount/cli.sh:1236
-#: big-mount/usr/lib/big-mount/cli.sh:1244
+#: big-mount/usr/lib/big-mount/cli.sh:1201
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1248
+#: big-mount/usr/lib/big-mount/cli.sh:1258
+#: big-mount/usr/lib/big-mount/cli.sh:1266
 msgid "Storage diagnostics"
 msgstr "Greining gagnageymslu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
+#: big-mount/usr/lib/big-mount/cli.sh:1201
 msgid "No storage device to diagnose was found."
 msgstr "Ekkert gagnageymslutæki fannst til að greina."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1236
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1258
 msgid "Choose a device:"
 msgstr "Veldu tæki:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1203
-#: big-mount/usr/lib/big-mount/cli.sh:1206
+#: big-mount/usr/lib/big-mount/cli.sh:1225
+#: big-mount/usr/lib/big-mount/cli.sh:1228
 msgid "Unable to access storage device"
 msgstr "Enginn aðgangur að gagnageymslutæki"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1226
 msgid "Big-Mount could not identify this storage device. It may have been disconnected or become temporarily unavailable."
 msgstr "Big-Mount gat ekki borið kennsl á þetta gagnageymslutæki. Það gæti hafa verið tekið úr sambandi eða orðið ótiltækt í bili."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1205
+#: big-mount/usr/lib/big-mount/cli.sh:1227
 msgid "If you disconnected it, connect it again and choose Try again."
 msgstr "Ef þú tókst það úr sambandi skaltu stinga því aftur í samband og velja „Reyna aftur“."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "Try again"
 msgstr "Reyna aftur"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1213
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1268
-#: big-mount/usr/lib/big-mount/cli.sh:1361
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1235
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1290
+#: big-mount/usr/lib/big-mount/cli.sh:1383
 msgid "Technical details"
 msgstr "Tæknilegar upplýsingar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 #: big-mount/usr/lib/big-mount/ui.sh:241
 msgid "Close"
 msgstr "Loka"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1226
+#: big-mount/usr/lib/big-mount/cli.sh:1248
 msgid "This folder is not on a local storage device."
 msgstr "Þessi mappa er ekki á staðbundnu gagnageymslutæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1254
+#: big-mount/usr/lib/big-mount/cli.sh:1276
 msgid "Check the drive…"
 msgstr "Athuga drifið…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1257
+#: big-mount/usr/lib/big-mount/cli.sh:1279
 msgid "Safely remove…"
 msgstr "Fjarlægja á öruggan hátt…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1283
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1305
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "How to solve"
 msgstr "Hvernig á að leysa þetta"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1304
+#: big-mount/usr/lib/big-mount/cli.sh:1326
 msgid "Another operation on this drive is in progress. Try again when it finishes."
 msgstr "Önnur aðgerð á þessu drifi er í gangi. Reyndu aftur þegar henni lýkur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "You can now write to this device."
 msgstr "Þú getur nú skrifað á þetta tæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1324
+#: big-mount/usr/lib/big-mount/cli.sh:1346
 msgid "Unable to fix the device"
 msgstr "Ekki tókst að lagfæra tækið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1325
+#: big-mount/usr/lib/big-mount/cli.sh:1347
 msgid "Nothing was changed on the device. See the technical details for more information."
 msgstr "Engu var breytt á tækinu. Nánar í tæknilegu upplýsingunum."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "Device is busy"
 msgstr "Tækið er upptekið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "More options…"
 msgstr "Fleiri valkostir…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Refresh the list"
 msgstr "Endurnýja listann"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Show technical details"
 msgstr "Sýna tæknilegar upplýsingar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1355
+#: big-mount/usr/lib/big-mount/cli.sh:1377
 msgid "Close the listed programs…"
 msgstr "Loka forritunum á listanum…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1356
+#: big-mount/usr/lib/big-mount/cli.sh:1378
 msgid "Show programs of all users (administrator)"
 msgstr "Sýna forrit allra notenda (kerfisstjóri)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "What do you want to do?"
 msgstr "Hvað viltu gera?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1365
+#: big-mount/usr/lib/big-mount/cli.sh:1387
 msgid "Close these programs?"
 msgstr "Loka þessum forritum?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1367
+#: big-mount/usr/lib/big-mount/cli.sh:1389
 msgid "They will be asked to close, as when you close their windows. Unsaved changes in them may be lost: if possible, close them yourself instead."
 msgstr "Þau verða beðin um að hætta, eins og þegar þú lokar gluggum þeirra. Óvistaðar breytingar í þeim gætu glatast: lokaðu þeim frekar handvirkt ef þú getur."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1369
+#: big-mount/usr/lib/big-mount/cli.sh:1391
 msgid "These will not be closed:"
 msgstr "Þessum verður ekki lokað:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close programs"
 msgstr "Loka forritum"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1401
+#: big-mount/usr/lib/big-mount/cli.sh:1423
 msgid "Writing pending data to the device. Do not disconnect it yet."
 msgstr "Skrifa á tækið gögn sem bíða. Ekki taka það úr sambandi strax."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "Safely remove"
 msgstr "Fjarlægja á öruggan hátt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
+#: big-mount/usr/lib/big-mount/cli.sh:1428
 msgid "This folder is not on a removable storage device."
 msgstr "Þessi mappa er ekki á útskiptanlegu gagnageymslutæki."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "The removal of this drive is already in progress."
 msgstr "Verið er að fjarlægja þetta drif nú þegar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1421
-#: big-mount/usr/lib/big-mount/cli.sh:1424
-#: big-mount/usr/lib/big-mount/cli.sh:1433
+#: big-mount/usr/lib/big-mount/cli.sh:1443
+#: big-mount/usr/lib/big-mount/cli.sh:1446
+#: big-mount/usr/lib/big-mount/cli.sh:1455
 msgid "Safe to disconnect"
 msgstr "Óhætt að taka úr sambandi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1422
+#: big-mount/usr/lib/big-mount/cli.sh:1444
 msgid "Successfully unmounted and powered off. You can disconnect it now."
 msgstr "Aftengt og slökkt. Þú getur tekið það úr sambandi núna."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1425
+#: big-mount/usr/lib/big-mount/cli.sh:1447
 msgid "Successfully unmounted. You can disconnect it now."
 msgstr "Aftengt. Þú getur tekið það úr sambandi núna."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1427
+#: big-mount/usr/lib/big-mount/cli.sh:1449
 msgid "Device unmounted"
 msgstr "Tækið var aftengt"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1450
 msgid "All pending data was written and its filesystems were unmounted."
 msgstr "Öll gögn sem biðu voru skrifuð og skráakerfi þess voru aftengd."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1434
+#: big-mount/usr/lib/big-mount/cli.sh:1456
 msgid "Successfully unmounted. This drive cannot be powered off by the computer, but you can disconnect it now."
 msgstr "Aftengt. Tölvan getur ekki slökkt á þessu drifi, en þú getur tekið það úr sambandi núna."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1441
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 #: big-mount/usr/lib/big-mount/drive-erase.sh:235
 msgid "Services use this device"
 msgstr "Þjónustur nota þetta tæki"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1442
+#: big-mount/usr/lib/big-mount/cli.sh:1464
 msgid "Removing it will stop these services:"
 msgstr "Ef það er fjarlægt stöðvast þessar þjónustur:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Stop them and remove"
 msgstr "Stöðva þær og fjarlægja"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1452
-#: big-mount/usr/lib/big-mount/cli.sh:1467
+#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1489
 msgid "Unable to power off device"
 msgstr "Ekki tókst að slökkva á tækinu"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1453
+#: big-mount/usr/lib/big-mount/cli.sh:1475
 msgid "It was unmounted, but powering it off failed. Wait a moment before disconnecting it."
 msgstr "Það var aftengt, en ekki tókst að slökkva á því. Bíddu andartak áður en þú tekur það úr sambandi."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1457
+#: big-mount/usr/lib/big-mount/cli.sh:1479
 msgid "Unable to remove device"
 msgstr "Ekki tókst að fjarlægja tækið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1458
+#: big-mount/usr/lib/big-mount/cli.sh:1480
 msgid "It holds the operating system that is running now."
 msgstr "Það geymir stýrikerfið sem er í gangi núna."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1462
-#: big-mount/usr/lib/big-mount/cli.sh:1476
+#: big-mount/usr/lib/big-mount/cli.sh:1484
+#: big-mount/usr/lib/big-mount/cli.sh:1498
 msgid "Unable to unmount device"
 msgstr "Ekki tókst að aftengja tækið"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1485
 msgid "Permission was not granted. The device remains mounted."
 msgstr "Heimild var ekki veitt. Tækið er áfram tengt."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1468
+#: big-mount/usr/lib/big-mount/cli.sh:1490
 msgid "Its filesystems were unmounted, but the drive is still in use, so it was not powered off. Do not disconnect it yet."
 msgstr "Skráakerfi þess voru aftengd, en drifið er enn í notkun, svo ekki var slökkt á því. Ekki taka það úr sambandi strax."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1473
+#: big-mount/usr/lib/big-mount/cli.sh:1495
 msgid "Device disconnected"
 msgstr "Tækið var tekið úr sambandi"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1496
 msgid "The device was disconnected before the removal finished. If files were being written to it, check them when you connect it again."
 msgstr "Tækið var tekið úr sambandi áður en fjarlægingunni lauk. Ef verið var að skrifa skrár á það skaltu athuga þær þegar þú stingur því aftur í samband."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1477
+#: big-mount/usr/lib/big-mount/cli.sh:1499
 msgid "It remains mounted. Nothing was forced."
 msgstr "Það er áfram tengt. Ekkert var þvingað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1523
+#: big-mount/usr/lib/big-mount/cli.sh:1545
 msgid "%s: %s"
 msgstr "%s: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1526
+#: big-mount/usr/lib/big-mount/cli.sh:1548
 msgid "This drive reported serious problems. Copy your files to another drive before trying any repair."
 msgstr "Þetta drif tilkynnti alvarleg vandamál. Afritaðu skrárnar þínar á annað drif áður en þú reynir nokkra viðgerð."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1528
+#: big-mount/usr/lib/big-mount/cli.sh:1550
 msgid "This drive reported problems. Copy what matters to another place."
 msgstr "Þetta drif tilkynnti vandamál. Afritaðu það sem skiptir máli á annan stað."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1531
+#: big-mount/usr/lib/big-mount/cli.sh:1553
 msgid "Big-Mount shows what was found and how to rescue the files without writing to the drive."
 msgstr "Big-Mount sýnir hvað fannst og hvernig hægt er að bjarga skránum án þess að skrifa á drifið."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "A drive needs attention"
 msgstr "Drif þarfnast athygli"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "Open Big-Mount"
 msgstr "Opna Big-Mount"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1571
+#: big-mount/usr/lib/big-mount/cli.sh:1593
 msgid "Device: %s\\nFilesystem: %s\\nPossible reason: %s"
 msgstr "Tæki: %s\\nSkráakerfi: %s\\nMöguleg ástæða: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "View details"
 msgstr "Skoða nánar"
 
@@ -1410,7 +1465,7 @@ msgid "Commands such as 'bigmount --diagnose' do not diagnose anything and may p
 msgstr "Skipanir á borð við 'bigmount --diagnose' greina ekki neitt og gætu birt heimildavillur. Uppfærðu big-mount-pakkann."
 
 #: big-mount/usr/lib/big-mount/doctor.sh:143
-#: big-mount/usr/lib/big-mount/drive.sh:692
+#: big-mount/usr/lib/big-mount/drive.sh:642
 msgid "Big-Mount"
 msgstr "Big-Mount"
 
@@ -1453,7 +1508,7 @@ msgstr "Skrá úr pakkanum vantar: %s"
 
 #: big-mount/usr/lib/big-mount/doctor.sh:183
 #: big-mount/usr/lib/big-mount/doctor.sh:195
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Reinstall the big-mount package."
 msgstr "Settu big-mount-pakkann upp aftur."
 
@@ -1489,271 +1544,267 @@ msgstr "Uppsetta útgáfan (%s) er nýrri en sú sem er í hugbúnaðarsafninu (
 msgid "The obsolete package big-mount-git is also installed"
 msgstr "Úrelti pakkinn big-mount-git er líka uppsettur"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:232
+#: big-mount/usr/lib/big-mount/doctor.sh:233
 msgid "Boot service (big-mount.service)"
 msgstr "Ræsiþjónusta (big-mount.service)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:234
+#: big-mount/usr/lib/big-mount/doctor.sh:235
 msgid "/etc/bigmountall-no exists: mounting at boot is disabled on purpose"
 msgstr "/etc/bigmountall-no er til: slökkt er á tengingu við ræsingu af ásettu ráði"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:246
+#: big-mount/usr/lib/big-mount/doctor.sh:247
 msgid "Enabled at boot"
 msgstr "Virk við ræsingu"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Not found by systemd"
 msgstr "systemd finnur hana ekki"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Not enabled at boot (%s)"
 msgstr "Ekki virk við ræsingu (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Enable it: sudo systemctl enable big-mount"
 msgstr "Virkjaðu hana: sudo systemctl enable big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:251
+#: big-mount/usr/lib/big-mount/doctor.sh:252
 msgid "Ran in this boot"
 msgstr "Keyrði í þessari ræsingu"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:253
+#: big-mount/usr/lib/big-mount/doctor.sh:254
 msgid "State in this boot: %s (%s)"
 msgstr "Staða í þessari ræsingu: %s (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:254
+#: big-mount/usr/lib/big-mount/doctor.sh:255
 msgid "See: journalctl -b -u big-mount"
 msgstr "Sjá: journalctl -b -u big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:257
+#: big-mount/usr/lib/big-mount/doctor.sh:258
 msgid "The unit is replaced by %s"
 msgstr "Einingunni er skipt út fyrir %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:258
+#: big-mount/usr/lib/big-mount/doctor.sh:259
 msgid "A copy in /etc/systemd/system overrides the package: remove it unless it is intended."
 msgstr "Afrit í /etc/systemd/system hefur forgang fram yfir pakkann: fjarlægðu það nema það sé ætlunin."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:260
+#: big-mount/usr/lib/big-mount/doctor.sh:261
 msgid "Drop-in files change the unit: %s"
 msgstr "Viðbótarskrár (drop-in) breyta einingunni: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:270
+#: big-mount/usr/lib/big-mount/doctor.sh:272
 msgid "Partitions handled by Big-Mount at boot: %d"
 msgstr "Disksneiðar sem Big-Mount sér um við ræsingu: %d"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:271
+#: big-mount/usr/lib/big-mount/doctor.sh:273
 msgid "Failed at boot"
 msgstr "Mistókst við ræsingu"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:272
+#: big-mount/usr/lib/big-mount/doctor.sh:274
 msgid "Mounted read-only at boot"
 msgstr "Tengt aðeins til lestrar við ræsingu"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:278
+#: big-mount/usr/lib/big-mount/doctor.sh:291
 msgid "Configuration: PERMISSIONS=%s"
 msgstr "Stillingar: PERMISSIONS=%s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:279
-msgid "Configuration: unknown PERMISSIONS value, shared is used"
-msgstr "Stillingar: óþekkt PERMISSIONS-gildi, shared er notað"
-
-#: big-mount/usr/lib/big-mount/doctor.sh:287
+#: big-mount/usr/lib/big-mount/doctor.sh:297
 msgid "Warnings in the journal of this boot"
 msgstr "Viðvaranir í annál þessarar ræsingar"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:290
+#: big-mount/usr/lib/big-mount/doctor.sh:300
 msgid "The journal is not readable by this user: boot messages not checked"
 msgstr "Þessi notandi getur ekki lesið annálinn: ræsiskilaboð voru ekki athuguð"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:296
+#: big-mount/usr/lib/big-mount/doctor.sh:306
 msgid "Desktop session"
 msgstr "Skjáborðsseta"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:297
+#: big-mount/usr/lib/big-mount/doctor.sh:307
 msgid "Session: %s, desktop: %s, language: %s"
 msgstr "Seta: %s, skjáborð: %s, tungumál: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "copying files off a drive"
 msgstr "afritun skráa af drifi"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "SMART details"
 msgstr "SMART-upplýsingar"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "disk images"
 msgstr "diskmyndir"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "lost partitions"
 msgstr "týndar disksneiðar"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "search by content"
 msgstr "leit eftir innihaldi"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:303
+#: big-mount/usr/lib/big-mount/doctor.sh:313
 msgid "Drive manager, %s: %s"
 msgstr "Drifastjóri, %s: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:304
+#: big-mount/usr/lib/big-mount/doctor.sh:314
 msgid "Drive manager, %s: %s is not installed"
 msgstr "Drifastjóri, %s: %s er ekki uppsett"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:307
+#: big-mount/usr/lib/big-mount/doctor.sh:317
 msgid "Application and dialogs: GTK 4 and libadwaita"
 msgstr "Forrit og gluggar: GTK 4 og libadwaita"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:308
+#: big-mount/usr/lib/big-mount/doctor.sh:318
 msgid "The application and the dialogs need gtk4, libadwaita 1.5 or later and python-gobject: bigmount --gui-drive cannot open and questions are asked in the terminal. bigmount --drive works without them"
 msgstr "Forritið og gluggarnir þurfa gtk4, libadwaita 1.5 eða nýrra og python-gobject: bigmount --gui-drive getur ekki opnast og spurningar eru lagðar fram í skjáherminum. bigmount --drive virkar án þeirra"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:310
+#: big-mount/usr/lib/big-mount/doctor.sh:320
 msgid "Notifications: notify-send"
 msgstr "Tilkynningar: notify-send"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "notify-send (libnotify) is not installed: no notifications"
 msgstr "notify-send (libnotify) er ekki uppsett: engar tilkynningar"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "Install libnotify."
 msgstr "Settu upp libnotify."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:314
+#: big-mount/usr/lib/big-mount/doctor.sh:324
 msgid "No session D-Bus: notifications cannot be shown"
 msgstr "Ekkert D-Bus fyrir setuna: ekki er hægt að birta tilkynningar"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:319
+#: big-mount/usr/lib/big-mount/doctor.sh:329
 msgid "The read-only notifier is off (it can be turned on in the menu of the application)"
 msgstr "Slökkt er á tilkynningum um skrifvarin tæki (hægt er að kveikja á þeim í valmynd forritsins)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:321
+#: big-mount/usr/lib/big-mount/doctor.sh:331
 msgid "The read-only notifier is running"
 msgstr "Tilkynningar um skrifvarin tæki eru í gangi"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "The read-only notifier is on but not running"
 msgstr "Kveikt er á tilkynningum um skrifvarin tæki en þær eru ekki í gangi"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "It starts at the next login."
 msgstr "Þær ræsast við næstu innskráningu."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:334
+#: big-mount/usr/lib/big-mount/doctor.sh:344
 msgid "Storage stack"
 msgstr "Geymslukerfi"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:345
+#: big-mount/usr/lib/big-mount/doctor.sh:355
 msgid "Missing program: %s"
 msgstr "Forrit vantar: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:346
+#: big-mount/usr/lib/big-mount/doctor.sh:356
 msgid "Install the dependencies of big-mount (util-linux, udisks2, lsof, glib2)."
 msgstr "Settu upp pakkana sem big-mount er háð (util-linux, udisks2, lsof, glib2)."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:349
+#: big-mount/usr/lib/big-mount/doctor.sh:359
 msgid "UDisks2 answers on the system D-Bus"
 msgstr "UDisks2 svarar á D-Bus kerfisins"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "UDisks2 does not answer on the system D-Bus"
 msgstr "UDisks2 svarar ekki á D-Bus kerfisins"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "Plasma and Big-Mount cannot mount or remove devices. Check: systemctl status udisks2"
 msgstr "Plasma og Big-Mount geta ekki tengt eða fjarlægt tæki. Athugaðu: systemctl status udisks2"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:355
+#: big-mount/usr/lib/big-mount/doctor.sh:365
 msgid "Polkit knows the action of Big-Mount"
 msgstr "Polkit þekkir aðgerð Big-Mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "Polkit does not know org.biglinux.big-mount.inspect-processes"
 msgstr "Polkit þekkir ekki org.biglinux.big-mount.inspect-processes"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "'Show programs of all users' will not work. Reinstall the big-mount package."
 msgstr "„Sýna forrit allra notenda“ virkar ekki. Settu big-mount-pakkann upp aftur."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:361
+#: big-mount/usr/lib/big-mount/doctor.sh:371
 msgid "Kernel log readable (needed to explain read-only devices)"
 msgstr "Kjarnaannáll lesanlegur (þarf til að útskýra skrifvarin tæki)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:363
+#: big-mount/usr/lib/big-mount/doctor.sh:373
 msgid "Kernel log not readable by this user: read-only causes are explained with fewer details"
 msgstr "Þessi notandi getur ekki lesið kjarnaannálinn: orsakir skrifvarinna tækja eru útskýrðar með minni upplýsingum"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:376
+#: big-mount/usr/lib/big-mount/doctor.sh:386
 msgid "%s: %s, %s, removable"
 msgstr "%s: %s, %s, útskiptanlegt"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:378
+#: big-mount/usr/lib/big-mount/doctor.sh:388
 msgid "%s: %s, %s, internal"
 msgstr "%s: %s, %s, innbyggt"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:382
+#: big-mount/usr/lib/big-mount/doctor.sh:392
 msgid "The kernel has no /sys/block entry for it"
 msgstr "Kjarninn hefur enga /sys/block-færslu fyrir það"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:384
+#: big-mount/usr/lib/big-mount/doctor.sh:394
 msgid "UDisks2 does not know this device: Plasma and Big-Mount cannot manage it"
 msgstr "UDisks2 þekkir ekki þetta tæki: Plasma og Big-Mount geta ekki stjórnað því"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:391
+#: big-mount/usr/lib/big-mount/doctor.sh:401
 msgid "%s: the drive reports problems (%s)"
 msgstr "%s: drifið tilkynnir vandamál (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:392
+#: big-mount/usr/lib/big-mount/doctor.sh:402
 msgid "For details: bigmount --diagnose %s"
 msgstr "Nánar: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:403
+#: big-mount/usr/lib/big-mount/doctor.sh:413
 msgid "NVMe controller /dev/%s: storage %s"
 msgstr "NVMe-stýring /dev/%s: geymsla %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "Mounted read-only: %s"
 msgstr "Tengt aðeins til lestrar: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "To know why: bigmount --diagnose DEVICE"
 msgstr "Til að vita hvers vegna: bigmount --diagnose TÆKI"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:424
+#: big-mount/usr/lib/big-mount/doctor.sh:434
 msgid "Outside Big-Mount (for reference)"
 msgstr "Utan Big-Mount (til upplýsingar)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:430
+#: big-mount/usr/lib/big-mount/doctor.sh:440
 msgid "Settings files that do not belong to you (Plasma cannot save them, so settings seem to reset)"
 msgstr "Stillingaskrár sem tilheyra þér ekki (Plasma getur ekki vistað þær, svo stillingar virðast núllstillast)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:431
+#: big-mount/usr/lib/big-mount/doctor.sh:441
 msgid "Usually left by a graphical program run with sudo. An administrator can give them back with chown."
 msgstr "Verða yfirleitt til þegar myndrænt forrit er keyrt með sudo. Kerfisstjóri getur fært þér þær aftur með chown."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:433
+#: big-mount/usr/lib/big-mount/doctor.sh:443
 msgid "All your settings files belong to you"
 msgstr "Allar stillingaskrárnar þínar tilheyra þér"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:440
+#: big-mount/usr/lib/big-mount/doctor.sh:450
 msgid "Keep the system consistent: update everything at once (sudo pacman -Syu), never only some packages."
 msgstr "Haltu kerfinu samræmdu: uppfærðu allt í einu (sudo pacman -Syu), aldrei aðeins suma pakka."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:453
+#: big-mount/usr/lib/big-mount/doctor.sh:463
 msgid "Big-Mount check (nothing is changed; labels, serial numbers, UUIDs and personal paths are left out)"
 msgstr "Athugun Big-Mount (engu er breytt; merkjum, raðnúmerum, UUID-auðkennum og persónulegum slóðum er sleppt)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:463
+#: big-mount/usr/lib/big-mount/doctor.sh:473
 msgid "Result: %s, %s."
 msgstr "Niðurstaða: %s, %s."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:464
+#: big-mount/usr/lib/big-mount/doctor.sh:474
 msgid "Big-Mount and the storage stack look healthy."
 msgstr "Big-Mount og geymslukerfið virðast í lagi."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:465
+#: big-mount/usr/lib/big-mount/doctor.sh:475
 msgid "To report a problem, attach this output: bigmount --doctor > big-mount-report.txt"
 msgstr "Til að tilkynna vandamál skaltu hengja þetta úttak við: bigmount --doctor > big-mount-report.txt"
 
@@ -1847,7 +1898,7 @@ msgstr "TestDisk er ekki uppsett (pakkinn testdisk)."
 #: big-mount/usr/lib/big-mount/drive-copy.sh:119
 #: big-mount/usr/lib/big-mount/drive-copy.sh:433
 #: big-mount/usr/lib/big-mount/drive-recovery.sh:676
-#: big-mount/usr/lib/big-mount/drive.sh:608
+#: big-mount/usr/lib/big-mount/drive.sh:558
 msgid "Permission was not granted."
 msgstr "Heimild var ekki veitt."
 
@@ -2194,12 +2245,12 @@ msgid "Log:"
 msgstr "Annáll:"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:239
+#: big-mount/usr/lib/big-mount/drive.sh:189
 msgid "Serial number"
 msgstr "Raðnúmer"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:255
+#: big-mount/usr/lib/big-mount/drive.sh:205
 msgid "Label"
 msgstr "Merki"
 
@@ -2379,7 +2430,7 @@ msgstr "Óþekkt"
 
 #: big-mount/usr/lib/big-mount/drive-detect.sh:342
 #: big-mount/usr/lib/big-mount/drive-diag.sh:292
-#: big-mount/usr/lib/big-mount/drive.sh:245
+#: big-mount/usr/lib/big-mount/drive.sh:195
 msgid "Health"
 msgstr "Ástand"
 
@@ -2481,12 +2532,12 @@ msgid "The drive already replaced damaged sectors with spare ones."
 msgstr "Drifið hefur þegar skipt skemmdum geirum út fyrir varageira."
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:286
-#: big-mount/usr/lib/big-mount/drive.sh:236
+#: big-mount/usr/lib/big-mount/drive.sh:186
 msgid "Type"
 msgstr "Tegund"
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:287
-#: big-mount/usr/lib/big-mount/drive.sh:240
+#: big-mount/usr/lib/big-mount/drive.sh:190
 msgid "Capacity"
 msgstr "Rýmd"
 
@@ -2756,298 +2807,298 @@ msgstr "Hægt er að lesa skrárnar á venjulegan hátt: birtu lista yfir þær 
 msgid "The files cannot be opened normally: search for them by content."
 msgstr "Ekki er hægt að opna skrárnar á venjulegan hátt: leitaðu að þeim eftir innihaldi."
 
-#: big-mount/usr/lib/big-mount/drive.sh:112
+#: big-mount/usr/lib/big-mount/drive.sh:62
 msgid "Usage: bigmount --drive [COMMAND] [OPTIONS]"
 msgstr "Notkun: bigmount --drive [SKIPUN] [VALKOSTIR]"
 
-#: big-mount/usr/lib/big-mount/drive.sh:113
+#: big-mount/usr/lib/big-mount/drive.sh:63
 msgid "Without a command: the interactive manager (needs a terminal)."
 msgstr "Án skipunar: gagnvirki stjórnandinn (þarf skjáhermi)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:115
+#: big-mount/usr/lib/big-mount/drive.sh:65
 msgid "storage devices and what is known about their health"
 msgstr "gagnageymslutæki og það sem vitað er um ástand þeirra"
 
-#: big-mount/usr/lib/big-mount/drive.sh:116
+#: big-mount/usr/lib/big-mount/drive.sh:66
 msgid "everything known about one drive"
 msgstr "allt sem vitað er um eitt drif"
 
-#: big-mount/usr/lib/big-mount/drive.sh:117
+#: big-mount/usr/lib/big-mount/drive.sh:67
 msgid "which drive a device, folder or UUID is"
 msgstr "hvaða drifi tæki, mappa eða UUID tilheyrir"
 
-#: big-mount/usr/lib/big-mount/drive.sh:118
+#: big-mount/usr/lib/big-mount/drive.sh:68
 msgid "explain its state; --smart also reads SMART (asks for a password)"
 msgstr "útskýra stöðu þess; --smart les líka SMART (biður um lykilorð)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:119
+#: big-mount/usr/lib/big-mount/drive.sh:69
 msgid "mount a volume without changing it (the default)"
 msgstr "tengja gagnamiðil án þess að breyta honum (sjálfgefið)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:120
+#: big-mount/usr/lib/big-mount/drive.sh:70
 msgid "also block writing on the device itself (asks for a password)"
 msgstr "loka líka fyrir skrif á tækinu sjálfu (biður um lykilorð)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:121
+#: big-mount/usr/lib/big-mount/drive.sh:71
 msgid "unmount first if it is mounted with writing enabled"
 msgstr "aftengja fyrst ef hann er tengdur með skrifaðgangi"
 
-#: big-mount/usr/lib/big-mount/drive.sh:122
+#: big-mount/usr/lib/big-mount/drive.sh:72
 msgid "mount with writing enabled (refused on a drive at risk)"
 msgstr "tengja með skrifaðgangi (hafnað á drifi í hættu)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:123
+#: big-mount/usr/lib/big-mount/drive.sh:73
 msgid "unmount one volume safely; a whole drive: all of its volumes"
 msgstr "aftengja einn gagnamiðil á öruggan hátt; heilt drif: alla gagnamiðla þess"
 
-#: big-mount/usr/lib/big-mount/drive.sh:124
+#: big-mount/usr/lib/big-mount/drive.sh:74
 msgid "unmount everything on the drive and power it off"
 msgstr "aftengja allt á drifinu og slökkva á því"
 
-#: big-mount/usr/lib/big-mount/drive.sh:125
+#: big-mount/usr/lib/big-mount/drive.sh:75
 msgid "also stop the services that use it (asked first in the window)"
 msgstr "stöðva líka þjónusturnar sem nota það (spurt fyrst í glugganum)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:126
+#: big-mount/usr/lib/big-mount/drive.sh:76
 msgid "which programs keep a volume busy, and which of them may be closed"
 msgstr "hvaða forrit halda gagnamiðli uppteknum, og hverjum þeirra má loka"
 
-#: big-mount/usr/lib/big-mount/drive.sh:127
+#: big-mount/usr/lib/big-mount/drive.sh:77
 msgid "ask your programs that keep it busy to close (never the system, never one that is writing)"
 msgstr "biðja forritin þín sem halda því uppteknu um að hætta (aldrei kerfið, aldrei forrit sem er að skrifa)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:128
+#: big-mount/usr/lib/big-mount/drive.sh:78
 msgid "block or allow writing on the device (asks for a password)"
 msgstr "loka fyrir eða leyfa skrif á tækinu (biður um lykilorð)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:129
+#: big-mount/usr/lib/big-mount/drive.sh:79
 msgid "unlock an encrypted volume"
 msgstr "aflæsa dulrituðum gagnamiðli"
 
-#: big-mount/usr/lib/big-mount/drive.sh:130
+#: big-mount/usr/lib/big-mount/drive.sh:80
 msgid "where files can be copied to"
 msgstr "hvert hægt er að afrita skrár"
 
-#: big-mount/usr/lib/big-mount/drive.sh:131
+#: big-mount/usr/lib/big-mount/drive.sh:81
 msgid "copy files in the background and follow the progress"
 msgstr "afrita skrár í bakgrunni og fylgjast með framvindunni"
 
-#: big-mount/usr/lib/big-mount/drive.sh:132
+#: big-mount/usr/lib/big-mount/drive.sh:82
 msgid "copy only this file or folder of the source (repeatable)"
 msgstr "afrita aðeins þessa skrá eða möppu upprunans (má endurtaka)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:133
+#: big-mount/usr/lib/big-mount/drive.sh:83
 msgid "copy the items listed in FILE, separated by NUL"
 msgstr "afrita atriðin sem talin eru upp í FILE, aðskilin með NUL"
 
-#: big-mount/usr/lib/big-mount/drive.sh:134
+#: big-mount/usr/lib/big-mount/drive.sh:84
 msgid "copy found files out of the folder of that search"
 msgstr "afrita fundnar skrár úr möppu þeirrar leitar"
 
-#: big-mount/usr/lib/big-mount/drive.sh:135
+#: big-mount/usr/lib/big-mount/drive.sh:85
 msgid "files that already exist: keep them (default), keep them aside, replace them"
 msgstr "skrár sem eru þegar til: halda þeim (sjálfgefið), geyma þær til hliðar, skipta þeim út"
 
-#: big-mount/usr/lib/big-mount/drive.sh:136
+#: big-mount/usr/lib/big-mount/drive.sh:86
 msgid "how to check the result (full reads the source again)"
 msgstr "hvernig á að athuga niðurstöðuna (full les upprunann aftur)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:137
+#: big-mount/usr/lib/big-mount/drive.sh:87
 msgid "set aside a file that does not advance for N seconds (default 90, 0: never)"
 msgstr "setja til hliðar skrá sem miðar ekkert í N sekúndur (sjálfgefið 90, 0: aldrei)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:138
+#: big-mount/usr/lib/big-mount/drive.sh:88
 msgid "limit the reading speed"
 msgstr "takmarka leshraðann"
 
-#: big-mount/usr/lib/big-mount/drive.sh:139
+#: big-mount/usr/lib/big-mount/drive.sh:89
 msgid "measure the total first (auto: not on a drive at risk)"
 msgstr "mæla heildina fyrst (auto: ekki á drifi í hættu)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:140
+#: big-mount/usr/lib/big-mount/drive.sh:90
 msgid "accept a destination on the same physical disk"
 msgstr "samþykkja áfangastað á sama efnislega diski"
 
-#: big-mount/usr/lib/big-mount/drive.sh:141
+#: big-mount/usr/lib/big-mount/drive.sh:91
 msgid "accept a drive at risk that is mounted with writing enabled"
 msgstr "samþykkja drif í hættu sem er tengt með skrifaðgangi"
 
-#: big-mount/usr/lib/big-mount/drive.sh:142
+#: big-mount/usr/lib/big-mount/drive.sh:92
 msgid "accept a destination on a drive with critical alerts"
 msgstr "samþykkja áfangastað á drifi með alvarlegum viðvörunum"
 
-#: big-mount/usr/lib/big-mount/drive.sh:143
+#: big-mount/usr/lib/big-mount/drive.sh:93
 msgid "start and return, the copy continues in the background"
 msgstr "hefja og skila strax; afritunin heldur áfram í bakgrunni"
 
-#: big-mount/usr/lib/big-mount/drive.sh:144
+#: big-mount/usr/lib/big-mount/drive.sh:94
 msgid "copies and images, running and past"
 msgstr "afritanir og diskmyndir, í gangi og loknar"
 
-#: big-mount/usr/lib/big-mount/drive.sh:145
+#: big-mount/usr/lib/big-mount/drive.sh:95
 msgid "progress of one of them"
 msgstr "framvinda eins þeirra"
 
-#: big-mount/usr/lib/big-mount/drive.sh:146
+#: big-mount/usr/lib/big-mount/drive.sh:96
 msgid "stop it safely (it can be resumed later)"
 msgstr "stöðva það á öruggan hátt (hægt að halda áfram síðar)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:147
+#: big-mount/usr/lib/big-mount/drive.sh:97
 msgid "continue it, also after a shutdown; optionally try what was set aside"
 msgstr "halda því áfram, líka eftir að slökkt var á tölvunni; má líka reyna það sem sett var til hliðar"
 
-#: big-mount/usr/lib/big-mount/drive.sh:148
+#: big-mount/usr/lib/big-mount/drive.sh:98
 msgid "report of a drive or of a copy (--output FILE [--replace])"
 msgstr "skýrsla um drif eða afritun (--output FILE [--replace])"
 
-#: big-mount/usr/lib/big-mount/drive.sh:149
+#: big-mount/usr/lib/big-mount/drive.sh:99
 msgid "which ways of recovering files can be used on it, and which is advised"
 msgstr "hvaða aðferðir við endurheimt skráa er hægt að nota á það, og hver þeirra er ráðlögð"
 
-#: big-mount/usr/lib/big-mount/drive.sh:150
+#: big-mount/usr/lib/big-mount/drive.sh:100
 msgid "make a disk image with GNU ddrescue"
 msgstr "búa til diskmynd með GNU ddrescue"
 
-#: big-mount/usr/lib/big-mount/drive.sh:151
+#: big-mount/usr/lib/big-mount/drive.sh:101
 msgid "read the partition table with TestDisk; --search also looks for lost ones. Nothing is changed"
 msgstr "lesa disksneiðatöfluna með TestDisk; --search leitar líka að týndum disksneiðum. Engu er breytt"
 
-#: big-mount/usr/lib/big-mount/drive.sh:152
+#: big-mount/usr/lib/big-mount/drive.sh:102
 msgid "list the files that exist in a folder, by type (not deleted ones)"
 msgstr "telja upp skrárnar sem eru til í möppu, eftir gerð (ekki eyddar skrár)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:153
+#: big-mount/usr/lib/big-mount/drive.sh:103
 msgid "search for files by content with PhotoRec"
 msgstr "leita að skrám eftir innihaldi með PhotoRec"
 
-#: big-mount/usr/lib/big-mount/drive.sh:154
+#: big-mount/usr/lib/big-mount/drive.sh:104
 msgid "only these types: photos,videos,documents,audio,archives (default: all)"
 msgstr "aðeins þessar gerðir: photos,videos,documents,audio,archives (sjálfgefið: allar)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:155
+#: big-mount/usr/lib/big-mount/drive.sh:105
 msgid "what a search found"
 msgstr "hvað leit fann"
 
-#: big-mount/usr/lib/big-mount/drive.sh:156
+#: big-mount/usr/lib/big-mount/drive.sh:106
 msgid "whether Secure Erase can be used on a drive, and what would be lost"
 msgstr "hvort hægt sé að nota Secure Erase á drif, og hvað myndi glatast"
 
-#: big-mount/usr/lib/big-mount/drive.sh:157
+#: big-mount/usr/lib/big-mount/drive.sh:107
 msgid "machine-readable output"
 msgstr "véllæsilegt úttak"
 
-#: big-mount/usr/lib/big-mount/drive.sh:158
+#: big-mount/usr/lib/big-mount/drive.sh:108
 msgid "say what would be done, change nothing"
 msgstr "segja hvað yrði gert, breyta engu"
 
-#: big-mount/usr/lib/big-mount/drive.sh:159
+#: big-mount/usr/lib/big-mount/drive.sh:109
 msgid "TARGET is a device (/dev/sdb1) or a folder inside a mounted device."
 msgstr "TARGET er tæki (/dev/sdb1) eða mappa innan tengds tækis."
 
-#: big-mount/usr/lib/big-mount/drive.sh:200
+#: big-mount/usr/lib/big-mount/drive.sh:150
 msgid "bigmount: more than one device has this UUID: %s. Name the device."
 msgstr "bigmount: fleiri en eitt tæki hafa þetta UUID: %s. Tilgreindu tækið."
 
-#: big-mount/usr/lib/big-mount/drive.sh:222
+#: big-mount/usr/lib/big-mount/drive.sh:172
 msgid "The list of devices could not be read."
 msgstr "Ekki tókst að lesa lista yfir tæki."
 
-#: big-mount/usr/lib/big-mount/drive.sh:237
+#: big-mount/usr/lib/big-mount/drive.sh:187
 msgid "Manufacturer"
 msgstr "Framleiðandi"
 
-#: big-mount/usr/lib/big-mount/drive.sh:238
+#: big-mount/usr/lib/big-mount/drive.sh:188
 msgid "Model"
 msgstr "Gerð"
 
-#: big-mount/usr/lib/big-mount/drive.sh:243
+#: big-mount/usr/lib/big-mount/drive.sh:193
 msgid "Partition table"
 msgstr "Disksneiðatafla"
 
-#: big-mount/usr/lib/big-mount/drive.sh:257
+#: big-mount/usr/lib/big-mount/drive.sh:207
 msgid "Size"
 msgstr "Stærð"
 
-#: big-mount/usr/lib/big-mount/drive.sh:264
+#: big-mount/usr/lib/big-mount/drive.sh:214
 msgid "Space"
 msgstr "Pláss"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "Writing"
 msgstr "Skrif"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "blocked on the device"
 msgstr "lokað fyrir á tækinu"
 
-#: big-mount/usr/lib/big-mount/drive.sh:377
+#: big-mount/usr/lib/big-mount/drive.sh:327
 msgid "smartctl is not installed (package smartmontools), so SMART details cannot be read."
 msgstr "smartctl er ekki uppsett (pakkinn smartmontools), svo ekki er hægt að lesa SMART-upplýsingar."
 
-#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:332
 msgid "Permission to read SMART was not granted."
 msgstr "Heimild til að lesa SMART var ekki veitt."
 
-#: big-mount/usr/lib/big-mount/drive.sh:383
+#: big-mount/usr/lib/big-mount/drive.sh:333
 #: big-mount/usr/lib/big-mount/drive-tui.sh:120
 msgid "The drive did not report SMART data. Many USB adapters do not pass it through."
 msgstr "Drifið gaf ekki upp SMART-gögn. Mörg USB-millistykki koma þeim ekki áfram."
 
-#: big-mount/usr/lib/big-mount/drive.sh:406
+#: big-mount/usr/lib/big-mount/drive.sh:356
 msgid "Mounted read-only at %s"
 msgstr "Tengt aðeins til lestrar í %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:407
+#: big-mount/usr/lib/big-mount/drive.sh:357
 msgid "Mounted at %s"
 msgstr "Tengt í %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:409
+#: big-mount/usr/lib/big-mount/drive.sh:359
 msgid "Writing is also blocked on the device itself until it is disconnected."
 msgstr "Einnig er lokað fyrir skrif á tækinu sjálfu þar til það er tekið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/drive.sh:432
-#: big-mount/usr/lib/big-mount/drive.sh:596
-#: big-mount/usr/lib/big-mount/drive.sh:616
+#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:546
+#: big-mount/usr/lib/big-mount/drive.sh:566
 msgid "Name a device, such as /dev/sdb1."
 msgstr "Tilgreindu tæki, til dæmis /dev/sdb1."
 
-#: big-mount/usr/lib/big-mount/drive.sh:504
+#: big-mount/usr/lib/big-mount/drive.sh:454
 msgid "Nothing was done. Use bigmount --unmount to confirm stopping them."
 msgstr "Ekkert var gert. Notaðu bigmount --unmount til að staðfesta að þær verði stöðvaðar."
 
-#: big-mount/usr/lib/big-mount/drive.sh:602
+#: big-mount/usr/lib/big-mount/drive.sh:552
 msgid "Writing is now blocked on this device until it is disconnected."
 msgstr "Nú er lokað fyrir skrif á þessu tæki þar til það er tekið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/drive.sh:603
+#: big-mount/usr/lib/big-mount/drive.sh:553
 msgid "Writing is allowed on this device again."
 msgstr "Skrif eru aftur leyfð á þessu tæki."
 
-#: big-mount/usr/lib/big-mount/drive.sh:606
+#: big-mount/usr/lib/big-mount/drive.sh:556
 msgid "Another volume of this drive is mounted with writing enabled. Unmount it first."
 msgstr "Annar gagnamiðill þessa drifs er tengdur með skrifaðgangi. Aftengdu hann fyrst."
 
-#: big-mount/usr/lib/big-mount/drive.sh:607
+#: big-mount/usr/lib/big-mount/drive.sh:557
 msgid "Refused: this drive holds the running system."
 msgstr "Hafnað: þetta drif geymir kerfið sem er í gangi."
 
-#: big-mount/usr/lib/big-mount/drive.sh:609
+#: big-mount/usr/lib/big-mount/drive.sh:559
 msgid "The helper failed (exit %s)."
 msgstr "Villa í hjálparforritinu (útgangskóði %s)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:618
+#: big-mount/usr/lib/big-mount/drive.sh:568
 msgid "Unlocking in the terminal needs an interactive terminal."
 msgstr "Til að aflæsa í skjáhermi þarf gagnvirkan skjáhermi."
 
-#: big-mount/usr/lib/big-mount/drive.sh:679
+#: big-mount/usr/lib/big-mount/drive.sh:629
 msgid "bigmount: the graphical application does not run as administrator. Open it as your user; it asks for the password when it needs it."
 msgstr "bigmount: myndræna forritið keyrir ekki sem kerfisstjóri. Opnaðu það sem þinn notandi; það biður um lykilorðið þegar það þarf á því að halda."
 
-#: big-mount/usr/lib/big-mount/drive.sh:683
+#: big-mount/usr/lib/big-mount/drive.sh:633
 msgid "bigmount: there is no graphical session here. Use the manager in the terminal: bigmount --drive"
 msgstr "bigmount: hér er engin myndræn seta. Notaðu stjórnandann í skjáherminum: bigmount --drive"
 
-#: big-mount/usr/lib/big-mount/drive.sh:693
+#: big-mount/usr/lib/big-mount/drive.sh:643
 msgid "The application needs GTK 4, libadwaita 1.5 or later and PyGObject (packages gtk4, libadwaita and python-gobject). The same tools work in the terminal: bigmount --drive"
 msgstr "Forritið þarf GTK 4, libadwaita 1.5 eða nýrra og PyGObject (pakkarnir gtk4, libadwaita og python-gobject). Sömu verkfæri virka í skjáherminum: bigmount --drive"
 
@@ -3274,205 +3325,205 @@ msgstr "Fylgjast með framvindu þess?"
 msgid "Resume it?"
 msgstr "Halda því áfram?"
 
-#: big-mount/usr/lib/big-mount/lib.sh:184
+#: big-mount/usr/lib/big-mount/lib.sh:186
 msgid "No device or folder was given."
 msgstr "Ekkert tæki eða mappa var tilgreint."
 
-#: big-mount/usr/lib/big-mount/lib.sh:185
+#: big-mount/usr/lib/big-mount/lib.sh:187
 msgid "'%s' does not exist. If it is a removable device, it may have been disconnected."
 msgstr "'%s' er ekki til. Ef þetta er útskiptanlegt tæki gæti það hafa verið tekið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/lib.sh:186
+#: big-mount/usr/lib/big-mount/lib.sh:188
 msgid "'%s' is not available. If it is a removable device, it may have been disconnected."
 msgstr "'%s' er ekki tiltækt. Ef þetta er útskiptanlegt tæki gæti það hafa verið tekið úr sambandi."
 
-#: big-mount/usr/lib/big-mount/lib.sh:193
+#: big-mount/usr/lib/big-mount/lib.sh:195
 msgid "'%s' is an NVMe controller, not a storage device. Its storage is: %s"
 msgstr "'%s' er NVMe-stýring, ekki gagnageymslutæki. Geymsla hennar er: %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:195
+#: big-mount/usr/lib/big-mount/lib.sh:197
 msgid "'%s' is not a storage device."
 msgstr "'%s' er ekki gagnageymslutæki."
 
-#: big-mount/usr/lib/big-mount/lib.sh:196
+#: big-mount/usr/lib/big-mount/lib.sh:198
 msgid "'%s' is not on a local storage device (it may be a network share or a memory filesystem)."
 msgstr "'%s' er ekki á staðbundnu gagnageymslutæki (það gæti verið netdrif eða skráakerfi í minni)."
 
-#: big-mount/usr/lib/big-mount/lib.sh:197
+#: big-mount/usr/lib/big-mount/lib.sh:199
 msgid "'%s' is not a local storage device or a folder on one"
 msgstr "'%s' er hvorki staðbundið gagnageymslutæki né mappa á slíku tæki"
 
-#: big-mount/usr/lib/big-mount/lib.sh:542
+#: big-mount/usr/lib/big-mount/lib.sh:557
 msgid "Dolphin (file manager)"
 msgstr "Dolphin (skráastjóri)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:545
+#: big-mount/usr/lib/big-mount/lib.sh:560
 msgid "KDE thumbnail generator"
 msgstr "Smámyndagerð KDE"
 
-#: big-mount/usr/lib/big-mount/lib.sh:546
+#: big-mount/usr/lib/big-mount/lib.sh:561
 msgid "KDE trash"
 msgstr "Ruslafata KDE"
 
-#: big-mount/usr/lib/big-mount/lib.sh:547
+#: big-mount/usr/lib/big-mount/lib.sh:562
 msgid "KDE file service (kioworker)"
 msgstr "Skráaþjónusta KDE (kioworker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:548
+#: big-mount/usr/lib/big-mount/lib.sh:563
 msgid "KDE file service (%s)"
 msgstr "Skráaþjónusta KDE (%s)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:551
+#: big-mount/usr/lib/big-mount/lib.sh:566
 msgid "Baloo file indexer"
 msgstr "Baloo-atriðaskráning"
 
-#: big-mount/usr/lib/big-mount/lib.sh:552
+#: big-mount/usr/lib/big-mount/lib.sh:567
 msgid "File indexer (Tracker)"
 msgstr "Atriðaskráning skráa (Tracker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:554
+#: big-mount/usr/lib/big-mount/lib.sh:569
 msgid "Terminal"
 msgstr "Skjáhermir"
 
-#: big-mount/usr/lib/big-mount/lib.sh:556
+#: big-mount/usr/lib/big-mount/lib.sh:571
 msgid "Command shell (terminal)"
 msgstr "Skipanaskel (skjáhermir)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:558
+#: big-mount/usr/lib/big-mount/lib.sh:573
 msgid "Media player"
 msgstr "Margmiðlunarspilari"
 
-#: big-mount/usr/lib/big-mount/lib.sh:559
+#: big-mount/usr/lib/big-mount/lib.sh:574
 msgid "Thumbnail generator"
 msgstr "Smámyndagerð"
 
-#: big-mount/usr/lib/big-mount/lib.sh:560
+#: big-mount/usr/lib/big-mount/lib.sh:575
 msgid "Document viewer"
 msgstr "Skjalaskoðari"
 
-#: big-mount/usr/lib/big-mount/lib.sh:561
+#: big-mount/usr/lib/big-mount/lib.sh:576
 msgid "Image viewer"
 msgstr "Myndskoðari"
 
-#: big-mount/usr/lib/big-mount/lib.sh:562
+#: big-mount/usr/lib/big-mount/lib.sh:577
 msgid "Text editor"
 msgstr "Textaritill"
 
-#: big-mount/usr/lib/big-mount/lib.sh:564
+#: big-mount/usr/lib/big-mount/lib.sh:579
 msgid "Web browser"
 msgstr "Vafri"
 
-#: big-mount/usr/lib/big-mount/lib.sh:565
+#: big-mount/usr/lib/big-mount/lib.sh:580
 msgid "File manager"
 msgstr "Skráastjóri"
 
-#: big-mount/usr/lib/big-mount/lib.sh:567
+#: big-mount/usr/lib/big-mount/lib.sh:582
 msgid "Copy or archive operation"
 msgstr "Afritun eða þjöppun"
 
-#: big-mount/usr/lib/big-mount/lib.sh:568
+#: big-mount/usr/lib/big-mount/lib.sh:583
 msgid "Synchronization service"
 msgstr "Samstillingarþjónusta"
 
-#: big-mount/usr/lib/big-mount/lib.sh:569
+#: big-mount/usr/lib/big-mount/lib.sh:584
 msgid "Backup"
 msgstr "Öryggisafritun"
 
-#: big-mount/usr/lib/big-mount/lib.sh:579
+#: big-mount/usr/lib/big-mount/lib.sh:594
 msgid "Current folder is on the device"
 msgstr "Núverandi mappa er á tækinu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:580
+#: big-mount/usr/lib/big-mount/lib.sh:595
 msgid "Root folder (chroot) is on the device"
 msgstr "Rótarmappa (chroot) er á tækinu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:581
+#: big-mount/usr/lib/big-mount/lib.sh:596
 msgid "Program running from the device"
 msgstr "Forrit keyrt af tækinu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:582
+#: big-mount/usr/lib/big-mount/lib.sh:597
 msgid "File mapped in memory"
 msgstr "Skrá vörpuð í minni"
 
-#: big-mount/usr/lib/big-mount/lib.sh:585
+#: big-mount/usr/lib/big-mount/lib.sh:600
 msgid "Open for writing"
 msgstr "Opin til skrifunar"
 
-#: big-mount/usr/lib/big-mount/lib.sh:586
+#: big-mount/usr/lib/big-mount/lib.sh:601
 msgid "Open for reading and writing"
 msgstr "Opin til lestrar og skrifunar"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Folder open"
 msgstr "Mappa opin"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Open for reading"
 msgstr "Opin til lestrar"
 
-#: big-mount/usr/lib/big-mount/lib.sh:694
+#: big-mount/usr/lib/big-mount/lib.sh:709
 msgid "belongs to another user or to the system"
 msgstr "tilheyrir öðrum notanda eða kerfinu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:697
+#: big-mount/usr/lib/big-mount/lib.sh:712
 msgid "part of the desktop session"
 msgstr "hluti af skjáborðssetunni"
 
-#: big-mount/usr/lib/big-mount/lib.sh:700
+#: big-mount/usr/lib/big-mount/lib.sh:715
 msgid "a terminal: type 'cd' in it or close the tab"
 msgstr "skjáhermir: skrifaðu 'cd' í hann eða lokaðu flipanum"
 
-#: big-mount/usr/lib/big-mount/lib.sh:703
+#: big-mount/usr/lib/big-mount/lib.sh:718
 msgid "this tool"
 msgstr "þetta verkfæri"
 
-#: big-mount/usr/lib/big-mount/lib.sh:708
+#: big-mount/usr/lib/big-mount/lib.sh:723
 msgid "has a file open for writing: finish or cancel the operation in the application"
 msgstr "er með skrá opna til skrifunar: ljúktu aðgerðinni eða hættu við hana í forritinu"
 
-#: big-mount/usr/lib/big-mount/lib.sh:973
+#: big-mount/usr/lib/big-mount/lib.sh:990
 msgid "%s is unmounted here, but %s (PID %s) still has it mounted at %s"
 msgstr "%s er aftengt hér, en %s (PID %s) er enn með það tengt í %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:977
+#: big-mount/usr/lib/big-mount/lib.sh:994
 msgid "%s is unmounted, but its filesystem driver is still writing to it"
 msgstr "%s er aftengt, en rekill skráakerfis þess er enn að skrifa á það"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1003
+#: big-mount/usr/lib/big-mount/lib.sh:1020
 msgid "%s is still mounted at %s after being unmounted"
 msgstr "%s er enn tengt í %s eftir að það var aftengt"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1347
+#: big-mount/usr/lib/big-mount/lib.sh:1364
 msgid "%s is mounted at %s"
 msgstr "%s er tengt í %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1350
+#: big-mount/usr/lib/big-mount/lib.sh:1367
 msgid "%s is in use (encryption, LVM or RAID)"
 msgstr "%s er í notkun (dulritun, LVM eða RAID)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1364
+#: big-mount/usr/lib/big-mount/lib.sh:1381
 msgid "%s belongs to a filesystem that spans several drives"
 msgstr "%s tilheyrir skráakerfi sem nær yfir nokkur drif"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1370
+#: big-mount/usr/lib/big-mount/lib.sh:1387
 msgid "UDisks2 does not know this drive."
 msgstr "UDisks2 þekkir ekki þetta drif."
 
-#: big-mount/usr/lib/big-mount/cli.sh:530
+#: big-mount/usr/lib/big-mount/cli.sh:552
 #, sh-printf-format
 msgid "In total, %d program is using it."
 msgid_plural "In total, %d programs are using it."
 msgstr[0] "Alls notar %d forrit það."
 msgstr[1] "Alls nota %d forrit það."
 
-#: big-mount/usr/lib/big-mount/cli.sh:898
+#: big-mount/usr/lib/big-mount/cli.sh:920
 #, sh-printf-format
 msgid "no failure predicted (%s damaged sector was replaced by a spare one)"
 msgid_plural "no failure predicted (%s damaged sectors were replaced by spare ones)"
 msgstr[0] "engin bilun fyrirsjáanleg (%s skemmdum geira var skipt út fyrir varageira)"
 msgstr[1] "engin bilun fyrirsjáanleg (%s skemmdum geirum var skipt út fyrir varageira)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:913
+#: big-mount/usr/lib/big-mount/cli.sh:935
 #: big-mount/usr/lib/big-mount/drive-diag.sh:233
 #, sh-printf-format
 msgid "Since the computer was started, it stopped answering and the connection had to be reset (%s kernel message)."
@@ -3480,7 +3531,7 @@ msgid_plural "Since the computer was started, it stopped answering and the conne
 msgstr[0] "Frá því að tölvan var ræst hætti það að svara og endurstilla þurfti tenginguna (%s kjarnaskilaboð)."
 msgstr[1] "Frá því að tölvan var ræst hætti það að svara og endurstilla þurfti tenginguna (%s kjarnaskilaboð)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:914
+#: big-mount/usr/lib/big-mount/cli.sh:936
 #: big-mount/usr/lib/big-mount/drive-diag.sh:232
 #, sh-printf-format
 msgid "Since the computer was started, reading or writing failed (%s kernel message)."
@@ -3488,7 +3539,7 @@ msgid_plural "Since the computer was started, reading or writing failed (%s kern
 msgstr[0] "Frá því að tölvan var ræst mistókst lestur eða skrif (%s kjarnaskilaboð)."
 msgstr[1] "Frá því að tölvan var ræst mistókst lestur eða skrif (%s kjarnaskilaboð)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:916
+#: big-mount/usr/lib/big-mount/cli.sh:938
 #: big-mount/usr/lib/big-mount/drive-diag.sh:234
 #, sh-printf-format
 msgid "Since the computer was started, the USB connection was reset or lost %s time."
@@ -3496,28 +3547,28 @@ msgid_plural "Since the computer was started, the USB connection was reset or lo
 msgstr[0] "Frá því að tölvan var ræst var USB-tengingin endurstillt eða rofnaði %s sinni."
 msgstr[1] "Frá því að tölvan var ræst var USB-tengingin endurstillt eða rofnaði %s sinnum."
 
-#: big-mount/usr/lib/big-mount/cli.sh:988
+#: big-mount/usr/lib/big-mount/cli.sh:1010
 #, sh-printf-format
 msgid "The drive announces that erasing takes about %d minute."
 msgid_plural "The drive announces that erasing takes about %d minutes."
 msgstr[0] "Drifið gefur upp að útþurrkun taki um %d mínútu."
 msgstr[1] "Drifið gefur upp að útþurrkun taki um %d mínútur."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:439
+#: big-mount/usr/lib/big-mount/doctor.sh:449
 #, sh-printf-format
 msgid "%d package has a newer version in the last synchronized package list"
 msgid_plural "%d packages have newer versions in the last synchronized package list"
 msgstr[0] "%d pakki er með nýrri útgáfu í síðast samstillta pakkalistanum"
 msgstr[1] "%d pakkar eru með nýrri útgáfur í síðast samstillta pakkalistanum"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:461
+#: big-mount/usr/lib/big-mount/doctor.sh:471
 #, sh-printf-format
 msgid "%d problem"
 msgid_plural "%d problems"
 msgstr[0] "%d vandamál"
 msgstr[1] "%d vandamál"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:462
+#: big-mount/usr/lib/big-mount/doctor.sh:472
 #, sh-printf-format
 msgid "%d warning"
 msgid_plural "%d warnings"
@@ -5292,3 +5343,27 @@ msgstr "Vernda gagnageymslutæki, lesa ástand þess eða búa til diskmynd"
 #: locale/templates/org.biglinux.big-mount.policy.in:25
 msgid "Authentication is required to protect this storage device, read its health or make a disk image"
 msgstr "Auðkenningar er krafist til að vernda þetta gagnageymslutæki, lesa ástand þess eða búa til diskmynd"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:39
+msgid "Clear the check mark of an NTFS partition with ntfsfix"
+msgstr "Hreinsa athugunarmerki NTFS-disksneiðar með ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:40
+msgid "Authentication is required to clear the check mark of this NTFS partition with ntfsfix"
+msgstr "Auðkenningar er krafist til að hreinsa athugunarmerki þessarar NTFS-disksneiðar með ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:52
+msgid "Change how internal partitions are mounted at startup"
+msgstr "Breyta því hvernig innri disksneiðar eru tengdar við ræsingu"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:53
+msgid "Authentication is required to change how internal partitions are mounted at startup"
+msgstr "Auðkenningar er krafist til að breyta því hvernig innri disksneiðar eru tengdar við ræsingu"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:65
+msgid "Change who owns the files of internal partitions and whether their programs can act as administrator"
+msgstr "Breyta því hver á skrár innri disksneiða og hvort forrit þeirra geti keyrt sem kerfisstjóri"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:66
+msgid "Authentication is required to change who owns the files of an internal partition or whether its programs can act as administrator"
+msgstr "Auðkenningar er krafist til að breyta því hver á skrár innri disksneiðar eða hvort forrit hennar geti keyrt sem kerfisstjóri"

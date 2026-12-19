@@ -11,91 +11,113 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: big-mount/usr/bin/bigmount:83
+#: big-mount/usr/bin/bigmount:97
 msgid "bigmount: mounting the internal partitions needs administrator rights. big-mount.service does it at every boot."
 msgstr "bigmount: montar as partições internas requer direitos de administrador. O big-mount.service fá-lo em cada arranque."
 
-#: big-mount/usr/bin/bigmount:84
+#: big-mount/usr/bin/bigmount:98
 msgid "To mount them now:            sudo systemctl restart big-mount"
 msgstr "Para as montar agora:         sudo systemctl restart big-mount"
 
-#: big-mount/usr/bin/bigmount:85
+#: big-mount/usr/bin/bigmount:99
 msgid "To see what would be mounted: bigmount --dry-run"
 msgstr "Para ver o que seria montado: bigmount --dry-run"
 
-#: big-mount/usr/bin/bigmount:86
+#: big-mount/usr/bin/bigmount:100
 msgid "To check the installation:    bigmount --doctor"
 msgstr "Para verificar a instalação:  bigmount --doctor"
 
-#: big-mount/usr/bin/bigmount:96
+#: big-mount/usr/bin/bigmount:114
+msgid "bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
+msgstr "bigmount: o big-mount.service monta as partições, para que continuem montadas depois de este terminal ser fechado. A reiniciá-lo; as suas mensagens: journalctl -b -u big-mount"
+
+#: big-mount/usr/bin/bigmount:125
 msgid "cannot open the lock file /run/lock/big-mount.lock, giving up"
 msgstr "não é possível abrir o ficheiro de bloqueio /run/lock/big-mount.lock; a desistir"
 
-#: big-mount/usr/bin/bigmount:101
+#: big-mount/usr/bin/bigmount:130
 msgid "another bigmount is still running, giving up"
 msgstr "outro bigmount ainda está em execução; a desistir"
 
-#: big-mount/usr/bin/bigmount:143
+#: big-mount/usr/bin/bigmount:172
 msgid "last login '%s' is not a known account, ignoring it"
 msgstr "o último início de sessão '%s' não é uma conta conhecida; a ignorar"
 
-#: big-mount/usr/bin/bigmount:164
-msgid "/etc/big-mount.conf: unknown value '%s', using shared"
-msgstr "/etc/big-mount.conf: valor desconhecido '%s'; a usar shared"
+#: big-mount/usr/bin/bigmount:186 big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:629 big-mount/usr/lib/big-mount/doctor.sh:280
+#: big-mount/usr/lib/big-mount/doctor.sh:286
+msgid "%s: ignoring '%s', not a valid setting"
+msgstr "%s: a ignorar '%s', não é uma definição válida"
 
-#: big-mount/usr/bin/bigmount:283
+#: big-mount/usr/bin/bigmount:201
+msgid "owner '%s' is not a known account, using the last login"
+msgstr "o proprietário '%s' não é uma conta conhecida; a usar o último início de sessão"
+
+#: big-mount/usr/bin/bigmount:337
 msgid "%s: skipped, %s is not a filesystem"
 msgstr "%s: ignorado, %s não é um sistema de ficheiros"
 
-#: big-mount/usr/bin/bigmount:289
+#: big-mount/usr/bin/bigmount:343
 msgid "%s: skipped, virtual device"
 msgstr "%s: ignorado, dispositivo virtual"
 
-#: big-mount/usr/bin/bigmount:296
+#: big-mount/usr/bin/bigmount:351
 msgid "%s: skipped, already mounted"
 msgstr "%s: ignorado, já está montado"
 
-#: big-mount/usr/bin/bigmount:332
+#: big-mount/usr/bin/bigmount:405
 msgid "waiting for udev to finish processing %s"
 msgstr "a aguardar que o udev termine de processar %s"
 
-#: big-mount/usr/bin/bigmount:382
+#: big-mount/usr/bin/bigmount:464
 msgid "%s: udev has no information about it yet, not mounting"
 msgstr "%s: o udev ainda não tem informação sobre ele; não será montado"
 
-#: big-mount/usr/bin/bigmount:386
+#: big-mount/usr/bin/bigmount:469
 msgid "%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)"
 msgstr "%s: ignorado, oculto pelo udev/UDisks (UDISKS_IGNORE)"
 
-#: big-mount/usr/bin/bigmount:394
+#: big-mount/usr/bin/bigmount:478
 msgid "%s: left to UDisks, external device (%s)"
 msgstr "%s: deixado ao UDisks, dispositivo externo (%s)"
 
-#: big-mount/usr/bin/bigmount:400
+#: big-mount/usr/bin/bigmount:485
 msgid "%s: skipped, listed in /etc/fstab"
 msgstr "%s: ignorado, consta do /etc/fstab"
 
-#: big-mount/usr/bin/bigmount:452
+#: big-mount/usr/bin/bigmount:500
+msgid "%s: skipped, mounting at startup is turned off in the settings"
+msgstr "%s: ignorado, montar ao iniciar está desligado nas definições"
+
+#: big-mount/usr/bin/bigmount:568
 msgid "%s: device changed during the scan, not mounting"
 msgstr "%s: o dispositivo mudou durante a análise; não será montado"
 
-#: big-mount/usr/bin/bigmount:478
+#: big-mount/usr/bin/bigmount:621
+msgid "%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g"
+msgstr "%s: o controlador NTFS do kernel recusou a montagem (código %s); a tentar lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:623
+msgid "%s: this kernel has no read-write NTFS driver, using lowntfs-3g"
+msgstr "%s: este kernel não tem controlador NTFS com escrita; a usar lowntfs-3g"
+
+#: big-mount/usr/bin/bigmount:646
 msgid "%s: NTFS refused read-write mount (%s), retrying read-only"
 msgstr "%s: o NTFS recusou a montagem com escrita (%s); a tentar só de leitura"
 
-#: big-mount/usr/bin/bigmount:495
+#: big-mount/usr/bin/bigmount:667
 msgid "%s: mount of %s on %s failed (exit %s)"
 msgstr "%s: a montagem de %s em %s falhou (código %s)"
 
-#: big-mount/usr/bin/bigmount:516
+#: big-mount/usr/bin/bigmount:701
 msgid "%s: the driver mounted %s read-only on its own (%s)"
 msgstr "%s: o controlador montou %s só de leitura por iniciativa própria (%s)"
 
-#: big-mount/usr/bin/bigmount:523
+#: big-mount/usr/bin/bigmount:708
 msgid "%s: would be mounted %s on %s (%s)"
 msgstr "%s: seria montado %s em %s (%s)"
 
-#: big-mount/usr/bin/bigmount:525
+#: big-mount/usr/bin/bigmount:710
 msgid "%s: mounted %s on %s (%s)"
 msgstr "%s: montado %s em %s (%s)"
 
@@ -176,1196 +198,1229 @@ msgid "check the installation and the storage stack (for bug reports)"
 msgstr "verifica a instalação e o sistema de armazenamento (para relatórios de erros)"
 
 #: big-mount/usr/lib/big-mount/cli.sh:44
+msgid "the settings of the automount and of each partition, as JSON"
+msgstr "as definições da montagem automática e de cada partição, em JSON"
+
+#: big-mount/usr/lib/big-mount/cli.sh:45
 msgid "show the version and the source revision"
 msgstr "mostra a versão e a revisão do código-fonte"
 
-#: big-mount/usr/lib/big-mount/cli.sh:45
+#: big-mount/usr/lib/big-mount/cli.sh:46
 msgid "show this help"
 msgstr "mostra esta ajuda"
 
-#: big-mount/usr/lib/big-mount/cli.sh:46
+#: big-mount/usr/lib/big-mount/cli.sh:47
 msgid "TARGET is a device (/dev/sdb1) or any folder inside a mounted device."
 msgstr "TARGET é um dispositivo (/dev/sdb1) ou qualquer pasta dentro de um dispositivo montado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:106
-#: big-mount/usr/lib/big-mount/cli.sh:799
-#: big-mount/usr/lib/big-mount/cli.sh:1070
-#: big-mount/usr/lib/big-mount/doctor.sh:447
-#: big-mount/usr/lib/big-mount/drive.sh:227
+#: big-mount/usr/lib/big-mount/cli.sh:108
+#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:1092
+#: big-mount/usr/lib/big-mount/doctor.sh:457
+#: big-mount/usr/lib/big-mount/drive.sh:177
 msgid "bigmount: unknown option '%s' (see bigmount --help)"
 msgstr "bigmount: opção desconhecida '%s' (consulte bigmount --help)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:120
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:122
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "Device ready"
 msgstr "Dispositivo pronto"
 
-#: big-mount/usr/lib/big-mount/cli.sh:121
+#: big-mount/usr/lib/big-mount/cli.sh:123
 msgid "You can read and write files on this device."
 msgstr "Pode ler e escrever ficheiros neste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:124
+#: big-mount/usr/lib/big-mount/cli.sh:126
 msgid "Device not mounted"
 msgstr "Dispositivo não montado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:125
+#: big-mount/usr/lib/big-mount/cli.sh:127
 msgid "The filesystem is not mounted at the moment."
 msgstr "De momento, o sistema de ficheiros não está montado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:126
+#: big-mount/usr/lib/big-mount/cli.sh:128
 msgid "Open the device in the file manager (Dolphin) to mount it."
 msgstr "Abra o dispositivo no gestor de ficheiros (Dolphin) para o montar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:129
-#: big-mount/usr/lib/big-mount/cli.sh:135
-#: big-mount/usr/lib/big-mount/cli.sh:142
-#: big-mount/usr/lib/big-mount/cli.sh:164
+#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:173
 msgid "Read-only device"
 msgstr "Dispositivo só de leitura"
 
-#: big-mount/usr/lib/big-mount/cli.sh:130
+#: big-mount/usr/lib/big-mount/cli.sh:132
 msgid "The device itself is write-protected, so no system can write to it."
 msgstr "O próprio dispositivo está protegido contra escrita, pelo que nenhum sistema pode escrever nele."
 
-#: big-mount/usr/lib/big-mount/cli.sh:131
+#: big-mount/usr/lib/big-mount/cli.sh:133
 msgid "SD cards and some USB drives have a small lock switch on the side. Remove the device, move the switch to the unlocked position and connect it again."
 msgstr "Os cartões SD e algumas pens USB têm um pequeno interruptor de bloqueio num dos lados. Retire o dispositivo, mova o interruptor para a posição desbloqueada e volte a ligá-lo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:132
+#: big-mount/usr/lib/big-mount/cli.sh:134
 msgid "If there is no switch, the device may have locked itself because of wear. Copy your files to another place as soon as possible."
 msgstr "Se não houver interruptor, o dispositivo pode ter-se bloqueado sozinho devido ao desgaste. Copie os seus ficheiros para outro local o mais depressa possível."
 
-#: big-mount/usr/lib/big-mount/cli.sh:136
+#: big-mount/usr/lib/big-mount/cli.sh:138
 msgid "This kind of filesystem cannot be written on Linux with the driver in use."
 msgstr "Este tipo de sistema de ficheiros não pode ser escrito no Linux com o controlador em uso."
 
-#: big-mount/usr/lib/big-mount/cli.sh:137
+#: big-mount/usr/lib/big-mount/cli.sh:139
 msgid "CDs, DVDs and disk images (ISO, SquashFS) are read-only by nature."
 msgstr "CDs, DVDs e imagens de disco (ISO, SquashFS) são só de leitura por natureza."
 
-#: big-mount/usr/lib/big-mount/cli.sh:138
+#: big-mount/usr/lib/big-mount/cli.sh:140
 msgid "Drives formatted on a Mac (HFS+ with journaling, APFS) can only be read on Linux."
 msgstr "As unidades formatadas num Mac (HFS+ com journaling, APFS) só podem ser lidas no Linux."
 
-#: big-mount/usr/lib/big-mount/cli.sh:139
+#: big-mount/usr/lib/big-mount/cli.sh:141
 msgid "To write to it, copy the files elsewhere and format the device with a filesystem such as exFAT. Formatting erases everything on it."
 msgstr "Para escrever nele, copie os ficheiros para outro local e formate o dispositivo com um sistema de ficheiros como o exFAT. A formatação apaga tudo o que nele estiver."
 
-#: big-mount/usr/lib/big-mount/cli.sh:143
+#: big-mount/usr/lib/big-mount/cli.sh:145
 msgid "Windows did not close this NTFS partition properly (hibernation, Fast Startup or an interrupted shutdown). Writing to it now could damage files."
 msgstr "O Windows não fechou corretamente esta partição NTFS (hibernação, Arranque Rápido ou um encerramento interrompido). Escrever nela agora pode danificar ficheiros."
 
-#: big-mount/usr/lib/big-mount/cli.sh:144
+#: big-mount/usr/lib/big-mount/cli.sh:146
 msgid "Start Windows and shut it down completely: hold the Shift key while you click Shut down."
 msgstr "Inicie o Windows e encerre-o completamente: mantenha premida a tecla Shift enquanto clica em Encerrar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:145
+#: big-mount/usr/lib/big-mount/cli.sh:147
 msgid "To avoid this in the future, disable Fast Startup in Windows: Control Panel > Power Options > Choose what the power buttons do."
 msgstr "Para evitar isto no futuro, desative o Arranque Rápido no Windows: Painel de Controlo > Opções de Energia > Escolher o que fazem os botões para ligar/desligar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:146
+#: big-mount/usr/lib/big-mount/cli.sh:148
 msgid "If it still happens, check the partition in Windows: open the Command Prompt as administrator and run chkdsk with the /f option for that drive letter."
 msgstr "Se continuar a acontecer, verifique a partição no Windows: abra a Linha de Comandos como administrador e execute o chkdsk com a opção /f para a letra dessa unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:147
+#: big-mount/usr/lib/big-mount/cli.sh:149
 msgid "Big-Mount never repairs NTFS by itself, because the repair tools available on Linux may discard data that Windows still needs."
 msgstr "O Big-Mount nunca repara o NTFS por iniciativa própria, porque as ferramentas de reparação disponíveis no Linux podem descartar dados de que o Windows ainda precisa."
 
-#: big-mount/usr/lib/big-mount/cli.sh:150
+#: big-mount/usr/lib/big-mount/cli.sh:153
+msgid "The kernel NTFS driver does not write to a partition marked for checking, after a power cut or because Windows asked for it."
+msgstr "O controlador NTFS do kernel não escreve numa partição marcada para verificação, depois de um corte de energia ou porque o Windows o pediu."
+
+#: big-mount/usr/lib/big-mount/cli.sh:154
+msgid "The safest way: start Windows, let it check the partition, then shut it down completely (hold the Shift key while you click Shut down)."
+msgstr "O mais seguro: inicie o Windows, deixe-o verificar a partição e depois encerre-o por completo (mantenha premida a tecla Shift enquanto clica em Encerrar)."
+
+#: big-mount/usr/lib/big-mount/cli.sh:155
+msgid "Or choose lowntfs-3g as the NTFS driver of this disk in General Adjustments > Disks and partitions, under More options (NTFS_DRIVER in its file in /etc/big-mount.d). lowntfs-3g writes to it from the next startup and keeps the mark, so Windows still checks it."
+msgstr "Ou escolha lowntfs-3g como controlador NTFS deste disco em Ajustes gerais > Discos e partições, em Mais opções (NTFS_DRIVER no respetivo ficheiro em /etc/big-mount.d). O lowntfs-3g escreve nele a partir do próximo arranque e mantém a marca, por isso o Windows continua a verificá-lo."
+
+#: big-mount/usr/lib/big-mount/cli.sh:156
+msgid "Or use Allow saving again on that page, which clears the mark with ntfsfix. It fixes only basic errors, and Windows will no longer check the partition by itself."
+msgstr "Ou use Permitir guardar novamente nessa página, que limpa a marca com o ntfsfix. Só corrige erros básicos, e o Windows deixará de verificar a partição por si só."
+
+#: big-mount/usr/lib/big-mount/cli.sh:159
 msgid "The filesystem needs attention"
 msgstr "O sistema de ficheiros precisa de atenção"
 
-#: big-mount/usr/lib/big-mount/cli.sh:151
+#: big-mount/usr/lib/big-mount/cli.sh:160
 msgid "The system found errors in the filesystem and stopped writing to it to protect your files."
 msgstr "O sistema encontrou erros no sistema de ficheiros e deixou de escrever nele para proteger os seus ficheiros."
 
-#: big-mount/usr/lib/big-mount/cli.sh:152
+#: big-mount/usr/lib/big-mount/cli.sh:161
 msgid "First copy your important files to another place."
 msgstr "Primeiro, copie os seus ficheiros importantes para outro local."
 
-#: big-mount/usr/lib/big-mount/cli.sh:153
+#: big-mount/usr/lib/big-mount/cli.sh:162
 msgid "Then check the filesystem with the device unmounted, for example with KDE Partition Manager (Check)."
 msgstr "Depois, verifique o sistema de ficheiros com o dispositivo desmontado, por exemplo no Gestor de Partições do KDE (Verificar)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:154
+#: big-mount/usr/lib/big-mount/cli.sh:163
 msgid "Do not write to the device until it has been checked."
 msgstr "Não escreva no dispositivo até que tenha sido verificado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:157
+#: big-mount/usr/lib/big-mount/cli.sh:166
 msgid "The device has read or write errors"
 msgstr "O dispositivo tem erros de leitura ou escrita"
 
-#: big-mount/usr/lib/big-mount/cli.sh:158
+#: big-mount/usr/lib/big-mount/cli.sh:167
 msgid "The device reported read or write errors. This is usually a bad cable, a weak USB port or a failing drive."
 msgstr "O dispositivo reportou erros de leitura ou escrita. Normalmente, a causa é um cabo defeituoso, uma porta USB fraca ou uma unidade a falhar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:159
-#: big-mount/usr/lib/big-mount/cli.sh:920
+#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:942
 msgid "Copy your important files to another place as soon as possible."
 msgstr "Copie os seus ficheiros importantes para outro local o mais depressa possível."
 
-#: big-mount/usr/lib/big-mount/cli.sh:160
+#: big-mount/usr/lib/big-mount/cli.sh:169
 msgid "Try another cable and connect the device directly to the computer, without a hub."
 msgstr "Experimente outro cabo e ligue o dispositivo diretamente ao computador, sem hub."
 
-#: big-mount/usr/lib/big-mount/cli.sh:161
+#: big-mount/usr/lib/big-mount/cli.sh:170
 msgid "Check the health of the drive in KDE Partition Manager (SMART status)."
 msgstr "Verifique a saúde da unidade no Gestor de Partições do KDE (estado SMART)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:165
+#: big-mount/usr/lib/big-mount/cli.sh:174
 msgid "The filesystem was mounted read-only, but no problem was found with it."
 msgstr "O sistema de ficheiros foi montado só de leitura, mas não foi encontrado nenhum problema nele."
 
-#: big-mount/usr/lib/big-mount/cli.sh:166
+#: big-mount/usr/lib/big-mount/cli.sh:175
 msgid "Mount it again with writing enabled."
 msgstr "Volte a montá-lo com a escrita ativada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:167
+#: big-mount/usr/lib/big-mount/cli.sh:176
 msgid "Mount again with writing"
 msgstr "Montar novamente com escrita"
 
-#: big-mount/usr/lib/big-mount/cli.sh:168
+#: big-mount/usr/lib/big-mount/cli.sh:177
 msgid "The device will be unmounted and mounted again with writing enabled. Nothing on it is changed. Programs using it must be closed first."
 msgstr "O dispositivo será desmontado e montado novamente com a escrita ativada. Nada nele é alterado. Os programas que o estejam a usar têm de ser fechados primeiro."
 
-#: big-mount/usr/lib/big-mount/cli.sh:171
-#: big-mount/usr/lib/big-mount/cli.sh:179
-#: big-mount/usr/lib/big-mount/cli.sh:184
+#: big-mount/usr/lib/big-mount/cli.sh:180
+msgid "Read-only by choice"
+msgstr "Só de leitura por escolha"
+
+#: big-mount/usr/lib/big-mount/cli.sh:181
+msgid "This partition is set to be mounted read-only at startup."
+msgstr "Esta partição está definida para ser montada só de leitura no arranque."
+
+#: big-mount/usr/lib/big-mount/cli.sh:182
+msgid "To write to it, turn off Protect against changes for this disk in General Adjustments > Disks and partitions, or remove READONLY=yes from its file in /etc/big-mount.d. The change takes effect at the next startup."
+msgstr "Para escrever nela, desative Proteger contra alterações para este disco em Ajustes gerais > Discos e partições, ou remova READONLY=yes do respetivo ficheiro em /etc/big-mount.d. A alteração aplica-se a partir do próximo arranque."
+
+#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:193
 #: big-mount/usr/lib/big-mount/cli.sh:198
+#: big-mount/usr/lib/big-mount/cli.sh:212
 msgid "No permission to write"
 msgstr "Sem permissão de escrita"
 
-#: big-mount/usr/lib/big-mount/cli.sh:172
+#: big-mount/usr/lib/big-mount/cli.sh:186
 msgid "The device accepts writing, but its main folder belongs to another user and you are not allowed to change it."
 msgstr "O dispositivo aceita escrita, mas a pasta principal pertence a outro utilizador e não tem permissão para a alterar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:173
+#: big-mount/usr/lib/big-mount/cli.sh:187
 msgid "You can become the owner of the main folder. Only that folder changes: the files and folders inside it keep their owners."
 msgstr "Pode tornar-se o proprietário da pasta principal. Só essa pasta muda: os ficheiros e pastas dentro dela mantêm os seus proprietários."
 
-#: big-mount/usr/lib/big-mount/cli.sh:174
+#: big-mount/usr/lib/big-mount/cli.sh:188
 msgid "This is the usual fix for drives formatted with a Linux filesystem (ext4, Btrfs, XFS)."
 msgstr "Esta é a solução habitual para unidades formatadas com um sistema de ficheiros Linux (ext4, Btrfs, XFS)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:175
+#: big-mount/usr/lib/big-mount/cli.sh:189
 msgid "Become owner of the main folder"
 msgstr "Tornar-me proprietário da pasta principal"
 
-#: big-mount/usr/lib/big-mount/cli.sh:176
+#: big-mount/usr/lib/big-mount/cli.sh:190
 msgid "The main folder of the device will belong to you (not recursive: the files and folders inside keep their owners). The administrator password may be requested."
 msgstr "A pasta principal do dispositivo passará a pertencer-lhe (não recursivo: os ficheiros e pastas dentro dela mantêm os seus proprietários). Poderá ser pedida a palavra-passe de administrador."
 
-#: big-mount/usr/lib/big-mount/cli.sh:180
+#: big-mount/usr/lib/big-mount/cli.sh:194
 msgid "This partition contains an operating system. Its folders belong to that system and must keep their owners."
 msgstr "Esta partição contém um sistema operativo. As suas pastas pertencem a esse sistema e têm de manter os seus proprietários."
 
-#: big-mount/usr/lib/big-mount/cli.sh:181
+#: big-mount/usr/lib/big-mount/cli.sh:195
 msgid "Save your files in a folder that belongs to you, for example your home folder on that system."
 msgstr "Guarde os seus ficheiros numa pasta que lhe pertença, por exemplo a sua pasta pessoal nesse sistema."
 
-#: big-mount/usr/lib/big-mount/cli.sh:185
+#: big-mount/usr/lib/big-mount/cli.sh:199
 msgid "This folder belongs to %s, and only its owner can create or change files in it."
 msgstr "Esta pasta pertence a %s, e só o seu proprietário pode criar ou alterar ficheiros nela."
 
-#: big-mount/usr/lib/big-mount/cli.sh:186
+#: big-mount/usr/lib/big-mount/cli.sh:200
 msgid "Save your files in a folder of your own, for example in your home folder."
 msgstr "Guarde os seus ficheiros numa pasta sua, por exemplo na sua pasta pessoal."
 
-#: big-mount/usr/lib/big-mount/cli.sh:189
+#: big-mount/usr/lib/big-mount/cli.sh:203
 msgid "System partition"
 msgstr "Partição do sistema"
 
-#: big-mount/usr/lib/big-mount/cli.sh:190
+#: big-mount/usr/lib/big-mount/cli.sh:204
 msgid "This partition holds the operating system that is running now. Only the system and administrators write here."
 msgstr "Esta partição contém o sistema operativo que está em execução. Só o sistema e os administradores escrevem aqui."
 
-#: big-mount/usr/lib/big-mount/cli.sh:191
+#: big-mount/usr/lib/big-mount/cli.sh:205
 msgid "Save your files in your home folder."
 msgstr "Guarde os seus ficheiros na sua pasta pessoal."
 
-#: big-mount/usr/lib/big-mount/cli.sh:194
+#: big-mount/usr/lib/big-mount/cli.sh:208
 msgid "Swap space"
 msgstr "Espaço de troca (swap)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:195
+#: big-mount/usr/lib/big-mount/cli.sh:209
 msgid "This partition is used as swap space (virtual memory), not to store files."
 msgstr "Esta partição é usada como espaço de troca (memória virtual), não para guardar ficheiros."
 
-#: big-mount/usr/lib/big-mount/cli.sh:199
+#: big-mount/usr/lib/big-mount/cli.sh:213
 msgid "The device was mounted for another user, so only that user can write to it."
 msgstr "O dispositivo foi montado para outro utilizador, pelo que só esse utilizador pode escrever nele."
 
-#: big-mount/usr/lib/big-mount/cli.sh:200
+#: big-mount/usr/lib/big-mount/cli.sh:214
 msgid "Unmount it and open it again from the file manager while you are logged in."
 msgstr "Desmonte-o e volte a abri-lo a partir do gestor de ficheiros com a sua sessão iniciada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:202
+#: big-mount/usr/lib/big-mount/cli.sh:216
 msgid "This internal partition is mounted by Big-Mount at boot. An administrator can choose who may write to it with PERMISSIONS in /etc/big-mount.conf."
 msgstr "Esta partição interna é montada pelo Big-Mount no arranque. Um administrador pode escolher quem pode escrever nela com PERMISSIONS em /etc/big-mount.conf."
 
-#: big-mount/usr/lib/big-mount/cli.sh:204
+#: big-mount/usr/lib/big-mount/cli.sh:218
 msgid "Mount again for my user"
 msgstr "Montar novamente para o meu utilizador"
 
-#: big-mount/usr/lib/big-mount/cli.sh:205
+#: big-mount/usr/lib/big-mount/cli.sh:219
 msgid "The device will be unmounted and mounted again for your user. Nothing on it is changed. Programs using it must be closed first."
 msgstr "O dispositivo será desmontado e montado novamente para o seu utilizador. Nada nele é alterado. Os programas que o estejam a usar têm de ser fechados primeiro."
 
-#: big-mount/usr/lib/big-mount/cli.sh:208
+#: big-mount/usr/lib/big-mount/cli.sh:222
 msgid "Unknown state"
 msgstr "Estado desconhecido"
 
-#: big-mount/usr/lib/big-mount/cli.sh:209
+#: big-mount/usr/lib/big-mount/cli.sh:223
 msgid "The state of this device could not be determined."
 msgstr "Não foi possível determinar o estado deste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:218
-#: big-mount/usr/lib/big-mount/cli.sh:880
+#: big-mount/usr/lib/big-mount/cli.sh:232
+#: big-mount/usr/lib/big-mount/cli.sh:902
 #: big-mount/usr/lib/big-mount/doctor.sh:55
 msgid "unknown"
 msgstr "desconhecido"
 
-#: big-mount/usr/lib/big-mount/cli.sh:249
+#: big-mount/usr/lib/big-mount/cli.sh:271
 msgid "system"
 msgstr "sistema"
 
-#: big-mount/usr/lib/big-mount/cli.sh:254
+#: big-mount/usr/lib/big-mount/cli.sh:276
 msgid "other"
 msgstr "outro"
 
-#: big-mount/usr/lib/big-mount/cli.sh:267
-#: big-mount/usr/lib/big-mount/cli.sh:551
+#: big-mount/usr/lib/big-mount/cli.sh:289
+#: big-mount/usr/lib/big-mount/cli.sh:573
 #: big-mount/usr/lib/big-mount/drive-diag.sh:289
-#: big-mount/usr/lib/big-mount/drive.sh:242
+#: big-mount/usr/lib/big-mount/drive.sh:192
 msgid "Device"
 msgstr "Dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:268
-#: big-mount/usr/lib/big-mount/cli.sh:552
-#: big-mount/usr/lib/big-mount/drive.sh:256
+#: big-mount/usr/lib/big-mount/cli.sh:290
+#: big-mount/usr/lib/big-mount/cli.sh:574
+#: big-mount/usr/lib/big-mount/drive.sh:206
 msgid "Filesystem"
 msgstr "Sistema de ficheiros"
 
-#: big-mount/usr/lib/big-mount/cli.sh:270
-#: big-mount/usr/lib/big-mount/cli.sh:553
-#: big-mount/usr/lib/big-mount/drive.sh:260
+#: big-mount/usr/lib/big-mount/cli.sh:292
+#: big-mount/usr/lib/big-mount/cli.sh:575
+#: big-mount/usr/lib/big-mount/drive.sh:210
 msgid "Mounted at"
 msgstr "Montado em"
 
-#: big-mount/usr/lib/big-mount/cli.sh:271
+#: big-mount/usr/lib/big-mount/cli.sh:293
 msgid "Folder"
 msgstr "Pasta"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
+#: big-mount/usr/lib/big-mount/cli.sh:295
 msgid "Writable, but not by your user"
 msgstr "Gravável, mas não pelo seu utilizador"
 
-#: big-mount/usr/lib/big-mount/cli.sh:273
-#: big-mount/usr/lib/big-mount/drive.sh:259
+#: big-mount/usr/lib/big-mount/cli.sh:295
+#: big-mount/usr/lib/big-mount/drive.sh:209
 msgid "Status"
 msgstr "Estado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:277
-#: big-mount/usr/lib/big-mount/cli.sh:919
+#: big-mount/usr/lib/big-mount/cli.sh:299
+#: big-mount/usr/lib/big-mount/cli.sh:941
 msgid "How to solve:"
 msgstr "Como resolver:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:281
+#: big-mount/usr/lib/big-mount/cli.sh:303
 msgid "Attention: the filesystem has recorded errors. Copy important files elsewhere and check it soon."
 msgstr "Atenção: o sistema de ficheiros registou erros. Copie os ficheiros importantes para outro local e verifique-o em breve."
 
-#: big-mount/usr/lib/big-mount/cli.sh:284
+#: big-mount/usr/lib/big-mount/cli.sh:306
 msgid "Attention: the drive that holds this device reported errors since the computer was started. Copy important files elsewhere and check the drive."
 msgstr "Atenção: a unidade que contém este dispositivo reportou erros desde que o computador foi ligado. Copie os ficheiros importantes para outro local e verifique a unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:356
+#: big-mount/usr/lib/big-mount/cli.sh:378
 msgid "To see the errors of the drive: bigmount --diagnose %s"
 msgstr "Para ver os erros da unidade: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:358
-#: big-mount/usr/lib/big-mount/cli.sh:947
+#: big-mount/usr/lib/big-mount/cli.sh:380
+#: big-mount/usr/lib/big-mount/cli.sh:969
 msgid "Technical details:"
 msgstr "Detalhes técnicos:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 #: big-mount/usr/lib/big-mount/drive-tui.sh:87
 msgid "DEVICE"
 msgstr "DISPOSITIVO"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "LABEL"
 msgstr "ETIQUETA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "SIZE"
 msgstr "TAMANHO"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "FS"
 msgstr "SF"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MANAGED BY"
 msgstr "GERIDO POR"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "MOUNTED AT"
 msgstr "MONTADO EM"
 
-#: big-mount/usr/lib/big-mount/cli.sh:374
+#: big-mount/usr/lib/big-mount/cli.sh:396
 msgid "STATE"
 msgstr "ESTADO"
 
-#: big-mount/usr/lib/big-mount/cli.sh:384
+#: big-mount/usr/lib/big-mount/cli.sh:406
 msgid "not mounted"
 msgstr "não montado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:386
+#: big-mount/usr/lib/big-mount/cli.sh:408
 msgid "in use by the system"
 msgstr "em uso pelo sistema"
 
-#: big-mount/usr/lib/big-mount/cli.sh:388
+#: big-mount/usr/lib/big-mount/cli.sh:410
 msgid "READ-ONLY"
 msgstr "SÓ DE LEITURA"
 
-#: big-mount/usr/lib/big-mount/cli.sh:390
+#: big-mount/usr/lib/big-mount/cli.sh:412
 msgid "read and write"
 msgstr "leitura e escrita"
 
-#: big-mount/usr/lib/big-mount/cli.sh:392
+#: big-mount/usr/lib/big-mount/cli.sh:414
 msgid "no write permission"
 msgstr "sem permissão de escrita"
 
-#: big-mount/usr/lib/big-mount/cli.sh:406
+#: big-mount/usr/lib/big-mount/cli.sh:428
 msgid "Storage devices"
 msgstr "Dispositivos de armazenamento"
 
-#: big-mount/usr/lib/big-mount/cli.sh:420
+#: big-mount/usr/lib/big-mount/cli.sh:442
 msgid "To find out why a device cannot be written to, run: bigmount --diagnose DEVICE"
 msgstr "Para saber porque é que não é possível escrever num dispositivo, execute: bigmount --diagnose DISPOSITIVO"
 
-#: big-mount/usr/lib/big-mount/cli.sh:422
+#: big-mount/usr/lib/big-mount/cli.sh:444
 msgid "Environment"
 msgstr "Ambiente"
 
-#: big-mount/usr/lib/big-mount/cli.sh:425
+#: big-mount/usr/lib/big-mount/cli.sh:447
 msgid "present: automount disabled"
 msgstr "presente: montagem automática desativada"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
+#: big-mount/usr/lib/big-mount/cli.sh:448
 msgid "available"
 msgstr "disponível"
 
-#: big-mount/usr/lib/big-mount/cli.sh:426
-#: big-mount/usr/lib/big-mount/cli.sh:895
+#: big-mount/usr/lib/big-mount/cli.sh:448
+#: big-mount/usr/lib/big-mount/cli.sh:917
 msgid "not available"
 msgstr "indisponível"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "installed"
 msgstr "instalado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:429
+#: big-mount/usr/lib/big-mount/cli.sh:451
 msgid "missing"
 msgstr "em falta"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "readable"
 msgstr "legível"
 
-#: big-mount/usr/lib/big-mount/cli.sh:431
+#: big-mount/usr/lib/big-mount/cli.sh:453
 msgid "not readable (fewer details for errors)"
 msgstr "ilegível (menos detalhes sobre os erros)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:432
+#: big-mount/usr/lib/big-mount/cli.sh:454
 msgid "kernel log"
 msgstr "registo do kernel"
 
-#: big-mount/usr/lib/big-mount/cli.sh:468
+#: big-mount/usr/lib/big-mount/cli.sh:490
 msgid "Also mounted at %s"
 msgstr "Também montado em %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:469
+#: big-mount/usr/lib/big-mount/cli.sh:491
 msgid "Another device is mounted inside it: %s"
 msgstr "Está montado outro dispositivo dentro dele: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:470
+#: big-mount/usr/lib/big-mount/cli.sh:492
 msgid "A swap file on it is in use: %s"
 msgstr "Está em uso um ficheiro de swap nele: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:471
+#: big-mount/usr/lib/big-mount/cli.sh:493
 msgid "It is in use as swap space"
 msgstr "Está em uso como espaço de troca"
 
-#: big-mount/usr/lib/big-mount/cli.sh:472
+#: big-mount/usr/lib/big-mount/cli.sh:494
 msgid "A disk image stored on it is attached: %s"
 msgstr "Está associada uma imagem de disco guardada nele: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:473
+#: big-mount/usr/lib/big-mount/cli.sh:495
 msgid "It is used by %s (encryption, LVM or RAID)"
 msgstr "Está a ser usado por %s (encriptação, LVM ou RAID)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:474
+#: big-mount/usr/lib/big-mount/cli.sh:496
 msgid "Also mounted inside an isolated environment (a container or a sandboxed service): %s"
 msgstr "Também montado dentro de um ambiente isolado (um contentor ou um serviço em sandbox): %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:503
+#: big-mount/usr/lib/big-mount/cli.sh:525
 msgid "A container or a sandboxed service has its own mount of this device (see below). Unmounting it here does not release the device while that mount exists."
 msgstr "Um contentor ou um serviço em sandbox tem a sua própria montagem deste dispositivo (ver abaixo). Desmontá-lo aqui não liberta o dispositivo enquanto essa montagem existir."
 
-#: big-mount/usr/lib/big-mount/cli.sh:504
+#: big-mount/usr/lib/big-mount/cli.sh:526
 msgid "Stop that container or service first. Big-Mount waits for it before saying the device can be disconnected."
 msgstr "Pare primeiro esse contentor ou serviço. O Big-Mount espera por ele antes de indicar que o dispositivo pode ser desconectado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:528
 msgid "No program is using it, but the system still is (see below)."
 msgstr "Nenhum programa o está a usar, mas o sistema ainda o está a usar (ver abaixo)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:507
+#: big-mount/usr/lib/big-mount/cli.sh:529
 msgid "Resolve the item listed below, then try again."
 msgstr "Resolva o item indicado abaixo e tente novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:509
+#: big-mount/usr/lib/big-mount/cli.sh:531
 msgid "None of your programs is using it. A system service or a program of another user may be holding it, or it was released a moment ago."
 msgstr "Nenhum dos seus programas o está a usar. Um serviço do sistema ou um programa de outro utilizador pode estar a ocupá-lo, ou foi libertado há um instante."
 
-#: big-mount/usr/lib/big-mount/cli.sh:510
+#: big-mount/usr/lib/big-mount/cli.sh:532
 msgid "Try again. If it is still busy, show the programs of all users."
 msgstr "Tente novamente. Se continuar ocupado, mostre os programas de todos os utilizadores."
 
-#: big-mount/usr/lib/big-mount/cli.sh:516
+#: big-mount/usr/lib/big-mount/cli.sh:538
 msgid "%s has a file open for writing on this device."
 msgstr "%s tem um ficheiro aberto para escrita neste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:517
+#: big-mount/usr/lib/big-mount/cli.sh:539
 msgid "Let it finish, or cancel the operation in that program, then try again."
 msgstr "Deixe-o terminar, ou cancele a operação nesse programa, e tente novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:518
+#: big-mount/usr/lib/big-mount/cli.sh:540
 msgid "A terminal is open in a folder of this device."
 msgstr "Há um terminal aberto numa pasta deste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:519
+#: big-mount/usr/lib/big-mount/cli.sh:541
 msgid "Type cd in that terminal, or close it, then try again."
 msgstr "Escreva cd nesse terminal, ou feche-o, e tente novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:520
+#: big-mount/usr/lib/big-mount/cli.sh:542
 msgid "%s is showing or reading files of this device."
 msgstr "%s está a mostrar ou a ler ficheiros deste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:521
+#: big-mount/usr/lib/big-mount/cli.sh:543
 msgid "Close the window or tab that shows the device, then try again."
 msgstr "Feche a janela ou o separador que mostra o dispositivo e tente novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:522
+#: big-mount/usr/lib/big-mount/cli.sh:544
 msgid "The file indexer is reading this device."
 msgstr "O indexador de ficheiros está a ler este dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:523
+#: big-mount/usr/lib/big-mount/cli.sh:545
 msgid "It usually finishes in a moment: try again shortly."
 msgstr "Normalmente termina num instante: tente novamente daqui a pouco."
 
-#: big-mount/usr/lib/big-mount/cli.sh:524
+#: big-mount/usr/lib/big-mount/cli.sh:546
 msgid "%s is running inside a folder of this device."
 msgstr "%s está em execução dentro de uma pasta deste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:525
-#: big-mount/usr/lib/big-mount/cli.sh:527
+#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:549
 msgid "Close that program, then try again."
 msgstr "Feche esse programa e tente novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:526
+#: big-mount/usr/lib/big-mount/cli.sh:548
 msgid "%s is using files on this device."
 msgstr "%s está a usar ficheiros deste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:543
+#: big-mount/usr/lib/big-mount/cli.sh:565
 msgid "In use"
 msgstr "Em uso"
 
-#: big-mount/usr/lib/big-mount/cli.sh:547
+#: big-mount/usr/lib/big-mount/cli.sh:569
 msgid "%s is still in use"
 msgstr "%s ainda está em uso"
 
-#: big-mount/usr/lib/big-mount/cli.sh:557
+#: big-mount/usr/lib/big-mount/cli.sh:579
 msgid "Programs using it:"
 msgstr "Programas que o estão a usar:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Application"
 msgstr "Aplicação"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "process"
 msgstr "processo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
+#: big-mount/usr/lib/big-mount/cli.sh:581
 msgid "User"
 msgstr "Utilizador"
 
-#: big-mount/usr/lib/big-mount/cli.sh:559
-#: big-mount/usr/lib/big-mount/cli.sh:561
+#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:583
 msgid "Activity"
 msgstr "Atividade"
 
-#: big-mount/usr/lib/big-mount/cli.sh:577
+#: big-mount/usr/lib/big-mount/cli.sh:599
 msgid "Also keeping it busy:"
 msgstr "Também o mantêm ocupado:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:581
+#: big-mount/usr/lib/big-mount/cli.sh:603
 msgid "An open file does not necessarily mean that something is being copied."
 msgstr "Um ficheiro aberto não significa necessariamente que algo está a ser copiado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:608
+#: big-mount/usr/lib/big-mount/cli.sh:630
 msgid "%s is not in use"
 msgstr "%s não está em uso"
 
-#: big-mount/usr/lib/big-mount/cli.sh:610
+#: big-mount/usr/lib/big-mount/cli.sh:632
 msgid "No program and nothing in the system is using it. It can be unmounted."
 msgstr "Nenhum programa e nada no sistema o está a usar. Pode ser desmontado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:612
+#: big-mount/usr/lib/big-mount/cli.sh:634
 msgid "None of your programs is using %s"
 msgstr "Nenhum dos seus programas está a usar %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:614
+#: big-mount/usr/lib/big-mount/cli.sh:636
 msgid "No program of yours, no other mount and no other device is using it. It can probably be unmounted. Programs of other users and of the system are only visible to an administrator."
 msgstr "Nenhum programa seu, nenhuma outra montagem e nenhum outro dispositivo o está a usar. Provavelmente pode ser desmontado. Os programas de outros utilizadores e do sistema só são visíveis para um administrador."
 
-#: big-mount/usr/lib/big-mount/cli.sh:643
+#: big-mount/usr/lib/big-mount/cli.sh:665
 msgid "The device was disconnected or replaced during the operation. Nothing else was done."
 msgstr "O dispositivo foi desconectado ou substituído durante a operação. Não foi feito mais nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:702
+#: big-mount/usr/lib/big-mount/cli.sh:724
 msgid "%s was mounted again at %s"
 msgstr "%s foi montado novamente em %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:718
+#: big-mount/usr/lib/big-mount/cli.sh:740
 msgid "%s: the encrypted volume could not be locked"
 msgstr "%s: não foi possível bloquear o volume encriptado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:760
+#: big-mount/usr/lib/big-mount/cli.sh:782
 msgid "They do not start again by themselves when the device comes back."
 msgstr "Não voltam a iniciar sozinhos quando o dispositivo voltar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:762
+#: big-mount/usr/lib/big-mount/cli.sh:784
 msgid "They start again by themselves when the device is mounted again."
 msgstr "Voltam a iniciar sozinhos quando o dispositivo for montado novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:805
-#: big-mount/usr/lib/big-mount/drive.sh:478
+#: big-mount/usr/lib/big-mount/cli.sh:827
+#: big-mount/usr/lib/big-mount/drive.sh:428
 msgid "Another removal of this drive is in progress. Nothing was done."
 msgstr "Está em curso outra remoção desta unidade. Não foi feito nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:821
+#: big-mount/usr/lib/big-mount/cli.sh:843
 msgid "Device removed safely. It can be disconnected now."
 msgstr "Dispositivo removido em segurança. Já pode ser desconectado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:823
-#: big-mount/usr/lib/big-mount/drive.sh:497
+#: big-mount/usr/lib/big-mount/cli.sh:845
+#: big-mount/usr/lib/big-mount/drive.sh:447
 msgid "Unmounted. Everything was written to the device."
 msgstr "Desmontado. Tudo foi escrito no dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:835
+#: big-mount/usr/lib/big-mount/cli.sh:857
 msgid "These programs can be asked to close (unsaved changes in them may be lost):"
 msgstr "É possível pedir a estes programas que fechem (as alterações não guardadas neles podem perder-se):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close them"
 msgstr "Fechá-los"
 
-#: big-mount/usr/lib/big-mount/cli.sh:839
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
-#: big-mount/usr/lib/big-mount/cli.sh:1145
-#: big-mount/usr/lib/big-mount/cli.sh:1296
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1372
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:861
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
+#: big-mount/usr/lib/big-mount/cli.sh:1167
+#: big-mount/usr/lib/big-mount/cli.sh:1318
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1394
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:842
+#: big-mount/usr/lib/big-mount/cli.sh:864
 msgid "Still running: %s"
 msgstr "Ainda em execução: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:845
-#: big-mount/usr/lib/big-mount/drive.sh:502
+#: big-mount/usr/lib/big-mount/cli.sh:867
+#: big-mount/usr/lib/big-mount/drive.sh:452
 msgid "These services use the device and will be stopped when it is unmounted:"
 msgstr "Estes serviços usam o dispositivo e serão parados quando for desmontado:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:852
-#: big-mount/usr/lib/big-mount/cli.sh:1132
+#: big-mount/usr/lib/big-mount/cli.sh:874
+#: big-mount/usr/lib/big-mount/cli.sh:1154
 msgid "Stop them and continue"
 msgstr "Pará-los e continuar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:855
+#: big-mount/usr/lib/big-mount/cli.sh:877
 msgid "Nothing was done. Run again with --assume-yes to stop them."
 msgstr "Não foi feito nada. Execute novamente com --assume-yes para os parar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:859
+#: big-mount/usr/lib/big-mount/cli.sh:881
 msgid "Unmounted, but powering the drive off failed (%s). Wait a moment before disconnecting it."
 msgstr "Desmontado, mas não foi possível desligar a unidade (%s). Aguarde um momento antes de a desconectar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:860
-#: big-mount/usr/lib/big-mount/drive.sh:499
+#: big-mount/usr/lib/big-mount/cli.sh:882
+#: big-mount/usr/lib/big-mount/drive.sh:449
 msgid "Refused: this drive holds the running system (%s)."
 msgstr "Recusado: esta unidade contém o sistema em execução (%s)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:861
-#: big-mount/usr/lib/big-mount/drive.sh:500
+#: big-mount/usr/lib/big-mount/cli.sh:883
+#: big-mount/usr/lib/big-mount/drive.sh:450
 msgid "Permission to unmount was not granted."
 msgstr "A permissão para desmontar não foi concedida."
 
-#: big-mount/usr/lib/big-mount/cli.sh:862
+#: big-mount/usr/lib/big-mount/cli.sh:884
 msgid "Unmounted, but the drive is still in use (%s), so it was not powered off."
 msgstr "Desmontado, mas a unidade ainda está em uso (%s), pelo que não foi desligada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:863
+#: big-mount/usr/lib/big-mount/cli.sh:885
 msgid "Unmounted. This drive cannot be powered off by the computer; it can be disconnected now."
 msgstr "Desmontado. Esta unidade não pode ser desligada pelo computador; já pode ser desconectada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:866
-#: big-mount/usr/lib/big-mount/drive.sh:506
+#: big-mount/usr/lib/big-mount/cli.sh:888
+#: big-mount/usr/lib/big-mount/drive.sh:456
 msgid "Could not unmount: %s"
 msgstr "Não foi possível desmontar: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "The drive reports errors"
 msgstr "A unidade reporta erros"
 
-#: big-mount/usr/lib/big-mount/cli.sh:887
+#: big-mount/usr/lib/big-mount/cli.sh:909
 msgid "No drive errors found"
 msgstr "Não foram encontrados erros na unidade"
 
-#: big-mount/usr/lib/big-mount/cli.sh:890
-#: big-mount/usr/lib/big-mount/cli.sh:973
+#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:995
 msgid "Drive"
 msgstr "Unidade"
 
-#: big-mount/usr/lib/big-mount/cli.sh:891
+#: big-mount/usr/lib/big-mount/cli.sh:913
 #: big-mount/usr/lib/big-mount/drive-diag.sh:288
-#: big-mount/usr/lib/big-mount/drive.sh:241
+#: big-mount/usr/lib/big-mount/drive.sh:191
 msgid "Connection"
 msgstr "Ligação"
 
-#: big-mount/usr/lib/big-mount/cli.sh:893
+#: big-mount/usr/lib/big-mount/cli.sh:915
 msgid "no problem reported"
 msgstr "nenhum problema reportado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:894
+#: big-mount/usr/lib/big-mount/cli.sh:916
 msgid "the drive predicts its own failure"
 msgstr "a unidade prevê a sua própria falha"
 
-#: big-mount/usr/lib/big-mount/cli.sh:900
+#: big-mount/usr/lib/big-mount/cli.sh:922
 msgid "SMART status"
 msgstr "Estado SMART"
 
-#: big-mount/usr/lib/big-mount/cli.sh:903
+#: big-mount/usr/lib/big-mount/cli.sh:925
 msgid "Since the computer was started, the system recorded no read, write or connection errors for this drive."
 msgstr "Desde que o computador foi ligado, o sistema não registou erros de leitura, escrita ou ligação nesta unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:905
+#: big-mount/usr/lib/big-mount/cli.sh:927
 msgid "The kernel log cannot be read by your user, so recent errors of this drive cannot be checked."
 msgstr "O seu utilizador não pode ler o registo do kernel, pelo que não é possível verificar os erros recentes desta unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:909
+#: big-mount/usr/lib/big-mount/cli.sh:931
 msgid "Problems found:"
 msgstr "Problemas encontrados:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:912
+#: big-mount/usr/lib/big-mount/cli.sh:934
 #: big-mount/usr/lib/big-mount/drive-diag.sh:228
 msgid "The drive itself reports that it is failing (SMART)."
 msgstr "A própria unidade reporta que está a falhar (SMART)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:915
+#: big-mount/usr/lib/big-mount/cli.sh:937
 #: big-mount/usr/lib/big-mount/drive-diag.sh:235
 msgid "Since the computer was started, the connection was slowed down after errors."
 msgstr "Desde que o computador foi ligado, a ligação foi abrandada após erros."
 
-#: big-mount/usr/lib/big-mount/cli.sh:921
+#: big-mount/usr/lib/big-mount/cli.sh:943
 msgid "Check the data and power cables of the drive, or try another SATA port."
 msgstr "Verifique os cabos de dados e de alimentação da unidade, ou experimente outra porta SATA."
 
-#: big-mount/usr/lib/big-mount/cli.sh:922
+#: big-mount/usr/lib/big-mount/cli.sh:944
 msgid "An SSD that fails like this may lock itself in a protection mode: it seems to accept writing, but keeps nothing. Installers then cannot create partitions, and erased partitions come back. The drive's own Secure Erase can bring it back to work, but it erases everything on it."
 msgstr "Um SSD que falha desta forma pode bloquear-se num modo de proteção: parece aceitar escrita, mas não guarda nada. Os instaladores não conseguem então criar partições, e as partições apagadas reaparecem. O Secure Erase da própria unidade pode pô-la a funcionar novamente, mas apaga tudo o que nela estiver."
 
-#: big-mount/usr/lib/big-mount/cli.sh:923
+#: big-mount/usr/lib/big-mount/cli.sh:945
 msgid "If the errors come back, replace the drive."
 msgstr "Se os erros voltarem, substitua a unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:950
+#: big-mount/usr/lib/big-mount/cli.sh:972
 msgid "Secure Erase is available for this drive: bigmount --secure-erase %s"
 msgstr "O Secure Erase está disponível para esta unidade: bigmount --secure-erase %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:957
+#: big-mount/usr/lib/big-mount/cli.sh:979
 msgid "Secure Erase works on a whole drive, not on a partition."
 msgstr "O Secure Erase funciona numa unidade inteira, não numa partição."
 
-#: big-mount/usr/lib/big-mount/cli.sh:958
+#: big-mount/usr/lib/big-mount/cli.sh:980
 msgid "The kernel gives this drive no sequence number, so another drive connected under the same name could not be told apart from it."
 msgstr "O kernel não atribui um número de sequência a esta unidade, pelo que não seria possível distingui-la de outra unidade ligada com o mesmo nome."
 
-#: big-mount/usr/lib/big-mount/cli.sh:959
+#: big-mount/usr/lib/big-mount/cli.sh:981
 msgid "It holds the operating system that is running now. Start the computer from a live USB drive to erase it."
 msgstr "Contém o sistema operativo que está em execução. Arranque o computador a partir de uma pen USB live para a apagar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:960
+#: big-mount/usr/lib/big-mount/cli.sh:982
 msgid "Secure Erase is only offered for drives connected inside the computer, not through USB."
 msgstr "O Secure Erase só é disponibilizado para unidades ligadas dentro do computador, não por USB."
 
-#: big-mount/usr/lib/big-mount/cli.sh:961
+#: big-mount/usr/lib/big-mount/cli.sh:983
 msgid "Secure Erase is only available for SATA drives."
 msgstr "O Secure Erase só está disponível para unidades SATA."
 
-#: big-mount/usr/lib/big-mount/cli.sh:962
+#: big-mount/usr/lib/big-mount/cli.sh:984
 msgid "This drive does not support Secure Erase."
 msgstr "Esta unidade não suporta o Secure Erase."
 
-#: big-mount/usr/lib/big-mount/cli.sh:963
+#: big-mount/usr/lib/big-mount/cli.sh:985
 msgid "A security password is set on this drive. Remove it first, in the firmware setup (BIOS) or with the tool of the manufacturer."
 msgstr "Esta unidade tem uma palavra-passe de segurança definida. Remova-a primeiro, na configuração do firmware (BIOS) ou com a ferramenta do fabricante."
 
-#: big-mount/usr/lib/big-mount/cli.sh:964
+#: big-mount/usr/lib/big-mount/cli.sh:986
 msgid "This drive cannot be erased."
 msgstr "Esta unidade não pode ser apagada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:972
+#: big-mount/usr/lib/big-mount/cli.sh:994
 msgid "Erase the whole drive"
 msgstr "Apagar a unidade inteira"
 
-#: big-mount/usr/lib/big-mount/cli.sh:974
+#: big-mount/usr/lib/big-mount/cli.sh:996
 msgid "The drive will erase itself completely, with its own Secure Erase command. Every partition and every file on it will be lost for good. This cannot be undone."
 msgstr "A unidade vai apagar-se por completo, com o seu próprio comando Secure Erase. Todas as partições e todos os ficheiros nela serão perdidos para sempre. Esta ação não pode ser anulada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:982
+#: big-mount/usr/lib/big-mount/cli.sh:1004
 msgid "These partitions will be lost:"
 msgstr "Estas partições serão perdidas:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:986
+#: big-mount/usr/lib/big-mount/cli.sh:1008
 msgid "The drive announces that erasing takes more than 8 hours."
 msgstr "A unidade indica que o apagamento demora mais de 8 horas."
 
-#: big-mount/usr/lib/big-mount/cli.sh:992
+#: big-mount/usr/lib/big-mount/cli.sh:1014
 msgid "Afterwards an empty %s partition table is written and read back, to check that the drive keeps what is written again."
 msgstr "Depois, é escrita e relida uma tabela de partições %s vazia, para verificar se a unidade volta a guardar o que é escrito."
 
-#: big-mount/usr/lib/big-mount/cli.sh:994
+#: big-mount/usr/lib/big-mount/cli.sh:1016
 msgid "Use it to bring back an SSD that no longer keeps what is written, or before giving a drive away. It is not a repair: if the drive fails again, replace it."
 msgstr "Use-o para recuperar um SSD que já não guarda o que é escrito, ou antes de dar uma unidade a outra pessoa. Não é uma reparação: se a unidade voltar a falhar, substitua-a."
 
-#: big-mount/usr/lib/big-mount/cli.sh:995
+#: big-mount/usr/lib/big-mount/cli.sh:1017
 msgid "The computer may have to sleep for a moment first."
 msgstr "Pode ser necessário suspender o computador por um momento antes."
 
-#: big-mount/usr/lib/big-mount/cli.sh:996
+#: big-mount/usr/lib/big-mount/cli.sh:1018
 msgid "The administrator password will be requested."
 msgstr "Será pedida a palavra-passe de administrador."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1001
+#: big-mount/usr/lib/big-mount/cli.sh:1023
 msgid "The drive is locked against erasing"
 msgstr "A unidade está bloqueada contra apagamento"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1004
+#: big-mount/usr/lib/big-mount/cli.sh:1026
 msgid "When the computer starts, its firmware locks the security commands of the drives (they are frozen). Sleeping once usually unlocks them."
 msgstr "Quando o computador arranca, o seu firmware bloqueia os comandos de segurança das unidades (ficam congeladas, \"frozen\"). Suspender uma vez normalmente desbloqueia-os."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1006
+#: big-mount/usr/lib/big-mount/cli.sh:1028
 msgid "The computer will sleep and wake up by itself after about 20 seconds."
 msgstr "O computador vai entrar em suspensão e acordar sozinho após cerca de 20 segundos."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1008
+#: big-mount/usr/lib/big-mount/cli.sh:1030
 msgid "The computer will go to sleep. Wake it up with the power button, and unlock the session if asked: the erase continues afterwards."
 msgstr "O computador vai entrar em suspensão. Acorde-o com o botão de ligar e desbloqueie a sessão se lhe for pedido: o apagamento continua em seguida."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1016
+#: big-mount/usr/lib/big-mount/cli.sh:1038
 msgid "Unable to erase the drive"
 msgstr "Não foi possível apagar a unidade"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1020
+#: big-mount/usr/lib/big-mount/cli.sh:1042
 msgid "Drive erased"
 msgstr "Unidade apagada"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1023
+#: big-mount/usr/lib/big-mount/cli.sh:1045
 msgid "The drive was erased and keeps what is written again. It now has an empty %s partition table: you can install a system or create partitions on it."
 msgstr "A unidade foi apagada e volta a guardar o que é escrito. Tem agora uma tabela de partições %s vazia: pode instalar um sistema ou criar partições nela."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1025
+#: big-mount/usr/lib/big-mount/cli.sh:1047
 msgid "It failed once: keep a copy of what you store on it, and replace it if the errors come back."
 msgstr "Já falhou uma vez: mantenha uma cópia do que guardar nela, e substitua-a se os erros voltarem."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1028
+#: big-mount/usr/lib/big-mount/cli.sh:1050
 msgid "The drive is still locked"
 msgstr "A unidade continua bloqueada"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1030
+#: big-mount/usr/lib/big-mount/cli.sh:1052
 msgid "The drive is still locked against erasing. Nothing was erased."
 msgstr "A unidade continua bloqueada contra apagamento. Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1031
+#: big-mount/usr/lib/big-mount/cli.sh:1053
 msgid "Some computers lock the drives again when they wake up. Try once more, or erase the drive in another computer."
 msgstr "Alguns computadores voltam a bloquear as unidades quando acordam. Tente mais uma vez, ou apague a unidade noutro computador."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1032
+#: big-mount/usr/lib/big-mount/cli.sh:1054
 msgid "If the computer supports hot-plugging SATA drives, disconnecting and connecting the drive while the computer is on also unlocks it."
 msgstr "Se o computador suportar a ligação a quente de unidades SATA (hot-plug), desconectar e voltar a ligar a unidade com o computador ligado também a desbloqueia."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1037
+#: big-mount/usr/lib/big-mount/cli.sh:1059
 msgid "Drive erased, not verified"
 msgstr "Unidade apagada, não verificada"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1039
+#: big-mount/usr/lib/big-mount/cli.sh:1061
 msgid "The drive was erased, but writing a new partition table failed (%s), so it could not be checked."
 msgstr "A unidade foi apagada, mas a escrita de uma nova tabela de partições falhou (%s), pelo que não foi possível verificá-la."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1041
+#: big-mount/usr/lib/big-mount/cli.sh:1063
 msgid "Create a partition table with KDE Partition Manager, and check that it is still there after a restart."
 msgstr "Crie uma tabela de partições com o Gestor de Partições do KDE e verifique se ainda lá está depois de reiniciar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1044
-#: big-mount/usr/lib/big-mount/cli.sh:1049
+#: big-mount/usr/lib/big-mount/cli.sh:1066
+#: big-mount/usr/lib/big-mount/cli.sh:1071
 msgid "The drive is failing"
 msgstr "A unidade está a falhar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1046
+#: big-mount/usr/lib/big-mount/cli.sh:1068
 msgid "The drive accepted the erase command, but its old contents are still there: it no longer does what it is told. Replace it."
 msgstr "A unidade aceitou o comando de apagamento, mas o conteúdo antigo continua lá: já não faz o que lhe é pedido. Substitua-a."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1051
+#: big-mount/usr/lib/big-mount/cli.sh:1073
 msgid "The drive was erased, but it still does not keep what is written. Replace it."
 msgstr "A unidade foi apagada, mas continua a não guardar o que é escrito. Substitua-a."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1055
+#: big-mount/usr/lib/big-mount/cli.sh:1077
 msgid "The drive is still in use. Nothing was erased."
 msgstr "A unidade continua em uso. Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1056
+#: big-mount/usr/lib/big-mount/cli.sh:1078
 msgid "It holds the operating system that is running now. Nothing was erased."
 msgstr "Contém o sistema operativo que está em execução. Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1057
+#: big-mount/usr/lib/big-mount/cli.sh:1079
 msgid "Permission was not granted. Nothing was erased."
 msgstr "A permissão não foi concedida. Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1060
+#: big-mount/usr/lib/big-mount/cli.sh:1082
 msgid "The drive could not be erased."
 msgstr "Não foi possível apagar a unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1081
+#: big-mount/usr/lib/big-mount/cli.sh:1103
 #: big-mount/usr/lib/big-mount/drive-erase.sh:56
 msgid "bigmount: Secure Erase works on a whole drive: name the drive itself (%s)"
 msgstr "bigmount: o Secure Erase funciona numa unidade inteira: indique a própria unidade (%s)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1091
+#: big-mount/usr/lib/big-mount/cli.sh:1113
 msgid "bigmount: --secure-erase asks for confirmation and needs a terminal"
 msgstr "bigmount: --secure-erase pede confirmação e precisa de um terminal"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1095
+#: big-mount/usr/lib/big-mount/cli.sh:1117
 #: big-mount/usr/lib/big-mount/drive-erase.sh:213
 msgid "Another operation on this drive is in progress. Nothing was done."
 msgstr "Está em curso outra operação nesta unidade. Não foi feito nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1110
+#: big-mount/usr/lib/big-mount/cli.sh:1132
 msgid "To confirm, type the name of the drive (%s):"
 msgstr "Para confirmar, escreva o nome da unidade (%s):"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1112
-#: big-mount/usr/lib/big-mount/cli.sh:1127
+#: big-mount/usr/lib/big-mount/cli.sh:1134
+#: big-mount/usr/lib/big-mount/cli.sh:1149
 #: big-mount/usr/lib/big-mount/drive-erase.sh:159
 msgid "Nothing was erased."
 msgstr "Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1118
+#: big-mount/usr/lib/big-mount/cli.sh:1140
 #: big-mount/usr/lib/big-mount/drive-erase.sh:79
 #: big-mount/usr/lib/big-mount/drive-erase.sh:128
 #: big-mount/usr/lib/big-mount/drive-erase.sh:201
 #: big-mount/usr/lib/big-mount/drive-erase.sh:204
 #: big-mount/usr/lib/big-mount/drive-erase.sh:221
-#: big-mount/usr/lib/big-mount/lib.sh:1339
+#: big-mount/usr/lib/big-mount/lib.sh:1356
 msgid "The drive was disconnected or replaced. Nothing was erased."
 msgstr "A unidade foi desconectada ou substituída. Não foi apagado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1129
+#: big-mount/usr/lib/big-mount/cli.sh:1151
 msgid "These services use the drive and will be stopped:"
 msgstr "Estes serviços usam a unidade e serão parados:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1145
+#: big-mount/usr/lib/big-mount/cli.sh:1167
 msgid "Sleep now"
 msgstr "Suspender agora"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1152
+#: big-mount/usr/lib/big-mount/cli.sh:1174
 msgid "Erasing %s. Do not turn off the computer or disconnect the drive."
 msgstr "A apagar %s. Não desligue o computador nem desconecte a unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1158
+#: big-mount/usr/lib/big-mount/cli.sh:1180
 msgid "Without a graphical session, run it as administrator: sudo bigmount --secure-erase DISK"
 msgstr "Sem uma sessão gráfica, execute-o como administrador: sudo bigmount --secure-erase DISCO"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1226
-#: big-mount/usr/lib/big-mount/cli.sh:1236
-#: big-mount/usr/lib/big-mount/cli.sh:1244
+#: big-mount/usr/lib/big-mount/cli.sh:1201
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1248
+#: big-mount/usr/lib/big-mount/cli.sh:1258
+#: big-mount/usr/lib/big-mount/cli.sh:1266
 msgid "Storage diagnostics"
 msgstr "Diagnóstico do armazenamento"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1179
+#: big-mount/usr/lib/big-mount/cli.sh:1201
 msgid "No storage device to diagnose was found."
 msgstr "Não foi encontrado nenhum dispositivo de armazenamento para diagnosticar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1182
-#: big-mount/usr/lib/big-mount/cli.sh:1236
+#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1258
 msgid "Choose a device:"
 msgstr "Escolha um dispositivo:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1203
-#: big-mount/usr/lib/big-mount/cli.sh:1206
+#: big-mount/usr/lib/big-mount/cli.sh:1225
+#: big-mount/usr/lib/big-mount/cli.sh:1228
 msgid "Unable to access storage device"
 msgstr "Não foi possível aceder ao dispositivo de armazenamento"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1204
+#: big-mount/usr/lib/big-mount/cli.sh:1226
 msgid "Big-Mount could not identify this storage device. It may have been disconnected or become temporarily unavailable."
 msgstr "O Big-Mount não conseguiu identificar este dispositivo de armazenamento. Pode ter sido desconectado ou ficado temporariamente indisponível."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1205
+#: big-mount/usr/lib/big-mount/cli.sh:1227
 msgid "If you disconnected it, connect it again and choose Try again."
 msgstr "Se o desconectou, volte a ligá-lo e escolha Tentar novamente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "Try again"
 msgstr "Tentar novamente"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1213
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1268
-#: big-mount/usr/lib/big-mount/cli.sh:1361
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1235
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1290
+#: big-mount/usr/lib/big-mount/cli.sh:1383
 msgid "Technical details"
 msgstr "Detalhes técnicos"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1206
-#: big-mount/usr/lib/big-mount/cli.sh:1252
-#: big-mount/usr/lib/big-mount/cli.sh:1254
-#: big-mount/usr/lib/big-mount/cli.sh:1257
-#: big-mount/usr/lib/big-mount/cli.sh:1259
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1228
+#: big-mount/usr/lib/big-mount/cli.sh:1274
+#: big-mount/usr/lib/big-mount/cli.sh:1276
+#: big-mount/usr/lib/big-mount/cli.sh:1279
+#: big-mount/usr/lib/big-mount/cli.sh:1281
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 #: big-mount/usr/lib/big-mount/ui.sh:241
 msgid "Close"
 msgstr "Fechar"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1226
+#: big-mount/usr/lib/big-mount/cli.sh:1248
 msgid "This folder is not on a local storage device."
 msgstr "Esta pasta não está num dispositivo de armazenamento local."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1254
+#: big-mount/usr/lib/big-mount/cli.sh:1276
 msgid "Check the drive…"
 msgstr "Verificar a unidade…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1257
+#: big-mount/usr/lib/big-mount/cli.sh:1279
 msgid "Safely remove…"
 msgstr "Remover em segurança…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1283
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1305
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "How to solve"
 msgstr "Como resolver"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1304
+#: big-mount/usr/lib/big-mount/cli.sh:1326
 msgid "Another operation on this drive is in progress. Try again when it finishes."
 msgstr "Está em curso outra operação nesta unidade. Tente novamente quando terminar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1322
+#: big-mount/usr/lib/big-mount/cli.sh:1344
 msgid "You can now write to this device."
 msgstr "Já pode escrever neste dispositivo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1324
+#: big-mount/usr/lib/big-mount/cli.sh:1346
 msgid "Unable to fix the device"
 msgstr "Não foi possível corrigir o dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1325
+#: big-mount/usr/lib/big-mount/cli.sh:1347
 msgid "Nothing was changed on the device. See the technical details for more information."
 msgstr "Não foi alterado nada no dispositivo. Consulte os detalhes técnicos para mais informações."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1370
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "Device is busy"
 msgstr "Dispositivo ocupado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1348
+#: big-mount/usr/lib/big-mount/cli.sh:1370
 msgid "More options…"
 msgstr "Mais opções…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Refresh the list"
 msgstr "Atualizar a lista"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1353
+#: big-mount/usr/lib/big-mount/cli.sh:1375
 msgid "Show technical details"
 msgstr "Mostrar detalhes técnicos"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1355
+#: big-mount/usr/lib/big-mount/cli.sh:1377
 msgid "Close the listed programs…"
 msgstr "Fechar os programas indicados…"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1356
+#: big-mount/usr/lib/big-mount/cli.sh:1378
 msgid "Show programs of all users (administrator)"
 msgstr "Mostrar os programas de todos os utilizadores (administrador)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1357
+#: big-mount/usr/lib/big-mount/cli.sh:1379
 msgid "What do you want to do?"
 msgstr "O que pretende fazer?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1365
+#: big-mount/usr/lib/big-mount/cli.sh:1387
 msgid "Close these programs?"
 msgstr "Fechar estes programas?"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1367
+#: big-mount/usr/lib/big-mount/cli.sh:1389
 msgid "They will be asked to close, as when you close their windows. Unsaved changes in them may be lost: if possible, close them yourself instead."
 msgstr "Será pedido que fechem, como quando fecha as respetivas janelas. As alterações não guardadas neles podem perder-se: se possível, feche-os manualmente."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1369
+#: big-mount/usr/lib/big-mount/cli.sh:1391
 msgid "These will not be closed:"
 msgstr "Estes não serão fechados:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1372
+#: big-mount/usr/lib/big-mount/cli.sh:1394
 msgid "Close programs"
 msgstr "Fechar programas"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1401
+#: big-mount/usr/lib/big-mount/cli.sh:1423
 msgid "Writing pending data to the device. Do not disconnect it yet."
 msgstr "A escrever os dados pendentes no dispositivo. Não o desconecte ainda."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "Safely remove"
 msgstr "Remover em segurança"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1406
+#: big-mount/usr/lib/big-mount/cli.sh:1428
 msgid "This folder is not on a removable storage device."
 msgstr "Esta pasta não está num dispositivo de armazenamento removível."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1412
+#: big-mount/usr/lib/big-mount/cli.sh:1434
 msgid "The removal of this drive is already in progress."
 msgstr "A remoção desta unidade já está em curso."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1421
-#: big-mount/usr/lib/big-mount/cli.sh:1424
-#: big-mount/usr/lib/big-mount/cli.sh:1433
+#: big-mount/usr/lib/big-mount/cli.sh:1443
+#: big-mount/usr/lib/big-mount/cli.sh:1446
+#: big-mount/usr/lib/big-mount/cli.sh:1455
 msgid "Safe to disconnect"
 msgstr "Pode ser desconectado em segurança"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1422
+#: big-mount/usr/lib/big-mount/cli.sh:1444
 msgid "Successfully unmounted and powered off. You can disconnect it now."
 msgstr "Desmontado e desligado com êxito. Já o pode desconectar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1425
+#: big-mount/usr/lib/big-mount/cli.sh:1447
 msgid "Successfully unmounted. You can disconnect it now."
 msgstr "Desmontado com êxito. Já o pode desconectar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1427
+#: big-mount/usr/lib/big-mount/cli.sh:1449
 msgid "Device unmounted"
 msgstr "Dispositivo desmontado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1428
+#: big-mount/usr/lib/big-mount/cli.sh:1450
 msgid "All pending data was written and its filesystems were unmounted."
 msgstr "Todos os dados pendentes foram escritos e os seus sistemas de ficheiros foram desmontados."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1434
+#: big-mount/usr/lib/big-mount/cli.sh:1456
 msgid "Successfully unmounted. This drive cannot be powered off by the computer, but you can disconnect it now."
 msgstr "Desmontado com êxito. Esta unidade não pode ser desligada pelo computador, mas já a pode desconectar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1441
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 #: big-mount/usr/lib/big-mount/drive-erase.sh:235
 msgid "Services use this device"
 msgstr "Há serviços a usar este dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1442
+#: big-mount/usr/lib/big-mount/cli.sh:1464
 msgid "Removing it will stop these services:"
 msgstr "Removê-lo vai parar estes serviços:"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1445
+#: big-mount/usr/lib/big-mount/cli.sh:1467
 msgid "Stop them and remove"
 msgstr "Pará-los e remover"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1452
-#: big-mount/usr/lib/big-mount/cli.sh:1467
+#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1489
 msgid "Unable to power off device"
 msgstr "Não foi possível desligar o dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1453
+#: big-mount/usr/lib/big-mount/cli.sh:1475
 msgid "It was unmounted, but powering it off failed. Wait a moment before disconnecting it."
 msgstr "Foi desmontado, mas não foi possível desligá-lo. Aguarde um momento antes de o desconectar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1457
+#: big-mount/usr/lib/big-mount/cli.sh:1479
 msgid "Unable to remove device"
 msgstr "Não foi possível remover o dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1458
+#: big-mount/usr/lib/big-mount/cli.sh:1480
 msgid "It holds the operating system that is running now."
 msgstr "Contém o sistema operativo que está em execução."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1462
-#: big-mount/usr/lib/big-mount/cli.sh:1476
+#: big-mount/usr/lib/big-mount/cli.sh:1484
+#: big-mount/usr/lib/big-mount/cli.sh:1498
 msgid "Unable to unmount device"
 msgstr "Não foi possível desmontar o dispositivo"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1463
+#: big-mount/usr/lib/big-mount/cli.sh:1485
 msgid "Permission was not granted. The device remains mounted."
 msgstr "A permissão não foi concedida. O dispositivo continua montado."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1468
+#: big-mount/usr/lib/big-mount/cli.sh:1490
 msgid "Its filesystems were unmounted, but the drive is still in use, so it was not powered off. Do not disconnect it yet."
 msgstr "Os seus sistemas de ficheiros foram desmontados, mas a unidade ainda está em uso, pelo que não foi desligada. Não a desconecte ainda."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1473
+#: big-mount/usr/lib/big-mount/cli.sh:1495
 msgid "Device disconnected"
 msgstr "Dispositivo desconectado"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1474
+#: big-mount/usr/lib/big-mount/cli.sh:1496
 msgid "The device was disconnected before the removal finished. If files were being written to it, check them when you connect it again."
 msgstr "O dispositivo foi desconectado antes de a remoção terminar. Se estavam a ser escritos ficheiros nele, verifique-os quando o voltar a ligar."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1477
+#: big-mount/usr/lib/big-mount/cli.sh:1499
 msgid "It remains mounted. Nothing was forced."
 msgstr "Continua montado. Não foi forçado nada."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1523
+#: big-mount/usr/lib/big-mount/cli.sh:1545
 msgid "%s: %s"
 msgstr "%s: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1526
+#: big-mount/usr/lib/big-mount/cli.sh:1548
 msgid "This drive reported serious problems. Copy your files to another drive before trying any repair."
 msgstr "Esta unidade reportou problemas graves. Copie os seus ficheiros para outra unidade antes de tentar qualquer reparação."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1528
+#: big-mount/usr/lib/big-mount/cli.sh:1550
 msgid "This drive reported problems. Copy what matters to another place."
 msgstr "Esta unidade reportou problemas. Copie o que é importante para outro local."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1531
+#: big-mount/usr/lib/big-mount/cli.sh:1553
 msgid "Big-Mount shows what was found and how to rescue the files without writing to the drive."
 msgstr "O Big-Mount mostra o que foi encontrado e como resgatar os ficheiros sem escrever na unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "A drive needs attention"
 msgstr "Uma unidade precisa de atenção"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1533
+#: big-mount/usr/lib/big-mount/cli.sh:1555
 msgid "Open Big-Mount"
 msgstr "Abrir o Big-Mount"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1571
+#: big-mount/usr/lib/big-mount/cli.sh:1593
 msgid "Device: %s\\nFilesystem: %s\\nPossible reason: %s"
 msgstr "Dispositivo: %s\\nSistema de ficheiros: %s\\nMotivo possível: %s"
 
-#: big-mount/usr/lib/big-mount/cli.sh:1573
+#: big-mount/usr/lib/big-mount/cli.sh:1595
 msgid "View details"
 msgstr "Ver detalhes"
 
@@ -1410,7 +1465,7 @@ msgid "Commands such as 'bigmount --diagnose' do not diagnose anything and may p
 msgstr "Comandos como 'bigmount --diagnose' não diagnosticam nada e podem mostrar erros de permissão. Atualize o pacote big-mount."
 
 #: big-mount/usr/lib/big-mount/doctor.sh:143
-#: big-mount/usr/lib/big-mount/drive.sh:692
+#: big-mount/usr/lib/big-mount/drive.sh:642
 msgid "Big-Mount"
 msgstr "Big-Mount"
 
@@ -1453,7 +1508,7 @@ msgstr "Ficheiro do pacote em falta: %s"
 
 #: big-mount/usr/lib/big-mount/doctor.sh:183
 #: big-mount/usr/lib/big-mount/doctor.sh:195
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Reinstall the big-mount package."
 msgstr "Reinstale o pacote big-mount."
 
@@ -1489,271 +1544,267 @@ msgstr "A versão instalada (%s) é mais recente do que a do repositório (%s: %
 msgid "The obsolete package big-mount-git is also installed"
 msgstr "O pacote obsoleto big-mount-git também está instalado"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:232
+#: big-mount/usr/lib/big-mount/doctor.sh:233
 msgid "Boot service (big-mount.service)"
 msgstr "Serviço de arranque (big-mount.service)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:234
+#: big-mount/usr/lib/big-mount/doctor.sh:235
 msgid "/etc/bigmountall-no exists: mounting at boot is disabled on purpose"
 msgstr "/etc/bigmountall-no existe: a montagem no arranque está desativada propositadamente"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:246
+#: big-mount/usr/lib/big-mount/doctor.sh:247
 msgid "Enabled at boot"
 msgstr "Ativado no arranque"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:247
+#: big-mount/usr/lib/big-mount/doctor.sh:248
 msgid "Not found by systemd"
 msgstr "Não encontrado pelo systemd"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Not enabled at boot (%s)"
 msgstr "Não ativado no arranque (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:248
+#: big-mount/usr/lib/big-mount/doctor.sh:249
 msgid "Enable it: sudo systemctl enable big-mount"
 msgstr "Ative-o: sudo systemctl enable big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:251
+#: big-mount/usr/lib/big-mount/doctor.sh:252
 msgid "Ran in this boot"
 msgstr "Executado neste arranque"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:253
+#: big-mount/usr/lib/big-mount/doctor.sh:254
 msgid "State in this boot: %s (%s)"
 msgstr "Estado neste arranque: %s (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:254
+#: big-mount/usr/lib/big-mount/doctor.sh:255
 msgid "See: journalctl -b -u big-mount"
 msgstr "Consulte: journalctl -b -u big-mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:257
+#: big-mount/usr/lib/big-mount/doctor.sh:258
 msgid "The unit is replaced by %s"
 msgstr "A unidade systemd é substituída por %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:258
+#: big-mount/usr/lib/big-mount/doctor.sh:259
 msgid "A copy in /etc/systemd/system overrides the package: remove it unless it is intended."
 msgstr "Uma cópia em /etc/systemd/system sobrepõe-se à do pacote: remova-a, a menos que seja intencional."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:260
+#: big-mount/usr/lib/big-mount/doctor.sh:261
 msgid "Drop-in files change the unit: %s"
 msgstr "Ficheiros drop-in alteram a unidade systemd: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:270
+#: big-mount/usr/lib/big-mount/doctor.sh:272
 msgid "Partitions handled by Big-Mount at boot: %d"
 msgstr "Partições tratadas pelo Big-Mount no arranque: %d"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:271
+#: big-mount/usr/lib/big-mount/doctor.sh:273
 msgid "Failed at boot"
 msgstr "Falharam no arranque"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:272
+#: big-mount/usr/lib/big-mount/doctor.sh:274
 msgid "Mounted read-only at boot"
 msgstr "Montadas só de leitura no arranque"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:278
+#: big-mount/usr/lib/big-mount/doctor.sh:291
 msgid "Configuration: PERMISSIONS=%s"
 msgstr "Configuração: PERMISSIONS=%s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:279
-msgid "Configuration: unknown PERMISSIONS value, shared is used"
-msgstr "Configuração: valor de PERMISSIONS desconhecido; é usado shared"
-
-#: big-mount/usr/lib/big-mount/doctor.sh:287
+#: big-mount/usr/lib/big-mount/doctor.sh:297
 msgid "Warnings in the journal of this boot"
 msgstr "Avisos no journal deste arranque"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:290
+#: big-mount/usr/lib/big-mount/doctor.sh:300
 msgid "The journal is not readable by this user: boot messages not checked"
 msgstr "O journal não pode ser lido por este utilizador: mensagens do arranque não verificadas"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:296
+#: big-mount/usr/lib/big-mount/doctor.sh:306
 msgid "Desktop session"
 msgstr "Sessão gráfica"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:297
+#: big-mount/usr/lib/big-mount/doctor.sh:307
 msgid "Session: %s, desktop: %s, language: %s"
 msgstr "Sessão: %s, ambiente de trabalho: %s, idioma: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "copying files off a drive"
 msgstr "copiar ficheiros de uma unidade"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "SMART details"
 msgstr "detalhes SMART"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "disk images"
 msgstr "imagens de disco"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "lost partitions"
 msgstr "partições perdidas"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:301
+#: big-mount/usr/lib/big-mount/doctor.sh:311
 msgid "search by content"
 msgstr "pesquisa por conteúdo"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:303
+#: big-mount/usr/lib/big-mount/doctor.sh:313
 msgid "Drive manager, %s: %s"
 msgstr "Gestor de unidades, %s: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:304
+#: big-mount/usr/lib/big-mount/doctor.sh:314
 msgid "Drive manager, %s: %s is not installed"
 msgstr "Gestor de unidades, %s: %s não está instalado"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:307
+#: big-mount/usr/lib/big-mount/doctor.sh:317
 msgid "Application and dialogs: GTK 4 and libadwaita"
 msgstr "Aplicação e diálogos: GTK 4 e libadwaita"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:308
+#: big-mount/usr/lib/big-mount/doctor.sh:318
 msgid "The application and the dialogs need gtk4, libadwaita 1.5 or later and python-gobject: bigmount --gui-drive cannot open and questions are asked in the terminal. bigmount --drive works without them"
 msgstr "A aplicação e os diálogos precisam de gtk4, libadwaita 1.5 ou posterior e python-gobject: bigmount --gui-drive não abre e as perguntas são feitas no terminal. bigmount --drive funciona sem eles"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:310
+#: big-mount/usr/lib/big-mount/doctor.sh:320
 msgid "Notifications: notify-send"
 msgstr "Notificações: notify-send"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "notify-send (libnotify) is not installed: no notifications"
 msgstr "notify-send (libnotify) não está instalado: sem notificações"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:311
+#: big-mount/usr/lib/big-mount/doctor.sh:321
 msgid "Install libnotify."
 msgstr "Instale o libnotify."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:314
+#: big-mount/usr/lib/big-mount/doctor.sh:324
 msgid "No session D-Bus: notifications cannot be shown"
 msgstr "Sem D-Bus de sessão: não é possível mostrar notificações"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:319
+#: big-mount/usr/lib/big-mount/doctor.sh:329
 msgid "The read-only notifier is off (it can be turned on in the menu of the application)"
 msgstr "O notificador de dispositivos só de leitura está desligado (pode ser ligado no menu da aplicação)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:321
+#: big-mount/usr/lib/big-mount/doctor.sh:331
 msgid "The read-only notifier is running"
 msgstr "O notificador de dispositivos só de leitura está em execução"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "The read-only notifier is on but not running"
 msgstr "O notificador de dispositivos só de leitura está ligado, mas não está em execução"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:323
+#: big-mount/usr/lib/big-mount/doctor.sh:333
 msgid "It starts at the next login."
 msgstr "Inicia no próximo início de sessão."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:334
+#: big-mount/usr/lib/big-mount/doctor.sh:344
 msgid "Storage stack"
 msgstr "Sistema de armazenamento"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:345
+#: big-mount/usr/lib/big-mount/doctor.sh:355
 msgid "Missing program: %s"
 msgstr "Programa em falta: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:346
+#: big-mount/usr/lib/big-mount/doctor.sh:356
 msgid "Install the dependencies of big-mount (util-linux, udisks2, lsof, glib2)."
 msgstr "Instale as dependências do big-mount (util-linux, udisks2, lsof, glib2)."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:349
+#: big-mount/usr/lib/big-mount/doctor.sh:359
 msgid "UDisks2 answers on the system D-Bus"
 msgstr "O UDisks2 responde no D-Bus do sistema"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "UDisks2 does not answer on the system D-Bus"
 msgstr "O UDisks2 não responde no D-Bus do sistema"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:351
+#: big-mount/usr/lib/big-mount/doctor.sh:361
 msgid "Plasma and Big-Mount cannot mount or remove devices. Check: systemctl status udisks2"
 msgstr "O Plasma e o Big-Mount não conseguem montar nem remover dispositivos. Verifique: systemctl status udisks2"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:355
+#: big-mount/usr/lib/big-mount/doctor.sh:365
 msgid "Polkit knows the action of Big-Mount"
 msgstr "O polkit conhece a ação do Big-Mount"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "Polkit does not know org.biglinux.big-mount.inspect-processes"
 msgstr "O polkit não conhece org.biglinux.big-mount.inspect-processes"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:357
+#: big-mount/usr/lib/big-mount/doctor.sh:367
 msgid "'Show programs of all users' will not work. Reinstall the big-mount package."
 msgstr "'Mostrar os programas de todos os utilizadores' não vai funcionar. Reinstale o pacote big-mount."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:361
+#: big-mount/usr/lib/big-mount/doctor.sh:371
 msgid "Kernel log readable (needed to explain read-only devices)"
 msgstr "Registo do kernel legível (necessário para explicar dispositivos só de leitura)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:363
+#: big-mount/usr/lib/big-mount/doctor.sh:373
 msgid "Kernel log not readable by this user: read-only causes are explained with fewer details"
 msgstr "Registo do kernel não legível por este utilizador: as causas de só de leitura são explicadas com menos detalhes"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:376
+#: big-mount/usr/lib/big-mount/doctor.sh:386
 msgid "%s: %s, %s, removable"
 msgstr "%s: %s, %s, removível"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:378
+#: big-mount/usr/lib/big-mount/doctor.sh:388
 msgid "%s: %s, %s, internal"
 msgstr "%s: %s, %s, interno"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:382
+#: big-mount/usr/lib/big-mount/doctor.sh:392
 msgid "The kernel has no /sys/block entry for it"
 msgstr "O kernel não tem nenhuma entrada em /sys/block para ele"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:384
+#: big-mount/usr/lib/big-mount/doctor.sh:394
 msgid "UDisks2 does not know this device: Plasma and Big-Mount cannot manage it"
 msgstr "O UDisks2 não conhece este dispositivo: o Plasma e o Big-Mount não o conseguem gerir"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:391
+#: big-mount/usr/lib/big-mount/doctor.sh:401
 msgid "%s: the drive reports problems (%s)"
 msgstr "%s: a unidade reporta problemas (%s)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:392
+#: big-mount/usr/lib/big-mount/doctor.sh:402
 msgid "For details: bigmount --diagnose %s"
 msgstr "Para mais detalhes: bigmount --diagnose %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:403
+#: big-mount/usr/lib/big-mount/doctor.sh:413
 msgid "NVMe controller /dev/%s: storage %s"
 msgstr "Controlador NVMe /dev/%s: armazenamento %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "Mounted read-only: %s"
 msgstr "Montados só de leitura: %s"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:416
+#: big-mount/usr/lib/big-mount/doctor.sh:426
 msgid "To know why: bigmount --diagnose DEVICE"
 msgstr "Para saber porquê: bigmount --diagnose DISPOSITIVO"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:424
+#: big-mount/usr/lib/big-mount/doctor.sh:434
 msgid "Outside Big-Mount (for reference)"
 msgstr "Fora do Big-Mount (para referência)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:430
+#: big-mount/usr/lib/big-mount/doctor.sh:440
 msgid "Settings files that do not belong to you (Plasma cannot save them, so settings seem to reset)"
 msgstr "Ficheiros de configuração que não lhe pertencem (o Plasma não os consegue guardar, por isso as definições parecem repor-se)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:431
+#: big-mount/usr/lib/big-mount/doctor.sh:441
 msgid "Usually left by a graphical program run with sudo. An administrator can give them back with chown."
 msgstr "Normalmente deixados por um programa gráfico executado com sudo. Um administrador pode devolver-lhos com chown."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:433
+#: big-mount/usr/lib/big-mount/doctor.sh:443
 msgid "All your settings files belong to you"
 msgstr "Todos os seus ficheiros de configuração lhe pertencem"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:440
+#: big-mount/usr/lib/big-mount/doctor.sh:450
 msgid "Keep the system consistent: update everything at once (sudo pacman -Syu), never only some packages."
 msgstr "Mantenha o sistema consistente: atualize tudo de uma vez (sudo pacman -Syu), nunca apenas alguns pacotes."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:453
+#: big-mount/usr/lib/big-mount/doctor.sh:463
 msgid "Big-Mount check (nothing is changed; labels, serial numbers, UUIDs and personal paths are left out)"
 msgstr "Verificação do Big-Mount (nada é alterado; etiquetas, números de série, UUIDs e caminhos pessoais são omitidos)"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:463
+#: big-mount/usr/lib/big-mount/doctor.sh:473
 msgid "Result: %s, %s."
 msgstr "Resultado: %s, %s."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:464
+#: big-mount/usr/lib/big-mount/doctor.sh:474
 msgid "Big-Mount and the storage stack look healthy."
 msgstr "O Big-Mount e o sistema de armazenamento parecem estar em bom estado."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:465
+#: big-mount/usr/lib/big-mount/doctor.sh:475
 msgid "To report a problem, attach this output: bigmount --doctor > big-mount-report.txt"
 msgstr "Para reportar um problema, anexe este resultado: bigmount --doctor > big-mount-report.txt"
 
@@ -1847,7 +1898,7 @@ msgstr "O TestDisk não está instalado (pacote testdisk)."
 #: big-mount/usr/lib/big-mount/drive-copy.sh:119
 #: big-mount/usr/lib/big-mount/drive-copy.sh:433
 #: big-mount/usr/lib/big-mount/drive-recovery.sh:676
-#: big-mount/usr/lib/big-mount/drive.sh:608
+#: big-mount/usr/lib/big-mount/drive.sh:558
 msgid "Permission was not granted."
 msgstr "A permissão não foi concedida."
 
@@ -2194,12 +2245,12 @@ msgid "Log:"
 msgstr "Registo:"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:239
+#: big-mount/usr/lib/big-mount/drive.sh:189
 msgid "Serial number"
 msgstr "Número de série"
 
 #: big-mount/usr/lib/big-mount/drive-copy.sh:1141
-#: big-mount/usr/lib/big-mount/drive.sh:255
+#: big-mount/usr/lib/big-mount/drive.sh:205
 msgid "Label"
 msgstr "Etiqueta"
 
@@ -2379,7 +2430,7 @@ msgstr "Desconhecido"
 
 #: big-mount/usr/lib/big-mount/drive-detect.sh:342
 #: big-mount/usr/lib/big-mount/drive-diag.sh:292
-#: big-mount/usr/lib/big-mount/drive.sh:245
+#: big-mount/usr/lib/big-mount/drive.sh:195
 msgid "Health"
 msgstr "Saúde"
 
@@ -2481,12 +2532,12 @@ msgid "The drive already replaced damaged sectors with spare ones."
 msgstr "A unidade já substituiu setores danificados por setores de reserva."
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:286
-#: big-mount/usr/lib/big-mount/drive.sh:236
+#: big-mount/usr/lib/big-mount/drive.sh:186
 msgid "Type"
 msgstr "Tipo"
 
 #: big-mount/usr/lib/big-mount/drive-diag.sh:287
-#: big-mount/usr/lib/big-mount/drive.sh:240
+#: big-mount/usr/lib/big-mount/drive.sh:190
 msgid "Capacity"
 msgstr "Capacidade"
 
@@ -2756,298 +2807,298 @@ msgstr "Os ficheiros podem ser lidos normalmente: liste-os e escolha o que copia
 msgid "The files cannot be opened normally: search for them by content."
 msgstr "Os ficheiros não podem ser abertos normalmente: procure-os pelo conteúdo."
 
-#: big-mount/usr/lib/big-mount/drive.sh:112
+#: big-mount/usr/lib/big-mount/drive.sh:62
 msgid "Usage: bigmount --drive [COMMAND] [OPTIONS]"
 msgstr "Utilização: bigmount --drive [COMANDO] [OPÇÕES]"
 
-#: big-mount/usr/lib/big-mount/drive.sh:113
+#: big-mount/usr/lib/big-mount/drive.sh:63
 msgid "Without a command: the interactive manager (needs a terminal)."
 msgstr "Sem comando: o gestor interativo (precisa de um terminal)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:115
+#: big-mount/usr/lib/big-mount/drive.sh:65
 msgid "storage devices and what is known about their health"
 msgstr "dispositivos de armazenamento e o que se sabe sobre a sua saúde"
 
-#: big-mount/usr/lib/big-mount/drive.sh:116
+#: big-mount/usr/lib/big-mount/drive.sh:66
 msgid "everything known about one drive"
 msgstr "tudo o que se sabe sobre uma unidade"
 
-#: big-mount/usr/lib/big-mount/drive.sh:117
+#: big-mount/usr/lib/big-mount/drive.sh:67
 msgid "which drive a device, folder or UUID is"
 msgstr "a que unidade corresponde um dispositivo, uma pasta ou um UUID"
 
-#: big-mount/usr/lib/big-mount/drive.sh:118
+#: big-mount/usr/lib/big-mount/drive.sh:68
 msgid "explain its state; --smart also reads SMART (asks for a password)"
 msgstr "explica o seu estado; --smart também lê o SMART (pede uma palavra-passe)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:119
+#: big-mount/usr/lib/big-mount/drive.sh:69
 msgid "mount a volume without changing it (the default)"
 msgstr "monta um volume sem o alterar (predefinição)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:120
+#: big-mount/usr/lib/big-mount/drive.sh:70
 msgid "also block writing on the device itself (asks for a password)"
 msgstr "bloqueia também a escrita no próprio dispositivo (pede uma palavra-passe)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:121
+#: big-mount/usr/lib/big-mount/drive.sh:71
 msgid "unmount first if it is mounted with writing enabled"
 msgstr "desmonta primeiro se estiver montado com a escrita ativada"
 
-#: big-mount/usr/lib/big-mount/drive.sh:122
+#: big-mount/usr/lib/big-mount/drive.sh:72
 msgid "mount with writing enabled (refused on a drive at risk)"
 msgstr "monta com a escrita ativada (recusado numa unidade em risco)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:123
+#: big-mount/usr/lib/big-mount/drive.sh:73
 msgid "unmount one volume safely; a whole drive: all of its volumes"
 msgstr "desmonta um volume em segurança; numa unidade inteira: todos os seus volumes"
 
-#: big-mount/usr/lib/big-mount/drive.sh:124
+#: big-mount/usr/lib/big-mount/drive.sh:74
 msgid "unmount everything on the drive and power it off"
 msgstr "desmonta tudo o que está na unidade e desliga-a"
 
-#: big-mount/usr/lib/big-mount/drive.sh:125
+#: big-mount/usr/lib/big-mount/drive.sh:75
 msgid "also stop the services that use it (asked first in the window)"
 msgstr "faz parar também os serviços que a usam (na janela, pergunta primeiro)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:126
+#: big-mount/usr/lib/big-mount/drive.sh:76
 msgid "which programs keep a volume busy, and which of them may be closed"
 msgstr "que programas mantêm um volume ocupado, e quais deles podem ser fechados"
 
-#: big-mount/usr/lib/big-mount/drive.sh:127
+#: big-mount/usr/lib/big-mount/drive.sh:77
 msgid "ask your programs that keep it busy to close (never the system, never one that is writing)"
 msgstr "pede aos seus programas que o mantêm ocupado que fechem (nunca os do sistema, nunca um que esteja a escrever)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:128
+#: big-mount/usr/lib/big-mount/drive.sh:78
 msgid "block or allow writing on the device (asks for a password)"
 msgstr "bloqueia ou permite a escrita no dispositivo (pede uma palavra-passe)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:129
+#: big-mount/usr/lib/big-mount/drive.sh:79
 msgid "unlock an encrypted volume"
 msgstr "desbloqueia um volume encriptado"
 
-#: big-mount/usr/lib/big-mount/drive.sh:130
+#: big-mount/usr/lib/big-mount/drive.sh:80
 msgid "where files can be copied to"
 msgstr "para onde os ficheiros podem ser copiados"
 
-#: big-mount/usr/lib/big-mount/drive.sh:131
+#: big-mount/usr/lib/big-mount/drive.sh:81
 msgid "copy files in the background and follow the progress"
 msgstr "copia ficheiros em segundo plano e acompanha o progresso"
 
-#: big-mount/usr/lib/big-mount/drive.sh:132
+#: big-mount/usr/lib/big-mount/drive.sh:82
 msgid "copy only this file or folder of the source (repeatable)"
 msgstr "copia apenas este ficheiro ou pasta da origem (pode repetir-se)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:133
+#: big-mount/usr/lib/big-mount/drive.sh:83
 msgid "copy the items listed in FILE, separated by NUL"
 msgstr "copia os itens listados em FILE, separados por NUL"
 
-#: big-mount/usr/lib/big-mount/drive.sh:134
+#: big-mount/usr/lib/big-mount/drive.sh:84
 msgid "copy found files out of the folder of that search"
 msgstr "copia os ficheiros encontrados para fora da pasta dessa pesquisa"
 
-#: big-mount/usr/lib/big-mount/drive.sh:135
+#: big-mount/usr/lib/big-mount/drive.sh:85
 msgid "files that already exist: keep them (default), keep them aside, replace them"
 msgstr "ficheiros que já existem: mantê-los (predefinição), guardá-los à parte, substituí-los"
 
-#: big-mount/usr/lib/big-mount/drive.sh:136
+#: big-mount/usr/lib/big-mount/drive.sh:86
 msgid "how to check the result (full reads the source again)"
 msgstr "como verificar o resultado (full volta a ler a origem)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:137
+#: big-mount/usr/lib/big-mount/drive.sh:87
 msgid "set aside a file that does not advance for N seconds (default 90, 0: never)"
 msgstr "põe de parte um ficheiro que não avança durante N segundos (predefinição 90, 0: nunca)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:138
+#: big-mount/usr/lib/big-mount/drive.sh:88
 msgid "limit the reading speed"
 msgstr "limita a velocidade de leitura"
 
-#: big-mount/usr/lib/big-mount/drive.sh:139
+#: big-mount/usr/lib/big-mount/drive.sh:89
 msgid "measure the total first (auto: not on a drive at risk)"
 msgstr "mede primeiro o total (auto: não numa unidade em risco)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:140
+#: big-mount/usr/lib/big-mount/drive.sh:90
 msgid "accept a destination on the same physical disk"
 msgstr "aceita um destino no mesmo disco físico"
 
-#: big-mount/usr/lib/big-mount/drive.sh:141
+#: big-mount/usr/lib/big-mount/drive.sh:91
 msgid "accept a drive at risk that is mounted with writing enabled"
 msgstr "aceita uma unidade em risco montada com a escrita ativada"
 
-#: big-mount/usr/lib/big-mount/drive.sh:142
+#: big-mount/usr/lib/big-mount/drive.sh:92
 msgid "accept a destination on a drive with critical alerts"
 msgstr "aceita um destino numa unidade com alertas críticos"
 
-#: big-mount/usr/lib/big-mount/drive.sh:143
+#: big-mount/usr/lib/big-mount/drive.sh:93
 msgid "start and return, the copy continues in the background"
 msgstr "inicia e regressa; a cópia continua em segundo plano"
 
-#: big-mount/usr/lib/big-mount/drive.sh:144
+#: big-mount/usr/lib/big-mount/drive.sh:94
 msgid "copies and images, running and past"
 msgstr "cópias e imagens, em curso e anteriores"
 
-#: big-mount/usr/lib/big-mount/drive.sh:145
+#: big-mount/usr/lib/big-mount/drive.sh:95
 msgid "progress of one of them"
 msgstr "progresso de uma delas"
 
-#: big-mount/usr/lib/big-mount/drive.sh:146
+#: big-mount/usr/lib/big-mount/drive.sh:96
 msgid "stop it safely (it can be resumed later)"
 msgstr "para-a em segurança (pode ser retomada mais tarde)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:147
+#: big-mount/usr/lib/big-mount/drive.sh:97
 msgid "continue it, also after a shutdown; optionally try what was set aside"
 msgstr "continua-a, também depois de um encerramento; opcionalmente, tenta o que foi posto de parte"
 
-#: big-mount/usr/lib/big-mount/drive.sh:148
+#: big-mount/usr/lib/big-mount/drive.sh:98
 msgid "report of a drive or of a copy (--output FILE [--replace])"
 msgstr "relatório de uma unidade ou de uma cópia (--output FILE [--replace])"
 
-#: big-mount/usr/lib/big-mount/drive.sh:149
+#: big-mount/usr/lib/big-mount/drive.sh:99
 msgid "which ways of recovering files can be used on it, and which is advised"
 msgstr "que formas de recuperar ficheiros podem ser usadas nele, e qual é a aconselhada"
 
-#: big-mount/usr/lib/big-mount/drive.sh:150
+#: big-mount/usr/lib/big-mount/drive.sh:100
 msgid "make a disk image with GNU ddrescue"
 msgstr "cria uma imagem de disco com o GNU ddrescue"
 
-#: big-mount/usr/lib/big-mount/drive.sh:151
+#: big-mount/usr/lib/big-mount/drive.sh:101
 msgid "read the partition table with TestDisk; --search also looks for lost ones. Nothing is changed"
 msgstr "lê a tabela de partições com o TestDisk; --search também procura as perdidas. Não é alterado nada"
 
-#: big-mount/usr/lib/big-mount/drive.sh:152
+#: big-mount/usr/lib/big-mount/drive.sh:102
 msgid "list the files that exist in a folder, by type (not deleted ones)"
 msgstr "lista os ficheiros que existem numa pasta, por tipo (não os eliminados)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:153
+#: big-mount/usr/lib/big-mount/drive.sh:103
 msgid "search for files by content with PhotoRec"
 msgstr "pesquisa ficheiros pelo conteúdo com o PhotoRec"
 
-#: big-mount/usr/lib/big-mount/drive.sh:154
+#: big-mount/usr/lib/big-mount/drive.sh:104
 msgid "only these types: photos,videos,documents,audio,archives (default: all)"
 msgstr "apenas estes tipos: photos,videos,documents,audio,archives (predefinição: all)"
 
-#: big-mount/usr/lib/big-mount/drive.sh:155
+#: big-mount/usr/lib/big-mount/drive.sh:105
 msgid "what a search found"
 msgstr "o que uma pesquisa encontrou"
 
-#: big-mount/usr/lib/big-mount/drive.sh:156
+#: big-mount/usr/lib/big-mount/drive.sh:106
 msgid "whether Secure Erase can be used on a drive, and what would be lost"
 msgstr "se o Secure Erase pode ser usado numa unidade, e o que seria perdido"
 
-#: big-mount/usr/lib/big-mount/drive.sh:157
+#: big-mount/usr/lib/big-mount/drive.sh:107
 msgid "machine-readable output"
 msgstr "saída legível por máquinas"
 
-#: big-mount/usr/lib/big-mount/drive.sh:158
+#: big-mount/usr/lib/big-mount/drive.sh:108
 msgid "say what would be done, change nothing"
 msgstr "indica o que seria feito, sem alterar nada"
 
-#: big-mount/usr/lib/big-mount/drive.sh:159
+#: big-mount/usr/lib/big-mount/drive.sh:109
 msgid "TARGET is a device (/dev/sdb1) or a folder inside a mounted device."
 msgstr "TARGET é um dispositivo (/dev/sdb1) ou uma pasta dentro de um dispositivo montado."
 
-#: big-mount/usr/lib/big-mount/drive.sh:200
+#: big-mount/usr/lib/big-mount/drive.sh:150
 msgid "bigmount: more than one device has this UUID: %s. Name the device."
 msgstr "bigmount: mais de um dispositivo tem este UUID: %s. Indique o dispositivo."
 
-#: big-mount/usr/lib/big-mount/drive.sh:222
+#: big-mount/usr/lib/big-mount/drive.sh:172
 msgid "The list of devices could not be read."
 msgstr "Não foi possível ler a lista de dispositivos."
 
-#: big-mount/usr/lib/big-mount/drive.sh:237
+#: big-mount/usr/lib/big-mount/drive.sh:187
 msgid "Manufacturer"
 msgstr "Fabricante"
 
-#: big-mount/usr/lib/big-mount/drive.sh:238
+#: big-mount/usr/lib/big-mount/drive.sh:188
 msgid "Model"
 msgstr "Modelo"
 
-#: big-mount/usr/lib/big-mount/drive.sh:243
+#: big-mount/usr/lib/big-mount/drive.sh:193
 msgid "Partition table"
 msgstr "Tabela de partições"
 
-#: big-mount/usr/lib/big-mount/drive.sh:257
+#: big-mount/usr/lib/big-mount/drive.sh:207
 msgid "Size"
 msgstr "Tamanho"
 
-#: big-mount/usr/lib/big-mount/drive.sh:264
+#: big-mount/usr/lib/big-mount/drive.sh:214
 msgid "Space"
 msgstr "Espaço"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "Writing"
 msgstr "Escrita"
 
-#: big-mount/usr/lib/big-mount/drive.sh:266
+#: big-mount/usr/lib/big-mount/drive.sh:216
 msgid "blocked on the device"
 msgstr "bloqueada no dispositivo"
 
-#: big-mount/usr/lib/big-mount/drive.sh:377
+#: big-mount/usr/lib/big-mount/drive.sh:327
 msgid "smartctl is not installed (package smartmontools), so SMART details cannot be read."
 msgstr "O smartctl não está instalado (pacote smartmontools), pelo que não é possível ler os detalhes SMART."
 
-#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:332
 msgid "Permission to read SMART was not granted."
 msgstr "A permissão para ler o SMART não foi concedida."
 
-#: big-mount/usr/lib/big-mount/drive.sh:383
+#: big-mount/usr/lib/big-mount/drive.sh:333
 #: big-mount/usr/lib/big-mount/drive-tui.sh:120
 msgid "The drive did not report SMART data. Many USB adapters do not pass it through."
 msgstr "A unidade não reportou dados SMART. Muitos adaptadores USB não os transmitem."
 
-#: big-mount/usr/lib/big-mount/drive.sh:406
+#: big-mount/usr/lib/big-mount/drive.sh:356
 msgid "Mounted read-only at %s"
 msgstr "Montado só de leitura em %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:407
+#: big-mount/usr/lib/big-mount/drive.sh:357
 msgid "Mounted at %s"
 msgstr "Montado em %s"
 
-#: big-mount/usr/lib/big-mount/drive.sh:409
+#: big-mount/usr/lib/big-mount/drive.sh:359
 msgid "Writing is also blocked on the device itself until it is disconnected."
 msgstr "A escrita também está bloqueada no próprio dispositivo até que seja desconectado."
 
-#: big-mount/usr/lib/big-mount/drive.sh:432
-#: big-mount/usr/lib/big-mount/drive.sh:596
-#: big-mount/usr/lib/big-mount/drive.sh:616
+#: big-mount/usr/lib/big-mount/drive.sh:382
+#: big-mount/usr/lib/big-mount/drive.sh:546
+#: big-mount/usr/lib/big-mount/drive.sh:566
 msgid "Name a device, such as /dev/sdb1."
 msgstr "Indique um dispositivo, como /dev/sdb1."
 
-#: big-mount/usr/lib/big-mount/drive.sh:504
+#: big-mount/usr/lib/big-mount/drive.sh:454
 msgid "Nothing was done. Use bigmount --unmount to confirm stopping them."
 msgstr "Não foi feito nada. Use bigmount --unmount para confirmar que os quer parar."
 
-#: big-mount/usr/lib/big-mount/drive.sh:602
+#: big-mount/usr/lib/big-mount/drive.sh:552
 msgid "Writing is now blocked on this device until it is disconnected."
 msgstr "A escrita está agora bloqueada neste dispositivo até que seja desconectado."
 
-#: big-mount/usr/lib/big-mount/drive.sh:603
+#: big-mount/usr/lib/big-mount/drive.sh:553
 msgid "Writing is allowed on this device again."
 msgstr "A escrita voltou a ser permitida neste dispositivo."
 
-#: big-mount/usr/lib/big-mount/drive.sh:606
+#: big-mount/usr/lib/big-mount/drive.sh:556
 msgid "Another volume of this drive is mounted with writing enabled. Unmount it first."
 msgstr "Outro volume desta unidade está montado com a escrita ativada. Desmonte-o primeiro."
 
-#: big-mount/usr/lib/big-mount/drive.sh:607
+#: big-mount/usr/lib/big-mount/drive.sh:557
 msgid "Refused: this drive holds the running system."
 msgstr "Recusado: esta unidade contém o sistema em execução."
 
-#: big-mount/usr/lib/big-mount/drive.sh:609
+#: big-mount/usr/lib/big-mount/drive.sh:559
 msgid "The helper failed (exit %s)."
 msgstr "O programa auxiliar falhou (código %s)."
 
-#: big-mount/usr/lib/big-mount/drive.sh:618
+#: big-mount/usr/lib/big-mount/drive.sh:568
 msgid "Unlocking in the terminal needs an interactive terminal."
 msgstr "Desbloquear no terminal requer um terminal interativo."
 
-#: big-mount/usr/lib/big-mount/drive.sh:679
+#: big-mount/usr/lib/big-mount/drive.sh:629
 msgid "bigmount: the graphical application does not run as administrator. Open it as your user; it asks for the password when it needs it."
 msgstr "bigmount: a aplicação gráfica não é executada como administrador. Abra-a com o seu utilizador; pede a palavra-passe quando precisar dela."
 
-#: big-mount/usr/lib/big-mount/drive.sh:683
+#: big-mount/usr/lib/big-mount/drive.sh:633
 msgid "bigmount: there is no graphical session here. Use the manager in the terminal: bigmount --drive"
 msgstr "bigmount: não há nenhuma sessão gráfica aqui. Use o gestor no terminal: bigmount --drive"
 
-#: big-mount/usr/lib/big-mount/drive.sh:693
+#: big-mount/usr/lib/big-mount/drive.sh:643
 msgid "The application needs GTK 4, libadwaita 1.5 or later and PyGObject (packages gtk4, libadwaita and python-gobject). The same tools work in the terminal: bigmount --drive"
 msgstr "A aplicação precisa de GTK 4, libadwaita 1.5 ou posterior e PyGObject (pacotes gtk4, libadwaita e python-gobject). As mesmas ferramentas funcionam no terminal: bigmount --drive"
 
@@ -3274,205 +3325,205 @@ msgstr "Acompanhar o progresso?"
 msgid "Resume it?"
 msgstr "Retomá-la?"
 
-#: big-mount/usr/lib/big-mount/lib.sh:184
+#: big-mount/usr/lib/big-mount/lib.sh:186
 msgid "No device or folder was given."
 msgstr "Não foi indicado nenhum dispositivo nem pasta."
 
-#: big-mount/usr/lib/big-mount/lib.sh:185
+#: big-mount/usr/lib/big-mount/lib.sh:187
 msgid "'%s' does not exist. If it is a removable device, it may have been disconnected."
 msgstr "'%s' não existe. Se for um dispositivo removível, pode ter sido desconectado."
 
-#: big-mount/usr/lib/big-mount/lib.sh:186
+#: big-mount/usr/lib/big-mount/lib.sh:188
 msgid "'%s' is not available. If it is a removable device, it may have been disconnected."
 msgstr "'%s' não está disponível. Se for um dispositivo removível, pode ter sido desconectado."
 
-#: big-mount/usr/lib/big-mount/lib.sh:193
+#: big-mount/usr/lib/big-mount/lib.sh:195
 msgid "'%s' is an NVMe controller, not a storage device. Its storage is: %s"
 msgstr "'%s' é um controlador NVMe, não um dispositivo de armazenamento. O seu armazenamento é: %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:195
+#: big-mount/usr/lib/big-mount/lib.sh:197
 msgid "'%s' is not a storage device."
 msgstr "'%s' não é um dispositivo de armazenamento."
 
-#: big-mount/usr/lib/big-mount/lib.sh:196
+#: big-mount/usr/lib/big-mount/lib.sh:198
 msgid "'%s' is not on a local storage device (it may be a network share or a memory filesystem)."
 msgstr "'%s' não está num dispositivo de armazenamento local (pode ser uma partilha de rede ou um sistema de ficheiros em memória)."
 
-#: big-mount/usr/lib/big-mount/lib.sh:197
+#: big-mount/usr/lib/big-mount/lib.sh:199
 msgid "'%s' is not a local storage device or a folder on one"
 msgstr "'%s' não é um dispositivo de armazenamento local nem uma pasta num deles"
 
-#: big-mount/usr/lib/big-mount/lib.sh:542
+#: big-mount/usr/lib/big-mount/lib.sh:557
 msgid "Dolphin (file manager)"
 msgstr "Dolphin (gestor de ficheiros)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:545
+#: big-mount/usr/lib/big-mount/lib.sh:560
 msgid "KDE thumbnail generator"
 msgstr "Gerador de miniaturas do KDE"
 
-#: big-mount/usr/lib/big-mount/lib.sh:546
+#: big-mount/usr/lib/big-mount/lib.sh:561
 msgid "KDE trash"
 msgstr "Lixo do KDE"
 
-#: big-mount/usr/lib/big-mount/lib.sh:547
+#: big-mount/usr/lib/big-mount/lib.sh:562
 msgid "KDE file service (kioworker)"
 msgstr "Serviço de ficheiros do KDE (kioworker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:548
+#: big-mount/usr/lib/big-mount/lib.sh:563
 msgid "KDE file service (%s)"
 msgstr "Serviço de ficheiros do KDE (%s)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:551
+#: big-mount/usr/lib/big-mount/lib.sh:566
 msgid "Baloo file indexer"
 msgstr "Indexador de ficheiros Baloo"
 
-#: big-mount/usr/lib/big-mount/lib.sh:552
+#: big-mount/usr/lib/big-mount/lib.sh:567
 msgid "File indexer (Tracker)"
 msgstr "Indexador de ficheiros (Tracker)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:554
+#: big-mount/usr/lib/big-mount/lib.sh:569
 msgid "Terminal"
 msgstr "Terminal"
 
-#: big-mount/usr/lib/big-mount/lib.sh:556
+#: big-mount/usr/lib/big-mount/lib.sh:571
 msgid "Command shell (terminal)"
 msgstr "Interpretador de comandos (terminal)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:558
+#: big-mount/usr/lib/big-mount/lib.sh:573
 msgid "Media player"
 msgstr "Leitor multimédia"
 
-#: big-mount/usr/lib/big-mount/lib.sh:559
+#: big-mount/usr/lib/big-mount/lib.sh:574
 msgid "Thumbnail generator"
 msgstr "Gerador de miniaturas"
 
-#: big-mount/usr/lib/big-mount/lib.sh:560
+#: big-mount/usr/lib/big-mount/lib.sh:575
 msgid "Document viewer"
 msgstr "Visualizador de documentos"
 
-#: big-mount/usr/lib/big-mount/lib.sh:561
+#: big-mount/usr/lib/big-mount/lib.sh:576
 msgid "Image viewer"
 msgstr "Visualizador de imagens"
 
-#: big-mount/usr/lib/big-mount/lib.sh:562
+#: big-mount/usr/lib/big-mount/lib.sh:577
 msgid "Text editor"
 msgstr "Editor de texto"
 
-#: big-mount/usr/lib/big-mount/lib.sh:564
+#: big-mount/usr/lib/big-mount/lib.sh:579
 msgid "Web browser"
 msgstr "Navegador web"
 
-#: big-mount/usr/lib/big-mount/lib.sh:565
+#: big-mount/usr/lib/big-mount/lib.sh:580
 msgid "File manager"
 msgstr "Gestor de ficheiros"
 
-#: big-mount/usr/lib/big-mount/lib.sh:567
+#: big-mount/usr/lib/big-mount/lib.sh:582
 msgid "Copy or archive operation"
 msgstr "Operação de cópia ou arquivo"
 
-#: big-mount/usr/lib/big-mount/lib.sh:568
+#: big-mount/usr/lib/big-mount/lib.sh:583
 msgid "Synchronization service"
 msgstr "Serviço de sincronização"
 
-#: big-mount/usr/lib/big-mount/lib.sh:569
+#: big-mount/usr/lib/big-mount/lib.sh:584
 msgid "Backup"
 msgstr "Cópia de segurança"
 
-#: big-mount/usr/lib/big-mount/lib.sh:579
+#: big-mount/usr/lib/big-mount/lib.sh:594
 msgid "Current folder is on the device"
 msgstr "A pasta atual está no dispositivo"
 
-#: big-mount/usr/lib/big-mount/lib.sh:580
+#: big-mount/usr/lib/big-mount/lib.sh:595
 msgid "Root folder (chroot) is on the device"
 msgstr "A pasta raiz (chroot) está no dispositivo"
 
-#: big-mount/usr/lib/big-mount/lib.sh:581
+#: big-mount/usr/lib/big-mount/lib.sh:596
 msgid "Program running from the device"
 msgstr "Programa executado a partir do dispositivo"
 
-#: big-mount/usr/lib/big-mount/lib.sh:582
+#: big-mount/usr/lib/big-mount/lib.sh:597
 msgid "File mapped in memory"
 msgstr "Ficheiro mapeado em memória"
 
-#: big-mount/usr/lib/big-mount/lib.sh:585
+#: big-mount/usr/lib/big-mount/lib.sh:600
 msgid "Open for writing"
 msgstr "Aberto para escrita"
 
-#: big-mount/usr/lib/big-mount/lib.sh:586
+#: big-mount/usr/lib/big-mount/lib.sh:601
 msgid "Open for reading and writing"
 msgstr "Aberto para leitura e escrita"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Folder open"
 msgstr "Pasta aberta"
 
-#: big-mount/usr/lib/big-mount/lib.sh:587
+#: big-mount/usr/lib/big-mount/lib.sh:602
 msgid "Open for reading"
 msgstr "Aberto para leitura"
 
-#: big-mount/usr/lib/big-mount/lib.sh:694
+#: big-mount/usr/lib/big-mount/lib.sh:709
 msgid "belongs to another user or to the system"
 msgstr "pertence a outro utilizador ou ao sistema"
 
-#: big-mount/usr/lib/big-mount/lib.sh:697
+#: big-mount/usr/lib/big-mount/lib.sh:712
 msgid "part of the desktop session"
 msgstr "faz parte da sessão gráfica"
 
-#: big-mount/usr/lib/big-mount/lib.sh:700
+#: big-mount/usr/lib/big-mount/lib.sh:715
 msgid "a terminal: type 'cd' in it or close the tab"
 msgstr "um terminal: escreva 'cd' nele ou feche o separador"
 
-#: big-mount/usr/lib/big-mount/lib.sh:703
+#: big-mount/usr/lib/big-mount/lib.sh:718
 msgid "this tool"
 msgstr "esta ferramenta"
 
-#: big-mount/usr/lib/big-mount/lib.sh:708
+#: big-mount/usr/lib/big-mount/lib.sh:723
 msgid "has a file open for writing: finish or cancel the operation in the application"
 msgstr "tem um ficheiro aberto para escrita: termine ou cancele a operação na aplicação"
 
-#: big-mount/usr/lib/big-mount/lib.sh:973
+#: big-mount/usr/lib/big-mount/lib.sh:990
 msgid "%s is unmounted here, but %s (PID %s) still has it mounted at %s"
 msgstr "%s está desmontado aqui, mas %s (PID %s) ainda o tem montado em %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:977
+#: big-mount/usr/lib/big-mount/lib.sh:994
 msgid "%s is unmounted, but its filesystem driver is still writing to it"
 msgstr "%s está desmontado, mas o controlador do seu sistema de ficheiros ainda está a escrever nele"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1003
+#: big-mount/usr/lib/big-mount/lib.sh:1020
 msgid "%s is still mounted at %s after being unmounted"
 msgstr "%s continua montado em %s depois de ter sido desmontado"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1347
+#: big-mount/usr/lib/big-mount/lib.sh:1364
 msgid "%s is mounted at %s"
 msgstr "%s está montado em %s"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1350
+#: big-mount/usr/lib/big-mount/lib.sh:1367
 msgid "%s is in use (encryption, LVM or RAID)"
 msgstr "%s está em uso (encriptação, LVM ou RAID)"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1364
+#: big-mount/usr/lib/big-mount/lib.sh:1381
 msgid "%s belongs to a filesystem that spans several drives"
 msgstr "%s pertence a um sistema de ficheiros que abrange várias unidades"
 
-#: big-mount/usr/lib/big-mount/lib.sh:1370
+#: big-mount/usr/lib/big-mount/lib.sh:1387
 msgid "UDisks2 does not know this drive."
 msgstr "O UDisks2 não conhece esta unidade."
 
-#: big-mount/usr/lib/big-mount/cli.sh:530
+#: big-mount/usr/lib/big-mount/cli.sh:552
 #, sh-printf-format
 msgid "In total, %d program is using it."
 msgid_plural "In total, %d programs are using it."
 msgstr[0] "No total, %d programa está a usá-lo."
 msgstr[1] "No total, %d programas estão a usá-lo."
 
-#: big-mount/usr/lib/big-mount/cli.sh:898
+#: big-mount/usr/lib/big-mount/cli.sh:920
 #, sh-printf-format
 msgid "no failure predicted (%s damaged sector was replaced by a spare one)"
 msgid_plural "no failure predicted (%s damaged sectors were replaced by spare ones)"
 msgstr[0] "nenhuma falha prevista (%s setor danificado foi substituído por um setor de reserva)"
 msgstr[1] "nenhuma falha prevista (%s setores danificados foram substituídos por setores de reserva)"
 
-#: big-mount/usr/lib/big-mount/cli.sh:913
+#: big-mount/usr/lib/big-mount/cli.sh:935
 #: big-mount/usr/lib/big-mount/drive-diag.sh:233
 #, sh-printf-format
 msgid "Since the computer was started, it stopped answering and the connection had to be reset (%s kernel message)."
@@ -3480,7 +3531,7 @@ msgid_plural "Since the computer was started, it stopped answering and the conne
 msgstr[0] "Desde que o computador foi ligado, deixou de responder e a ligação teve de ser reiniciada (%s mensagem do kernel)."
 msgstr[1] "Desde que o computador foi ligado, deixou de responder e a ligação teve de ser reiniciada (%s mensagens do kernel)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:914
+#: big-mount/usr/lib/big-mount/cli.sh:936
 #: big-mount/usr/lib/big-mount/drive-diag.sh:232
 #, sh-printf-format
 msgid "Since the computer was started, reading or writing failed (%s kernel message)."
@@ -3488,7 +3539,7 @@ msgid_plural "Since the computer was started, reading or writing failed (%s kern
 msgstr[0] "Desde que o computador foi ligado, a leitura ou a escrita falhou (%s mensagem do kernel)."
 msgstr[1] "Desde que o computador foi ligado, a leitura ou a escrita falhou (%s mensagens do kernel)."
 
-#: big-mount/usr/lib/big-mount/cli.sh:916
+#: big-mount/usr/lib/big-mount/cli.sh:938
 #: big-mount/usr/lib/big-mount/drive-diag.sh:234
 #, sh-printf-format
 msgid "Since the computer was started, the USB connection was reset or lost %s time."
@@ -3496,28 +3547,28 @@ msgid_plural "Since the computer was started, the USB connection was reset or lo
 msgstr[0] "Desde que o computador foi ligado, a ligação USB foi reiniciada ou perdida %s vez."
 msgstr[1] "Desde que o computador foi ligado, a ligação USB foi reiniciada ou perdida %s vezes."
 
-#: big-mount/usr/lib/big-mount/cli.sh:988
+#: big-mount/usr/lib/big-mount/cli.sh:1010
 #, sh-printf-format
 msgid "The drive announces that erasing takes about %d minute."
 msgid_plural "The drive announces that erasing takes about %d minutes."
 msgstr[0] "A unidade indica que o apagamento demora cerca de %d minuto."
 msgstr[1] "A unidade indica que o apagamento demora cerca de %d minutos."
 
-#: big-mount/usr/lib/big-mount/doctor.sh:439
+#: big-mount/usr/lib/big-mount/doctor.sh:449
 #, sh-printf-format
 msgid "%d package has a newer version in the last synchronized package list"
 msgid_plural "%d packages have newer versions in the last synchronized package list"
 msgstr[0] "%d pacote tem uma versão mais recente na última lista de pacotes sincronizada"
 msgstr[1] "%d pacotes têm versões mais recentes na última lista de pacotes sincronizada"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:461
+#: big-mount/usr/lib/big-mount/doctor.sh:471
 #, sh-printf-format
 msgid "%d problem"
 msgid_plural "%d problems"
 msgstr[0] "%d problema"
 msgstr[1] "%d problemas"
 
-#: big-mount/usr/lib/big-mount/doctor.sh:462
+#: big-mount/usr/lib/big-mount/doctor.sh:472
 #, sh-printf-format
 msgid "%d warning"
 msgid_plural "%d warnings"
@@ -5292,3 +5343,27 @@ msgstr "Proteger um dispositivo de armazenamento, ler a sua saúde ou criar uma 
 #: locale/templates/org.biglinux.big-mount.policy.in:25
 msgid "Authentication is required to protect this storage device, read its health or make a disk image"
 msgstr "É necessária autenticação para proteger este dispositivo de armazenamento, ler a sua saúde ou criar uma imagem de disco"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:39
+msgid "Clear the check mark of an NTFS partition with ntfsfix"
+msgstr "Limpar a marca de verificação de uma partição NTFS com o ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:40
+msgid "Authentication is required to clear the check mark of this NTFS partition with ntfsfix"
+msgstr "É necessária autenticação para limpar a marca de verificação desta partição NTFS com o ntfsfix"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:52
+msgid "Change how internal partitions are mounted at startup"
+msgstr "Alterar como as partições internas são montadas ao iniciar"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:53
+msgid "Authentication is required to change how internal partitions are mounted at startup"
+msgstr "É necessária autenticação para alterar como as partições internas são montadas ao iniciar"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:65
+msgid "Change who owns the files of internal partitions and whether their programs can act as administrator"
+msgstr "Alterar quem é o proprietário dos ficheiros das partições internas e se os respetivos programas podem ser executados como administrador"
+
+#: locale/templates/org.biglinux.big-mount.policy.in:66
+msgid "Authentication is required to change who owns the files of an internal partition or whether its programs can act as administrator"
+msgstr "É necessária autenticação para alterar quem é o proprietário dos ficheiros de uma partição interna ou se os respetivos programas podem ser executados como administrador"

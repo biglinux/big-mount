@@ -6,6 +6,12 @@
 #   MOUNT_RC_RO="/dev/a=13 ..."       exit code for read-only attempts
 #   MOUNT_FALLBACK_RO="/dev/a ..."    read-write requests succeed read-only,
 #                                     as ntfs-3g does for hibernated volumes
+#   MOUNT_FAIL_TYPES="ntfs ..."       every mount of these types exits 32
+#   MOUNT_RO_TYPES="ntfs ..."         read-write requests of these types
+#                                     succeed read-only, as the kernel driver
+#                                     does for a volume marked for checking
+#   MOUNT_KILL_DEV="/dev/a"           a mount of it kills bigmount, as the
+#                                     unit's timeout does with a hanging mount
 # (ntfs-3g exits 13 inconsistent, 14 hibernated, 15 unclean; see ntfs-3g.probe(8))
 : "${TESTROOT:?stub called outside the test harness}"
 args=("$@")
@@ -29,12 +35,20 @@ done
 src="${positional[0]}"
 tgt="${positional[1]}"
 
+[ "$src" = "${MOUNT_KILL_DEV:-}" ] && { kill -KILL "$PPID"; exit 1; }
+
 mode=rw
 [[ ",$opts," == *,ro,* ]] && mode=ro
 
 for bad in ${MOUNT_FAIL_DEVS:-}; do
     if [ "$src" = "$bad" ]; then
         echo "stub mount: forced fail $src" >&2
+        exit 32
+    fi
+done
+for bad in ${MOUNT_FAIL_TYPES:-}; do
+    if [ "$typ" = "$bad" ]; then
+        echo "stub mount: unknown filesystem type '$typ'" >&2
         exit 32
     fi
 done
@@ -48,6 +62,9 @@ done
 
 for fb in ${MOUNT_FALLBACK_RO:-}; do
     [ "$src" = "$fb" ] && mode=ro
+done
+for t in ${MOUNT_RO_TYPES:-}; do
+    [ "$typ" = "$t" ] && mode=ro
 done
 echo "$src $tgt $typ $mode 0 0" >> "$TESTROOT/proc/mounts"
 exit 0

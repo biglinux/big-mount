@@ -228,7 +228,9 @@ bm_dr_bigmount() {
 }
 
 bm_dr_service() {
-   local enabled active result frag dropins s line n=0 failed=() warns=()
+   local enabled active result frag dropins s line n=0 failed=() warns=() file
+   # shellcheck disable=SC2034  # read by bm_setting (settings.sh)
+   local -A BM_GLOBAL BM_PART
    bm_dr_section $"Boot service (big-mount.service)"
    if [ -e /etc/bigmountall-no ]; then
       bm_dr info $"/etc/bigmountall-no exists: mounting at boot is disabled on purpose"
@@ -265,20 +267,30 @@ bm_dr_service() {
          [[ $dev == /dev/* ]] || continue
          n=$((n + 1))
          [ "$s" = failed ] && failed+=("$dev: $line")
-         [ "$s" = ro ] && warns+=("$dev: $line")
+         # Read-only by the person's choice is not a problem
+         [ "$s" = ro ] && [ "$line" != readonly-setting ] && warns+=("$dev: $line")
       done < "$BM_STATUS_FILE"
       bm_fmt $"Partitions handled by Big-Mount at boot: %d" "$n"; bm_dr info "$REPLY"
       [ "${#failed[@]}" -gt 0 ] && bm_dr warn $"Failed at boot" "$(printf '%s\n' "${failed[@]}")"
       [ "${#warns[@]}" -gt 0 ] && bm_dr warn $"Mounted read-only at boot" "$(printf '%s\n' "${warns[@]}")"
    fi
 
-   if [ -r /etc/big-mount.conf ]; then
-      s="$(sed -n 's/^[[:space:]]*PERMISSIONS[[:space:]]*=[[:space:]]*\([^#[:space:]]*\).*/\1/p' /etc/big-mount.conf | tail -n1)"
-      case "${s:-shared}" in
-         shared | owner | private) bm_fmt $"Configuration: PERMISSIONS=%s" "${s:-shared}"; bm_dr ok "$REPLY" ;;
-         *) bm_dr warn $"Configuration: unknown PERMISSIONS value, shared is used" "/etc/big-mount.conf" ;;
-      esac
-   fi
+   # The settings as the boot reads them (settings.sh): each line it ignores
+   bm_settings_read "$BM_SETTINGS_FILE" global BM_GLOBAL
+   for line in "${BM_SETTINGS_BAD[@]}"; do
+      bm_fmt $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_FILE" "$line"; bm_dr warn "$REPLY"
+   done
+   for file in "$BM_SETTINGS_DIR"/*.conf; do
+      [ -f "$file" ] || continue
+      bm_settings_read "$file" partition BM_PART
+      for line in "${BM_SETTINGS_BAD[@]}"; do
+         bm_fmt $"%s: ignoring '%s', not a valid setting" "$file" "$line"; bm_dr warn "$REPLY"
+      done
+   done
+   # shellcheck disable=SC2034  # read by bm_setting
+   BM_PART=()
+   bm_setting PERMISSIONS
+   bm_fmt $"Configuration: PERMISSIONS=%s" "$REPLY"; bm_dr ok "$REPLY"
 
    if journalctl -b -q -n 1 -u big-mount.service >/dev/null 2>&1; then
       mapfile -t warns < <(journalctl -b -q --no-pager -o cat -p warning -u big-mount.service 2>/dev/null \

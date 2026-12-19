@@ -4,11 +4,12 @@
 
 | Suite | What it uses | Result on the development machine |
 | --- | --- | --- |
-| `tests/run-tests.sh new` | stubs for `blkid`, `lsblk`, `udevadm`, `udisksctl`, `findmnt`, `mount`, `ntfsfix`; paths rewritten to a scratch dir | **115 passed, 0 failed** |
+| `tests/run-tests.sh new` | stubs for `blkid`, `lsblk`, `udevadm`, `udisksctl`, `findmnt`, `mount`, `umount`, `ntfsfix`, `ntfs-3g.probe`, `modinfo`, `systemctl`; paths rewritten to a scratch dir; also the ntfsfix helper | **208 passed, 0 failed** |
 | `tests/run-tests.sh old` | the original script (byte for byte the `biglinux-stable` package 25.12.23), as a reference | its failures are the bugs that were fixed (46 passed, 63 failed) |
-| `tests/lib-tests.sh` | the library with simulated facts | **263 passed, 0 failed** |
-| `tests/i18n-tests.sh` | the 31 catalogs, the generated resources, runtime language selection | **248 passed, 0 failed** |
-| `tests/package-check.sh` | `package()` of the PKGBUILD on the checkout | **128 passed, 0 failed** |
+| `tests/lib-tests.sh` | the library with simulated facts | **284 passed, 0 failed** |
+| `tests/config-tests.sh` | the settings and access helpers on a scratch `/etc`, `--config-list` and `--plan` | **79 passed, 0 failed** |
+| `tests/i18n-tests.sh` | the 31 catalogs, the generated resources, runtime language selection | **254 passed, 0 failed** |
+| `tests/package-check.sh` | `package()` of the PKGBUILD on the checkout | **141 passed, 0 failed** |
 | `tests/integration.sh` | disposable images as loop devices mounted by UDisks2, no root; GUI flows with scripted clicks; `BM=/usr/bin/bigmount` tests the installed package | **133 passed, 0 failed, 1 skipped** |
 | `shellcheck -x` | shipped code, tests, locale scripts | no findings |
 | `bash -n`, `msgfmt --check`, `desktop-file-validate`, `xmllint`, `systemd-analyze verify` | — | pass (part of the suites above) |
@@ -39,6 +40,7 @@ stable code would be a cosmetic change with regression risk.
 ```bash
 bash tests/run-tests.sh new
 bash tests/lib-tests.sh
+bash tests/config-tests.sh
 bash tests/i18n-tests.sh
 bash tests/package-check.sh
 bash tests/integration.sh                       # needs an active local session

@@ -69,6 +69,11 @@ expect=(
     "644 usr/lib/big-mount/ui.sh"
     "644 usr/lib/big-mount/doctor.sh"
     "755 usr/lib/big-mount/bigmount-drive-helper"
+    "755 usr/lib/big-mount/bigmount-config-helper"
+    "755 usr/lib/big-mount/bigmount-ntfsfix-helper"
+    "755 usr/lib/big-mount/bigmount-access-helper"
+    "644 usr/lib/big-mount/settings.sh"
+    "644 usr/lib/big-mount/config.sh"
     "644 usr/lib/big-mount/drive.sh"
     "644 usr/lib/big-mount/drive-detect.sh"
     "644 usr/lib/big-mount/drive-diag.sh"
@@ -141,6 +146,9 @@ check "service menu: KIO keys present" bash -c 'grep -q "^Type=Service" "$1" && 
 command -v xmllint >/dev/null && check "polkit policy is well-formed XML" xmllint --noout "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
 check "polkit exec.path names the installed helper" grep -q '>/usr/lib/big-mount/bigmount-holders<' "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
 check "polkit exec.path names the drive helper" grep -q '>/usr/lib/big-mount/bigmount-drive-helper<' "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
+check "polkit exec.path names the ntfsfix helper" grep -q '>/usr/lib/big-mount/bigmount-ntfsfix-helper<' "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
+check "polkit exec.path names the access helper" grep -q '>/usr/lib/big-mount/bigmount-access-helper<' "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
+check "polkit exec.path names the settings helper" grep -q '>/usr/lib/big-mount/bigmount-config-helper<' "$P/usr/share/polkit-1/actions/org.biglinux.big-mount.policy"
 command -v xmllint >/dev/null && check "icon is a well-formed SVG" xmllint --noout "$P/usr/share/icons/hicolor/scalable/apps/big-mount.svg"
 check "translation catalog loads" msgunfmt -o /dev/null "$P/usr/share/locale/pt_BR/LC_MESSAGES/big-mount.mo"
 if command -v systemd-analyze >/dev/null; then
@@ -160,7 +168,7 @@ if command -v systemd-analyze >/dev/null; then
     fi
 fi
 check "service keeps FUSE daemons alive (KillMode=process)" grep -qx 'KillMode=process' "$P/usr/lib/systemd/system/big-mount.service"
-for f in usr/bin/bigmount usr/lib/big-mount/*.sh usr/lib/big-mount/bigmount-holders usr/lib/big-mount/bigmount-drive-helper; do
+for f in usr/bin/bigmount usr/lib/big-mount/*.sh usr/lib/big-mount/bigmount-holders usr/lib/big-mount/bigmount-drive-helper usr/lib/big-mount/bigmount-config-helper usr/lib/big-mount/bigmount-ntfsfix-helper usr/lib/big-mount/bigmount-access-helper; do
     for g in "$P"/$f; do check "syntax: ${g#"$P"/}" bash -n "$g"; done
 done
 

@@ -10,10 +10,13 @@
 # Diagnostics and safe removal (bigmount --help) live in /usr/lib/big-mount
 # and are only loaded when asked for, so the boot path stays small.
 
-DRY_RUN=""
+DRY_RUN="" PLAN=""
 case "${1:-}" in
    "") ;;
    --dry-run) DRY_RUN=1 ;;
+   # The decision for every partition, as lines "plan DEV UUID DECISION
+   # MOUNTPOINT" for `bigmount --config-list`, from this same code
+   --plan) DRY_RUN=1 PLAN=1 ;;
    *)
       # Normalized: /usr/lib/big-mount, not /usr/bin/../lib/big-mount
       BIGMOUNT_LIB="$(readlink -f -- "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../lib/big-mount")"
@@ -24,9 +27,20 @@ case "${1:-}" in
       ;;
 esac
 
-if [ -e "/etc/bigmountall-no" ]; then
+if [ -e "/etc/bigmountall-no" ] && [ -z "$PLAN" ]; then
    exit 0
 fi
+
+# --plan: only the plan lines reach the output
+if [ -n "$PLAN" ]; then
+   exec 3>&1 >/dev/null
+fi
+plan() { [ -n "$PLAN" ] && printf 'plan\t%s\t%s\t%s\t%s\n' "$DEV" "${BK[UUID]:--}" "$1" "${2:-}" >&3; }
+
+# Keys, values and files of the settings (/etc/big-mount.conf and
+# /etc/big-mount.d/<UUID>.conf)
+# shellcheck source-path=SCRIPTDIR source=../lib/big-mount/settings.sh
+. "${BASH_SOURCE[0]%/*}/../lib/big-mount/settings.sh" || exit 1
 
 # Messages are translated for a person at a terminal (bigmount --dry-run) and
 # stay in English in the journal, where they are searched for and quoted in
@@ -85,6 +99,21 @@ if [ -z "$DRY_RUN" ] && [ "$EUID" -ne 0 ]; then # root-check
       $"To see what would be mounted: bigmount --dry-run" \
       $"To check the installation:    bigmount --doctor" >&2
    exit 5
+fi
+
+# The mounts belong to big-mount.service. Started from a terminal (sudo
+# bigmount), the FUSE daemons of the NTFS mounts would live in that login
+# session, and logind ends them with it (KillUserProcesses=yes in BigLinux).
+# Without systemd (a chroot, an installer) there is no service to ask.
+if [ -z "$DRY_RUN" ] && [ -d /run/systemd/system ] && [ -r /proc/self/cgroup ]; then
+   in_unit=""
+   while IFS= read -r cg; do
+      [[ $cg == */big-mount.service ]] && in_unit=1
+   done < /proc/self/cgroup
+   if [ -z "$in_unit" ]; then
+      log $"bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
+      exec systemctl restart big-mount.service
+   fi
 fi
 
 if [ -z "$DRY_RUN" ]; then
@@ -150,21 +179,31 @@ if [ -n "$pw_entry" ]; then
    IFS=: read -r _ _ UserID GroupID _ <<< "$pw_entry"
 fi
 
-# Permission mask for FAT/exFAT/NTFS (see /etc/big-mount.conf). The file is
-# parsed as data, never sourced: this runs as root.
-FILE_MASK="umask=000"
-if [ -r /etc/big-mount.conf ]; then
-   while IFS= read -r line; do
-      line="${line%%#*}"
-      line="${line//[[:space:]]/}"
-      case "$line" in
-         PERMISSIONS=shared) FILE_MASK="umask=000" ;;
-         PERMISSIONS=owner) FILE_MASK="dmask=022,fmask=022" ;;
-         PERMISSIONS=private) FILE_MASK="umask=077" ;;
-         PERMISSIONS=*) warn $"/etc/big-mount.conf: unknown value '%s', using shared" "${line#*=}" ;;
-      esac
-   done < /etc/big-mount.conf
-fi
+# Global settings; each partition's file is read when its turn comes
+declare -A BM_GLOBAL BM_PART
+bm_settings_read "$BM_SETTINGS_FILE" global BM_GLOBAL
+for line in "${BM_SETTINGS_BAD[@]}"; do
+   warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_FILE" "$line"
+done
+
+# owner_ids NAME: the uid and gid (OWNER_UID OWNER_GID) the files of FAT,
+# exFAT and NTFS get: an account, or the last login for "last-login" or an
+# account that does not exist
+declare -A OWNERS
+owner_ids() {
+   local entry uid gid
+   if [ "$1" != last-login ] && [ -z "${OWNERS[$1]:-}" ]; then
+      OWNERS[$1]="$UserID:$GroupID"
+      if entry="$(getent passwd -- "$1")"; then
+         IFS=: read -r _ _ uid gid _ <<< "$entry"
+         OWNERS[$1]="$uid:$gid"
+      else
+         warn $"owner '%s' is not a known account, using the last login" "$1"
+      fi
+   fi
+   OWNER_UID="$UserID" OWNER_GID="$GroupID"
+   [ "$1" != last-login ] && IFS=: read -r OWNER_UID OWNER_GID <<< "${OWNERS[$1]}"
+}
 
 # ---------------------------------------------------------------------------
 # Snapshot of the system, taken once. Everything below is parsed with bash
@@ -179,7 +218,25 @@ for f in /sys/block/*/diskseq; do
    read -r DISKSEQ["${d##*/}"] < "$f"
 done
 
-mapfile -t BLKID_LINES < <(blkid 2>/dev/null)
+if [ -z "$PLAN" ]; then
+   mapfile -t BLKID_LINES < <(blkid 2>/dev/null)
+else
+   # --plan runs as the person: blkid would answer from its cache, which can
+   # be older than the partitions; udev's database (lsblk) is current. Its
+   # \xNN escapes are decoded and written back as blkid lines.
+   BLKID_LINES=()
+   while IFS= read -r rest; do
+      declare -A kv=()
+      while [[ $rest =~ ^[[:space:]]*([A-Z]+)=\"([^\"]*)\"(.*)$ ]]; do
+         printf -v v '%b' "${BASH_REMATCH[2]}"
+         v="${v//\\/\\\\}" v="${v//\"/\\\"}"
+         kv[${BASH_REMATCH[1]}]="$v"
+         rest="${BASH_REMATCH[3]}"
+      done
+      BLKID_LINES+=("${kv[NAME]}: UUID=\"${kv[UUID]}\" LABEL=\"${kv[LABEL]}\" PARTLABEL=\"${kv[PARTLABEL]}\" TYPE=\"${kv[FSTYPE]}\"")
+      unset kv
+   done < <(lsblk -P -p -o NAME,UUID,LABEL,PARTLABEL,FSTYPE 2>/dev/null)
+fi
 
 # Topology and kernel transport flags (sysfs based, independent of udev)
 declare -A LS_PK LS_TYPE LS_TRAN LS_RM LS_HOTPLUG
@@ -230,6 +287,16 @@ mounted_dev_on() {
    return 1
 }
 
+# The device mounted on a folder (REPLY), empty when none
+mounted_source_on() {
+   local l
+   REPLY=""
+   for l in "${MOUNTS[@]}"; do
+      [[ $l == *" $1 "* ]] && { REPLY="${l%% *}"; return 0; }
+   done
+   return 1
+}
+
 # Split a blkid line into DEV and the BK[KEY]=value map
 declare -A BK
 blkid_parse() {
@@ -257,19 +324,6 @@ top_disk() {
    REPLY="${dev##*/}"
 }
 
-# Turn a volume label into a single, safe path component (or nothing)
-safe_label() {
-   local s="$1" LC_ALL=C
-   s="${s//[\/ ]/_}"
-   s="${s//[[:cntrl:]]/_}"
-   case "$s" in
-      . | ..) s="" ;;
-   esac
-   # NAME_MAX is 255 bytes; LC_ALL=C makes ${#s} count bytes
-   [ "${#s}" -gt 200 ] && s=""
-   REPLY="$s"
-}
-
 # ---------------------------------------------------------------------------
 # Pass 1: cheap filters, collecting the candidates that need udev data
 
@@ -292,12 +346,31 @@ for i in "${BLKID_LINES[@]}"; do
       /dev/?*) ;;
       *) continue ;;
    esac
-   if is_mounted_dev "$DEV"; then
+   # --plan judges mounted partitions too: the settings page lists them
+   if is_mounted_dev "$DEV" && [ -z "$PLAN" ]; then
       [ -n "$DRY_RUN" ] && log $"%s: skipped, already mounted" "$DEV"
       continue
    fi
    CANDIDATES+=("$i")
 done
+
+# Mounted in a fixed order, so partitions that want the same folder get it
+# the same way at every boot, whatever order the disks were found in: those
+# with a NAME in their settings first (the name was chosen for that
+# partition), then by UUID; partitions without a UUID come last, by device.
+sorted=()
+while IFS= read -r -d '' i; do sorted+=("${i#*$'\t'}"); done < <(
+   for i in "${CANDIDATES[@]}"; do
+      blkid_parse "$i"
+      rank=1
+      if [ -n "${BK[UUID]:-}" ] && bm_uuid_valid "${BK[UUID]}"; then
+         bm_settings_read "$BM_SETTINGS_DIR/${BK[UUID]}.conf" partition BM_PART
+         [ -n "${BM_PART[NAME]:-}" ] && rank=0
+      fi
+      printf '%s%s\t%s\0' "$rank" "${BK[UUID]:-~$DEV}" "$i"
+   done | LC_ALL=C sort -z
+)
+CANDIDATES=("${sorted[@]}")
 
 # udev properties of all candidates in a single call, kept as UD[dev|KEY].
 # Every device block of `udevadm info` starts with DEVPATH=.
@@ -370,9 +443,47 @@ external_reason() {
 }
 
 # ---------------------------------------------------------------------------
-# Pass 2: decide and mount, in blkid order
+# Pass 2: decide and mount, in the order sorted above
 
 STATUS=()
+NTFS_KERNEL=""
+# Folders given in this run, and (for --plan) those the last boot run
+# mounted: mount point -> device
+declare -A ASSIGNED BOOT_MOUNTED
+if [ -n "$PLAN" ] && [ -r /run/big-mount/status ]; then
+   while IFS=$'\t' read -r dev _ mp state _; do
+      [[ $dev == /dev/* ]] && [ "$state" != failed ] && BOOT_MOUNTED[$mp]="$dev"
+   done < /run/big-mount/status
+fi
+
+# State for the user session notifier (bigmount --notifier) and --diagnose,
+# written after each partition: when the unit's timeout stops a run held by
+# a hanging mount, the mounts made before it are still described. A
+# partition an earlier run mounted is skipped in this one: its line is kept
+# while it is still mounted there, checked at each write, so the reason it is
+# read-only is kept too.
+KEPT=()
+if [ -z "$DRY_RUN" ] && [ -r /run/big-mount/status ]; then
+   while IFS= read -r line; do
+      [[ $line == /dev/* && $line != *$'\t'failed$'\t'* ]] && KEPT+=("$line")
+   done < /run/big-mount/status
+fi
+write_status() {
+   local l dev mp
+   [ -z "$DRY_RUN" ] || return 0
+   [ -d /run/big-mount ] || mkdir -m 0755 /run/big-mount 2>/dev/null || return 0
+   mapfile -t MOUNTS < /proc/mounts
+   {
+      printf '# big-mount status v1: DEVICE UUID MOUNTPOINT STATE REASON\n'
+      for l in "${KEPT[@]}"; do
+         IFS=$'\t' read -r dev _ mp _ <<< "$l"
+         [[ " ${STATUS[*]} " == *" $dev"$'\t'* ]] && continue
+         mounted_dev_on "$dev" "$mp" && printf '%s\n' "$l"
+      done
+      [ "${#STATUS[@]}" -eq 0 ] || printf '%s\n' "${STATUS[@]}"
+   } > /run/big-mount/status.new && mv -f /run/big-mount/status.new /run/big-mount/status
+}
+
 for i in "${CANDIDATES[@]}"; do
    blkid_parse "$i"
    PARTITION="${DEV##*/}"
@@ -380,10 +491,12 @@ for i in "${CANDIDATES[@]}"; do
 
    if [ -z "${UD[$DEV|USEC_INITIALIZED]:-}" ]; then
       warn $"%s: udev has no information about it yet, not mounting" "$DEV"
+      plan no-udev
       continue
    fi
    if [ "${UD[$DEV|UDISKS_IGNORE]:-}" = "1" ]; then
       [ -n "$DRY_RUN" ] && log $"%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)" "$DEV"
+      plan hidden
       continue
    fi
 
@@ -392,61 +505,93 @@ for i in "${CANDIDATES[@]}"; do
    external_reason "$DEV" "$DISK"
    if [ -n "$REPLY" ]; then
       log $"%s: left to UDisks, external device (%s)" "$DEV" "$REPLY"
+      plan external
       continue
    fi
 
    # Skip partitions managed by /etc/fstab, even "noauto"
    if findmnt --fstab --source "$DEV" >/dev/null 2>&1; then
       [ -n "$DRY_RUN" ] && log $"%s: skipped, listed in /etc/fstab" "$DEV"
+      plan fstab
       continue
    fi
 
-   # 1. LABEL, 2. PARTLABEL, 3. device name
-   safe_label "${BK[LABEL]:-}"
-   LABEL_NAME="$REPLY"
-   if [ -z "$LABEL_NAME" ]; then
-      safe_label "${BK[PARTLABEL]:-}"
-      LABEL_NAME="$REPLY"
-   fi
-
-   # Resolve a free mount point with numeric suffix on collision
-   if [ -n "$LABEL_NAME" ]; then
-      BASE_NAME="$LABEL_NAME"
-      COUNTER=1
-      while : ; do
-
-         # Remove stale symlink before existence check
-         if [ -L "/mnt/$LABEL_NAME" ]; then
-            run rm "/mnt/$LABEL_NAME"
-            [ -n "$DRY_RUN" ] && break
-         fi
-
-         if [ ! -e "/mnt/$LABEL_NAME" ]; then
-            break
-         fi
-
-         # Folder exists but nothing is mounted on it (stale) — reuse
-         if ! is_mounted_on "/mnt/$LABEL_NAME"; then
-            break
-         fi
-
-         # Already mounted by this exact device — idempotent success
-         if mounted_dev_on "$DEV" "/mnt/$LABEL_NAME"; then
-            break
-         fi
-
-         # Collision with another device — increment suffix
-         LABEL_NAME="${BASE_NAME}${COUNTER}"
-         ((COUNTER++))
+   # This partition's settings, by UUID (settings.sh)
+   BM_PART=()
+   if [ -n "${BK[UUID]:-}" ] && bm_uuid_valid "${BK[UUID]}"; then
+      bm_settings_read "$BM_SETTINGS_DIR/${BK[UUID]}.conf" partition BM_PART
+      for line in "${BM_SETTINGS_BAD[@]}"; do
+         warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "$line"
       done
-
-      MOUNT_POINT="/mnt/$LABEL_NAME"
-   else
-      MOUNT_POINT="/mnt/$PARTITION"
    fi
+   bm_setting MOUNT
+   if [ "$REPLY" = no ]; then
+      [ -n "$DRY_RUN" ] && log $"%s: skipped, mounting at startup is turned off in the settings" "$DEV"
+      plan disabled
+      continue
+   fi
+
+   # 1. NAME of the settings, 2. LABEL, 3. PARTLABEL, 4. device name
+   LABEL_NAME=""
+   for name in "${BM_PART[NAME]:-}" "${BK[LABEL]:-}" "${BK[PARTLABEL]:-}"; do
+      bm_folder_name "$name"
+      LABEL_NAME="$REPLY"
+      [ -n "$LABEL_NAME" ] && break
+   done
+
+   # A free mount point, with a numeric suffix on collision. The device name
+   # goes through the same checks: another partition's label or NAME may be
+   # "sdb1" too.
+   MP_NAME="${LABEL_NAME:-$PARTITION}"
+   BASE_NAME="$MP_NAME"
+   COUNTER=1
+   while : ; do
+
+      # Taken by a partition decided on earlier in this run (a dry run or
+      # --plan mounts nothing, so the mount table cannot tell)
+      if [ -n "${ASSIGNED[/mnt/$MP_NAME]:-}" ]; then
+         MP_NAME="${BASE_NAME}${COUNTER}"
+         ((COUNTER++))
+         continue
+      fi
+
+      # Remove stale symlink before existence check
+      if [ -L "/mnt/$MP_NAME" ]; then
+         run rm "/mnt/$MP_NAME"
+         [ -n "$DRY_RUN" ] && break
+      fi
+
+      if [ ! -e "/mnt/$MP_NAME" ]; then
+         break
+      fi
+
+      # Folder exists but nothing is mounted on it (stale): reuse
+      if ! is_mounted_on "/mnt/$MP_NAME"; then
+         break
+      fi
+
+      # Already mounted by this exact device: idempotent success
+      if mounted_dev_on "$DEV" "/mnt/$MP_NAME"; then
+         break
+      fi
+
+      # --plan tells what the next boot does: a folder the last boot run
+      # mounted is given again then, in this same order, so it is free
+      # unless an earlier partition in this run took it. Any other mount
+      # (fstab, by hand) still holds its folder.
+      if [ -n "$PLAN" ] && mounted_source_on "/mnt/$MP_NAME" && [ "${BOOT_MOUNTED[/mnt/$MP_NAME]:-}" = "$REPLY" ]; then
+         break
+      fi
+
+      # Collision with another device: increment suffix
+      MP_NAME="${BASE_NAME}${COUNTER}"
+      ((COUNTER++))
+   done
+   MOUNT_POINT="/mnt/$MP_NAME"
+   ASSIGNED[$MOUNT_POINT]="$DEV"
 
    # The device we examined must still be the one behind this name
-   if [ -n "${DISKSEQ[$DISK]:-}" ] && [ -r "/sys/block/$DISK/diskseq" ]; then
+   if [ -z "$PLAN" ] && [ -n "${DISKSEQ[$DISK]:-}" ] && [ -r "/sys/block/$DISK/diskseq" ]; then
       read -r seq_now < "/sys/block/$DISK/diskseq"
       if [ "$seq_now" != "${DISKSEQ[$DISK]}" ]; then
          warn $"%s: device changed during the scan, not mounting" "$DEV"
@@ -454,6 +599,7 @@ for i in "${CANDIDATES[@]}"; do
       fi
    fi
 
+   plan mount "$MOUNT_POINT"
    created_dir=""
    [ -e "$MOUNT_POINT" ] || created_dir=1
    run mkdir -p "$MOUNT_POINT"
@@ -461,11 +607,62 @@ for i in "${CANDIDATES[@]}"; do
    state=rw
    note=""
    mount_rc=1
+   access=rw
+   bm_setting READONLY
+   [ "$REPLY" = yes ] && access=ro
+   # nodev,nosuid: the device files, setuid programs and file capabilities
+   # of another system (the root partition of another Linux) would work for
+   # every local user
+   secure=nodev,nosuid
+   bm_setting NOSUID
+   [ "$REPLY" = no ] && secure=nodev
+   # FAT, exFAT and NTFS have no owners: the options decide for every file
+   bm_setting OWNER
+   owner_ids "$REPLY"
+   bm_setting PERMISSIONS
+   case "$REPLY" in
+      owner) mask="dmask=022,fmask=022" ;;
+      private) mask="umask=077" ;;
+      *) mask="umask=000" ;;
+   esac
    case "$FSTYPE" in
       ntfs)
-         ntfs_opts="uid=$UserID,gid=$GroupID,rw,noatime,exec,$FILE_MASK,nodev,nofail,x-gvfs-show"
-         run mount -t lowntfs-3g -o "$ntfs_opts" "$DEV" "$MOUNT_POINT"
-         mount_rc=$?
+         ntfs_opts="uid=$OWNER_UID,gid=$OWNER_GID,$access,noatime,exec,$mask,$secure,nofail,x-gvfs-show"
+         bm_setting NTFS_DRIVER
+         driver="$REPLY"
+         bm_setting IGNORE_CASE
+         ignore_case="$REPLY"
+         # The read-write "ntfs" driver of Linux 7.1+. Without
+         # errors=remount-ro it writes to a volume marked for checking (after
+         # a power cut, or by Windows) and clears the mark when unmounted, so
+         # Windows would never check it; with it, such a volume is mounted
+         # read-only. -i skips /usr/bin/mount.ntfs (ntfs-3g).
+         if [ "$driver" = kernel ]; then
+            if [ -z "$NTFS_KERNEL" ]; then
+               NTFS_KERNEL=no
+               bm_kernel_ntfs && NTFS_KERNEL=yes
+            fi
+            if [ "$NTFS_KERNEL" = yes ]; then
+               kernel_opts="$ntfs_opts,errors=remount-ro"
+               [ "$ignore_case" = yes ] && kernel_opts+=",nocase"
+               run mount -i -t ntfs -o "$kernel_opts" "$DEV" "$MOUNT_POINT"
+               mount_rc=$?
+               [ "$mount_rc" -ne 0 ] && warn $"%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g" "$DEV" "$mount_rc"
+            else
+               warn $"%s: this kernel has no read-write NTFS driver, using lowntfs-3g" "$DEV"
+            fi
+            driver=lowntfs-3g
+         fi
+         # Only lowntfs-3g matches names regardless of case
+         if [ "$ignore_case" = yes ] && [ "$driver" = ntfs-3g ]; then
+            warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "IGNORE_CASE=yes"
+            ignore_case=no
+         fi
+         [ "$ignore_case" = yes ] && ntfs_opts+=",ignore_case"
+         if [ "$mount_rc" -ne 0 ]; then
+            run mount -t "$driver" -o "$ntfs_opts" "$DEV" "$MOUNT_POINT"
+            mount_rc=$?
+         fi
          # ntfs-3g refuses read-write on hibernated (14), inconsistent (13)
          # or uncleanly unmounted (15) volumes. Reading does not change the
          # volume, so offer the files read-only and tell the user why.
@@ -476,17 +673,21 @@ for i in "${CANDIDATES[@]}"; do
          esac
          if [ -n "$note" ]; then
             warn $"%s: NTFS refused read-write mount (%s), retrying read-only" "$DEV" "$note"
-            run mount -t lowntfs-3g -o "${ntfs_opts/,rw,/,ro,}" "$DEV" "$MOUNT_POINT"
+            run mount -t "$driver" -o "${ntfs_opts/,rw,/,ro,}" "$DEV" "$MOUNT_POINT"
             mount_rc=$?
             state=ro
          fi
          ;;
       *fat*)
-         run mount -o "uid=$UserID,gid=$GroupID,noatime,rw,$FILE_MASK,nodev,nofail,x-gvfs-show" "$DEV" "$MOUNT_POINT"
+         run mount -o "uid=$OWNER_UID,gid=$OWNER_GID,noatime,$access,$mask,$secure,nofail,x-gvfs-show" "$DEV" "$MOUNT_POINT"
          mount_rc=$?
          ;;
       *)
-         run mount -o "noatime,rw,nodev,nofail,x-gvfs-show" "$DEV" "$MOUNT_POINT"
+         # READONLY: ext3/ext4 would still replay their journal on a
+         # read-only mount; noload keeps them untouched
+         extra=""
+         [ "$access" = ro ] && [[ $FSTYPE == ext[34] ]] && extra=",noload"
+         run mount -o "noatime,$access,$secure,nofail,x-gvfs-show$extra" "$DEV" "$MOUNT_POINT"
          mount_rc=$?
          ;;
    esac
@@ -495,6 +696,7 @@ for i in "${CANDIDATES[@]}"; do
       err $"%s: mount of %s on %s failed (exit %s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$mount_rc"
       printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" failed "${note:-mount-exit-$mount_rc}"
       STATUS+=("$line")
+      write_status
       if [ -n "$created_dir" ]; then
          run rmdir "$MOUNT_POINT" 2>/dev/null
       fi
@@ -502,6 +704,10 @@ for i in "${CANDIDATES[@]}"; do
    fi
 
    mapfile -t MOUNTS < /proc/mounts
+
+   if [ "$access" = ro ]; then
+      state=ro note=readonly-setting
+   fi
 
    # Record the real state: drivers fall back to read-only on their own
    # (ntfs-3g for hibernated or unclean volumes, mount(8) for write-protected
@@ -512,7 +718,16 @@ for i in "${CANDIDATES[@]}"; do
          read -r _ _ _ mount_opts _ <<< "$l"
          if [[ ,$mount_opts, == *,ro,* ]]; then
             state=ro
-            if [ "$FSTYPE" = ntfs ]; then note=ntfs-readonly; else note=readonly-fallback; fi
+            note=readonly-fallback
+            if [ "$FSTYPE" = ntfs ]; then
+               # A hibernated Windows (Fast Startup included) leaves the
+               # "hibr" signature at the start of hiberfil.sys; other
+               # volumes it left open carry no such mark. A regular file
+               # only: a link or a FIFO on the volume would hold the boot
+               hibr="" hiberfil="$MOUNT_POINT/hiberfil.sys"
+               [ -f "$hiberfil" ] && [ ! -L "$hiberfil" ] && IFS= read -r -N 4 hibr 2>/dev/null < "$hiberfil"
+               if [ "${hibr,,}" = hibr ]; then note=ntfs-hibernated; else note=ntfs-readonly; fi
+            fi
             warn $"%s: the driver mounted %s read-only on its own (%s)" "$DEV" "$FSTYPE" "$note"
          fi
          break
@@ -526,6 +741,7 @@ for i in "${CANDIDATES[@]}"; do
    fi
    printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" "$state" "${note:--}"
    STATUS+=("$line")
+   write_status
 
    # Reverse symlink /mnt/<device> -> mount point, refreshing a stale one
    if [ -n "$LABEL_NAME" ] && [ "$MOUNT_POINT" != "/mnt/$PARTITION" ]; then
@@ -539,24 +755,6 @@ for i in "${CANDIDATES[@]}"; do
    fi
 done
 
-# State for the user session notifier (bigmount --notifier) and --diagnose.
-# A partition an earlier run mounted is skipped in this one: its line is kept
-# while it is still mounted there, so the reason it is read-only is kept too.
-if [ -z "$DRY_RUN" ]; then
-   if [ -r /run/big-mount/status ]; then
-      while IFS=$'\t' read -r dev uuid mp st why; do
-         if [[ $dev != /dev/* ]] || [ "$st" = failed ] || ! mounted_dev_on "$dev" "$mp"; then continue; fi
-         [[ " ${STATUS[*]} " == *" $dev"$'\t'* ]] && continue
-         printf -v line '%s\t%s\t%s\t%s\t%s' "$dev" "$uuid" "$mp" "$st" "$why"
-         STATUS=("$line" "${STATUS[@]}")
-      done < /run/big-mount/status
-   fi
-   if [ -d /run/big-mount ] || mkdir -m 0755 /run/big-mount 2>/dev/null; then
-      {
-         printf '# big-mount status v1: DEVICE UUID MOUNTPOINT STATE REASON\n'
-         [ "${#STATUS[@]}" -gt 0 ] && printf '%s\n' "${STATUS[@]}"
-      } > /run/big-mount/status
-   fi
-fi
+write_status
 
 exit 0

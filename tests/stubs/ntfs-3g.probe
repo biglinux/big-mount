@@ -1,0 +1,5 @@
+#!/bin/bash
+# Stub ntfs-3g.probe: logs the call and answers $PROBE_RC (0: free to write)
+: "${TESTROOT:?stub called outside the test harness}"
+echo "ntfs-3g.probe $*" >> "$TESTROOT/ntfsfix.log"
+exit "${PROBE_RC:-0}"

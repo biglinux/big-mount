@@ -228,7 +228,9 @@ sudo pacman -U ./big-mount-*.pkg.tar*
 - Nothing is restarted automatically, and nothing runs in your session by
   default. The new boot code runs at the next boot. The package prints how
   to apply it right away: `sudo systemctl restart big-mount` is safe, and
-  mounted NTFS volumes stay mounted (verified on a running system).
+  mounted NTFS volumes stay mounted (verified on a running system). `sudo
+  bigmount` without options restarts the service too: mounted from a
+  terminal, the NTFS volumes would end with its login session.
 - Your `/etc/big-mount.conf` is kept on updates (`backup=`).
 
 Check what was installed, and which code it runs:
@@ -340,7 +342,7 @@ A disk is failing and you need the files? Go to
 ### 4.1 Sequence
 
 ```text
-big-mount.service (Type=oneshot, After=local-fs.target, KillMode=process)
+big-mount.service (Type=oneshot, After=local-fs.target, Before=systemd-user-sessions.service, KillMode=process)
 └─ /usr/bin/bigmount
    1. exits if /etc/bigmountall-no exists
    2. locks /run/lock/big-mount.lock (flock), so two runs never overlap
@@ -351,7 +353,7 @@ big-mount.service (Type=oneshot, After=local-fs.target, KillMode=process)
    6. pass 1: drops what is not a filesystem, what is virtual and what is already mounted
    7. asks udev about every candidate in a single call (udevadm info),
       and waits for udev ONCE (udevadm settle) if a device is not processed yet
-   8. pass 2, for each candidate, in blkid order:
+   8. pass 2, for each candidate: those with a NAME first, then by UUID (the same names at every boot):
         hidden by UDisks? external? listed in fstab? -> not mounted
         choose /mnt/<label>, check the diskseq again, mount, read the real state back
    9. writes /run/big-mount/status for the notifier and the diagnosis
@@ -365,6 +367,7 @@ processes** (see [Performance](#15-performance)).
 | Case | Why |
 | --- | --- |
 | partition in `/etc/fstab` (even `noauto`) | the administrator's explicit configuration always wins |
+| `MOUNT=no` in its settings, or `AUTOMOUNT=no` without `MOUNT=yes` | turned off in the settings ([9](#9-configuration)) |
 | already mounted | no double mounts |
 | `swap`, `squashfs` | not user data |
 | `crypto_LUKS`, `BitLocker`, `LVM2_member`, RAID/ZFS/bcache members, no `TYPE` | containers, not filesystems |
@@ -388,7 +391,7 @@ device to UDisks:
 | kernel (sysfs) | `device/type = SD` | SD card in an internal reader (`MMC` is soldered eMMC: internal) |
 | udev | `ID_BUS=usb`/`ieee1394`, `ID_PATH` containing `-usb-` | the same information, seen by udev |
 | udev | `ID_DRIVE_FLASH_SD=1`, `ID_DRIVE_MEDIA_FLASH_SD=1` | SD cards |
-| udev | `UDISKS_SYSTEM=0` | an administrator's rule, e.g. for eSATA bays ([9.3](#93-esata-bays-and-other-special-cases)) |
+| udev | `UDISKS_SYSTEM=0` | an administrator's rule, e.g. for eSATA bays ([9.4](#94-esata-bays-and-other-special-cases)) |
 
 To see the decision for every device (excerpt from the development machine):
 
@@ -398,11 +401,11 @@ $ sudo bigmount --dry-run
 /dev/nvme0n1p2: skipped, listed in /etc/fstab
 /dev/sdd1: left to UDisks, external device (transport=usb hotplug ID_BUS=usb ID_PATH=usb)
 dry-run: mkdir -p /mnt/Basic_data_partition
-dry-run: mount -t lowntfs-3g -o uid=1000,gid=1007,rw,noatime,exec,umask=000,nodev,nofail,x-gvfs-show /dev/sdb3 /mnt/Basic_data_partition
+dry-run: mount -t lowntfs-3g -o uid=1000,gid=1007,rw,noatime,exec,umask=000,nodev,nosuid,nofail,x-gvfs-show /dev/sdb3 /mnt/Basic_data_partition
 /dev/sdb3: would be mounted ntfs on /mnt/Basic_data_partition (rw)
 /dev/sdb1: skipped, hidden by udev/UDisks (UDISKS_IGNORE)
 dry-run: mkdir -p /mnt/Dados
-dry-run: mount -o noatime,rw,nodev,nofail,x-gvfs-show /dev/sda1 /mnt/Dados
+dry-run: mount -o noatime,rw,nodev,nosuid,nofail,x-gvfs-show /dev/sda1 /mnt/Dados
 /dev/sda1: would be mounted btrfs on /mnt/Dados (rw)
 ```
 
@@ -413,14 +416,19 @@ English.
 
 ### 4.4 Mount point name
 
-1. The filesystem `LABEL`; without one, the `PARTLABEL` (GPT partition
-   name); without both, the device name (`sdb3`).
-2. Spaces, `/` and control characters become `_`. Accents and Unicode are
-   kept (`Family Photos` → `/mnt/Family_Photos`).
-3. `.` and `..` are rejected (`..` would mount over `/`), and so are labels
-   longer than 200 bytes. In both cases the device name is used.
+1. `NAME` in the partition's settings ([9.2](#92-settings-of-each-partition));
+   else the filesystem `LABEL`; without one, the `PARTLABEL` (GPT partition
+   name); without all of them, the device name (`sdb3`).
+2. Spaces, `/`, `\` and control characters become `_`. Accents and Unicode
+   are kept (`Family Photos` → `/mnt/Family_Photos`). A `\` would stay
+   invisible in the mount table, which writes it as `\134`.
+3. `.`, `..` and `user-mount` are rejected (`..` would mount over `/`,
+   `user-mount` is the compatibility link), and so are labels longer than 200
+   bytes. In these cases the device name is used.
 4. If `/mnt/<name>` is used by **another** device, a number is added:
-   `Data1`, `Data2`... Empty directories and stale links are reused.
+   `Data1`, `Data2`... The device name goes through the same check, so a
+   partition whose label is `sdb1` never shares a folder with `/dev/sdb1`.
+   Empty directories and stale links are reused.
 5. The link `/mnt/<device>` → `/mnt/<label>` is created (`/mnt/sda1` →
    `/mnt/Data`). An old link pointing elsewhere, for example after the disks
    changed order, is updated. A real directory or file at that path is never
@@ -433,14 +441,25 @@ The label comes from the device and is untrusted: it never goes through
 
 | Filesystem | Command |
 | --- | --- |
-| NTFS | `mount -t lowntfs-3g -o uid=U,gid=G,rw,noatime,exec,MASK,nodev,nofail,x-gvfs-show` |
-| FAT32, exFAT (`TYPE` containing `fat`) | `mount -o uid=U,gid=G,noatime,rw,MASK,nodev,nofail,x-gvfs-show` |
-| ext4, Btrfs, XFS, F2FS and others | `mount -o noatime,rw,nodev,nofail,x-gvfs-show` |
+| NTFS | `mount -t lowntfs-3g -o uid=U,gid=G,rw,noatime,exec,MASK,nodev,nosuid,nofail,x-gvfs-show` |
+| FAT32, exFAT (`TYPE` containing `fat`) | `mount -o uid=U,gid=G,noatime,rw,MASK,nodev,nosuid,nofail,x-gvfs-show` |
+| ext4, Btrfs, XFS, F2FS and others | `mount -o noatime,rw,nodev,nosuid,nofail,x-gvfs-show` |
 
-- `U`/`G`: UID and GID of the last user who logged in.
+- `U`/`G`: UID and GID of the account in `OWNER`, by default the last person
+  who logged in.
 - `MASK`: `umask=000` by default; see [`PERMISSIONS`](#91-etcbig-mountconf).
 - `x-gvfs-show`: shows the partition in Dolphin and Nautilus.
 - ext4/Btrfs/XFS keep the filesystem's own permissions.
+- `nodev,nosuid`: the device files, setuid programs and file capabilities of
+  another system, such as the root partition of another Linux, do not work
+  from `/mnt`, as on the drives UDisks mounts. `exec` stays, for games and
+  Wine/Proton prefixes. A partition that must keep them (a chroot where a
+  normal account runs `sudo`, the root of a container or of systemd-nspawn)
+  goes in `/etc/fstab`, which Big-Mount leaves alone, or is remounted with
+  `sudo mount -o remount,suid /mnt/<label>`.
+- Two partitions with the same label get `/mnt/<label>` and `/mnt/<label>1`
+  in UUID order, so each keeps its folder from boot to boot (a Steam library
+  configured there keeps working).
 
 ### 4.6 Windows NTFS partitions
 
@@ -456,6 +475,26 @@ The label comes from the device and is untrusted: it never goes through
   session, is never used.
 - To write again, shut Windows down completely (Shift + Shut down) or
   disable Fast Startup.
+- **Driver:** `lowntfs-3g` unless the settings say otherwise (`NTFS_DRIVER`,
+  [9.1](#91-etcbig-mountconf)). Measured on disposable images, the
+  read-write kernel driver of Linux 7.3 mounts a volume marked for checking
+  (after a power cut, or by Windows) read-only with `errors=remount-ro`
+  (without it, it writes and clears the mark, so Windows never checks the
+  volume); it keeps the permissions of each file created on Linux, so other
+  accounts cannot change them; and it cannot delete or rename a file with
+  `? * < > "` in its name, names ntfs-3g has always accepted: it reports a
+  collation error and the whole volume becomes read-only.
+- **ntfsfix only on request.** The settings page offers to clear the mark
+  with `ntfsfix -d` (`bigmount-ntfsfix-helper DEV`, polkit action
+  `org.biglinux.big-mount.ntfsfix`, password every time), only on a
+  partition the boot run mounted read-only, which it mounts again
+  afterwards. It first asks `ntfs-3g.probe --readwrite` and refuses a
+  hibernated volume or one left by Fast Startup: `ntfsfix` empties the
+  journal of such a volume even when it refuses it.
+- **Steam and Proton libraries** work on these mounts: the files belong to
+  the owner, `exec` is on, and symbolic links and names with `:` (a Proton
+  prefix creates `dosdevices/c:`) are accepted. A fixed `NAME` keeps the
+  library path when the label changes.
 
 ### 4.7 Status file
 
@@ -500,13 +539,21 @@ waiting for udev to finish processing /dev/sde1
 Description=BigLinux automount internal partitions
 After=local-fs.target
 RequiresMountsFor=/mnt
+Before=systemd-user-sessions.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/bigmount
+TimeoutStartSec=90s
 KillMode=process
 ```
+
+`Before=systemd-user-sessions.service` makes logins wait for the mounts, so
+a Steam library or anything a session opens at login is already in `/mnt`.
+`TimeoutStartSec=90s` bounds that wait: a oneshot has no start timeout by
+default, and a mount that hangs on a failing disk would otherwise keep the
+login screen away.
 
 `KillMode=process` matters: the NTFS FUSE daemon (`mount.lowntfs-3g`) is
 started inside the service. With the default `control-group`, a `systemctl
@@ -1331,6 +1378,8 @@ empty target is refused.
 | `bigmount --gui-drive-check [DISK]` | no | the same application, opened on the health of the drive |
 | `bigmount --secure-erase DISK` | no (UDisks2 asks for the administrator password; `sudo` when there is no graphical session) | erases a whole internal SATA drive with its own Secure Erase, after confirmation, then checks it ([5.4](#54-drive-errors-and-secure-erase)) |
 | `bigmount --notifier` | no | session notifier (off by default; turned on in the menu of the application) |
+| `bigmount --config-list` | no | the settings of the automount and of each partition, with the decision of the next boot, as JSON (what the settings page reads) |
+| `bigmount --plan` | no | the decision and folder the next boot gives each partition, one tab-separated line each (`plan DEV UUID DECISION MOUNTPOINT`, UUID `-` for a partition without one); it reads the partitions from udev (`lsblk`), not from blkid's cache |
 | `bigmount --doctor` | no | read-only self-check of the installation, the service, the session and the storage stack; anonymized, for bug reports ([12.2](#122-bigmount---doctor)) |
 | `bigmount -V`, `--version` | no | version, package and source revision |
 | `bigmount -h`, `--help` | no | help |
@@ -1382,33 +1431,80 @@ fi
 
 ### 9.1 `/etc/big-mount.conf`
 
-```ini
-# Who may write to INTERNAL FAT, exFAT and NTFS partitions mounted under /mnt
-PERMISSIONS=shared
-```
+The page **Disks and partitions** of Big System Config writes these
+settings; the files can also be edited by hand. Changes take effect at the
+next boot. Lines are `KEY=value`; `#` starts a comment.
 
-| Value | Mount options | Effect |
+| Key | Values | Effect |
+| --- | --- | --- |
+| `AUTOMOUNT` | `yes` (default), `no` | mount the internal partitions at startup; with `no`, only those whose settings say `MOUNT=yes` |
+| `PERMISSIONS` | `shared` (default), `owner`, `private` | who may write to FAT, exFAT and NTFS (below) |
+| `OWNER` | `last-login` (default), an account name | whose files they are on FAT, exFAT and NTFS |
+| `NOSUID` | `yes` (default), `no` | `no` lets setuid programs and file capabilities of another system run with their privileges ([4.5](#45-mount-options)) |
+| `NTFS_DRIVER` | `lowntfs-3g` (default), `ntfs-3g`, `kernel` | the NTFS driver ([4.6](#46-windows-ntfs-partitions)) |
+
+| `PERMISSIONS` | Mount options | Effect |
 | --- | --- | --- |
 | `shared` (default) | `umask=000` | every local account reads, writes and runs files: the behavior of every previous version |
-| `owner` | `dmask=022,fmask=022` | only the last user who logged in writes; everyone reads (running programs stays allowed, for Wine/Steam) |
-| `private` | `umask=077` | only the last user who logged in has access |
+| `owner` | `dmask=022,fmask=022` | only the owner (`OWNER`) writes; everyone reads (running programs stays allowed, for Wine/Steam) |
+| `private` | `umask=077` | only the owner has access |
 
-- Applies to internal FAT/exFAT/NTFS. ext4, Btrfs, XFS, etc. keep their own
-  permissions.
-- The file is parsed as data, never executed. An unknown value is reported
-  in the journal and `shared` is used.
-- It is kept on package updates (`backup=` in the PKGBUILD).
-- Apply without rebooting: `sudo systemctl restart big-mount`. Partitions
-  that are already mounted keep their options until they are mounted again.
+- `PERMISSIONS` and `OWNER` apply to FAT/exFAT/NTFS. ext4, Btrfs, XFS, etc.
+  keep their own permissions.
+- `NTFS_DRIVER=kernel` uses the read-write `ntfs` driver of Linux 7.1+
+  (`lowntfs-3g` only when the kernel has none, or refuses the volume): a
+  volume marked for checking stays read-only until Windows checks it or the
+  mark is cleared, files one account creates cannot be changed by the
+  others, so `shared` does not hold for them, and deleting or renaming a
+  file with `? * < > "` in its name makes the whole volume read-only
+  ([`docs/03`](docs/03-filesystem-support.md)).
+- The files are parsed as data, never executed. A line with an unknown key or
+  value is reported in the journal and ignored: in a partition's file the
+  global value applies, in `/etc/big-mount.conf` the default.
+- `/etc/big-mount.conf` is kept on package updates (`backup=` in the PKGBUILD).
 
-### 9.2 Disable the automatic mounting
+### 9.2 Settings of each partition
+
+`/etc/big-mount.d/<UUID>.conf` (the UUID is shown by `lsblk -f`) takes
+`PERMISSIONS`, `OWNER`, `NOSUID` and `NTFS_DRIVER` for that partition alone,
+and these:
+
+| Key | Values | Effect |
+| --- | --- | --- |
+| `MOUNT` | `yes`, `no` (default: `AUTOMOUNT`) | mount this partition at startup |
+| `NAME` | a folder name | `/mnt/<NAME>` instead of the label: a Steam library or a shortcut keeps working when the label changes in Windows. Partitions with a `NAME` get their folder first; one whose label wanted the same folder gets a number (`Games1`). The helper refuses a `NAME` that gives the folder of another partition's `NAME` (exit 2). At most 200 bytes, without `/`, `\`, `#`, control characters or a blank at either end, and not `user-mount` |
+| `READONLY` | `no` (default), `yes` | mount without writing (ext3/ext4 with `noload`, so their journal is not replayed; XFS, Btrfs and F2FS still replay theirs); recorded as `readonly-setting`, so the notifier does not warn about it |
+| `IGNORE_CASE` | `no` (default), `yes` | NTFS: names match whatever their case, as on Windows (`ignore_case` of lowntfs-3g, `nocase` of the kernel driver); renaming only the case fails. Not with `NTFS_DRIVER=ntfs-3g` |
+
+The settings page writes both files through
+`/usr/lib/big-mount/bigmount-config-helper` ([11](#11-security-and-privileges)):
 
 ```bash
-sudo touch /etc/bigmountall-no      # disable
+pkexec /usr/lib/big-mount/bigmount-config-helper set global AUTOMOUNT=no
+pkexec /usr/lib/big-mount/bigmount-config-helper set 38CE9483CE943AD8 MOUNT=yes NAME=Games
+pkexec /usr/lib/big-mount/bigmount-config-helper set 38CE9483CE943AD8 NAME=   # back to the label
+pkexec /usr/lib/big-mount/bigmount-config-helper reset 38CE9483CE943AD8
+pkexec /usr/lib/big-mount/bigmount-config-helper turn-on   # enable big-mount.service, remove /etc/bigmountall-no
+pkexec /usr/lib/big-mount/bigmount-access-helper set 38CE9483CE943AD8 OWNER=maria NOSUID=no
+```
+
+`OWNER` and `NOSUID`, and a `reset` of a partition that has either, go
+through `bigmount-access-helper`, which asks the password every time; the
+settings helper refuses them (exit 5).
+
+`bigmount --config-list` reports whether `big-mount.service` is enabled
+(`service_enabled`) and whether `/etc/bigmountall-no` exists: either one
+keeps every partition unmounted at startup, and the settings page offers
+**Turn On**.
+
+### 9.3 Disable the automatic mounting entirely
+
+```bash
+sudo touch /etc/bigmountall-no      # disable, whatever the settings say
 sudo rm /etc/bigmountall-no         # enable again
 ```
 
-### 9.3 eSATA bays and other special cases
+### 9.4 eSATA bays and other special cases
 
 The kernel does not mark eSATA ports as removable. For Big-Mount (and
 UDisks) to treat an eSATA disk as external, add a udev rule:
@@ -1423,12 +1519,13 @@ EOF
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-To **prevent** an internal partition from being mounted, either put it in
+To **prevent** an internal partition from being mounted, set `MOUNT=no` in
+its settings ([9.2](#92-settings-of-each-partition)), put it in
 `/etc/fstab` with `noauto`, or hide it entirely with
 `ENV{UDISKS_IGNORE}="1"`.
 
-To mount a partition somewhere else or with other options, put it in
-`/etc/fstab`. Big-Mount never touches partitions listed there.
+For options the settings do not offer, put the partition in `/etc/fstab`.
+Big-Mount never touches partitions listed there.
 
 ---
 
@@ -1451,15 +1548,20 @@ To mount a partition somewhere else or with other options, put it in
 | `/usr/lib/big-mount/drive-gui.py`, `gui/` | the application of `--gui-drive` (GTK 4, libadwaita), with its welcome screen and About |
 | `/usr/lib/big-mount/drive-erase.sh` | Secure Erase for the application: the check, a ticket, the erase |
 | `/usr/lib/big-mount/bigmount-drive-helper` | privileged helper of the drive manager (through `pkexec`) |
+| `/usr/lib/big-mount/settings.sh` | the keys, values and files of the settings, read by the boot, `--config-list` and the settings helper |
+| `/usr/lib/big-mount/config.sh` | `--config-list` (loaded only by it) |
+| `/usr/lib/big-mount/bigmount-config-helper` | privileged helper that writes the settings (through `pkexec`) |
+| `/usr/lib/big-mount/bigmount-access-helper` | privileged helper for `OWNER` and `NOSUID`, the password every time (through `pkexec`) |
+| `/usr/lib/big-mount/bigmount-ntfsfix-helper` | privileged helper that clears the check mark of an NTFS partition (through `pkexec`) |
 | `/usr/lib/big-mount/version` | the git revision the package was built from |
 | `/usr/lib/big-mount/bigmount-holders` | privileged, read-only helper (through `pkexec`) |
 | `/usr/lib/systemd/system/big-mount.service` | boot service |
 | `/usr/share/libalpm/hooks/big-mount.hook` | enables the service on the first installation |
-| `/etc/big-mount.conf` | configuration ([9.1](#91-etcbig-mountconf)) |
+| `/etc/big-mount.conf` | global settings ([9.1](#91-etcbig-mountconf)) |
 | `/usr/share/big-mount/big-mount-notifier.desktop` | the notifier entry, copied to `~/.config/autostart/` only when you turn it on |
 | `/usr/share/applications/big-mount.desktop` | "Big-Mount" launcher |
 | `/usr/share/kio/servicemenus/big-mount.desktop` | Dolphin service menu |
-| `/usr/share/polkit-1/actions/org.biglinux.big-mount.policy` | polkit actions of the two privileged helpers |
+| `/usr/share/polkit-1/actions/org.biglinux.big-mount.policy` | polkit actions of the privileged helpers |
 | `/usr/share/icons/hicolor/scalable/apps/big-mount.svg` | icon |
 | `/usr/share/locale/pt_BR/LC_MESSAGES/big-mount.mo` | Brazilian Portuguese translation |
 
@@ -1471,6 +1573,8 @@ Files created while running:
 | `/media` → `/mnt`, `/mnt/user-mount` → `/run/media` | service | compatibility links |
 | `/run/big-mount/status` | service | state of the boot mounts |
 | `/run/lock/big-mount.lock` | service | lock against simultaneous runs |
+| `/etc/big-mount.d/<UUID>.conf` | settings helper | settings of one partition ([9.2](#92-settings-of-each-partition)) |
+| `/run/lock/big-mount-settings.lock` | settings helper | one change written at a time |
 | `$XDG_RUNTIME_DIR/big-mount-drive-<disk>.lock` | removal | one removal of a drive at a time (private to the user) |
 | `~/.local/state/big-mount/notified` | notifier | warnings already shown during this boot |
 | `~/.config/big-mount/gui.ini` | application | the view of the Home (list or grid) and whether the welcome screen is shown |
@@ -1489,6 +1593,9 @@ big-mount.service ── writes ──▶  /run/big-mount/status ── reads �
 user actions ── udisksctl/D-Bus ──▶ UDisks2 ── polkit decides (password if needed)
 "programs of all users" ── pkexec ──▶ /usr/lib/big-mount/bigmount-holders (read-only)
 "block writing, SMART, image" ── pkexec ──▶ /usr/lib/big-mount/bigmount-drive-helper
+settings page ── pkexec ──▶ /usr/lib/big-mount/bigmount-config-helper ── writes ──▶ /etc/big-mount.conf, /etc/big-mount.d
+settings page ── pkexec ──▶ /usr/lib/big-mount/bigmount-access-helper ── OWNER, NOSUID ──▶ /etc/big-mount.conf, /etc/big-mount.d
+settings page ── pkexec ──▶ /usr/lib/big-mount/bigmount-ntfsfix-helper ── ntfsfix -d ──▶ one NTFS partition
 ```
 
 - **Root** only runs the boot path and the `bigmount-holders` helper. The
@@ -1506,6 +1613,28 @@ user actions ── udisksctl/D-Bus ──▶ UDisks2 ── polkit decides (pas
   by you, never on the disk being read. The window does not run as root.
   [`docs/17-drive-security.md`](docs/17-drive-security.md) has each command and what
   it refuses.
+- **The settings** are written by `bigmount-config-helper`, with its own polkit
+  action (`org.biglinux.big-mount.configure`, `auth_admin_keep`), a clean
+  environment and a fixed `PATH`. It accepts only the keys and values of
+  `settings.sh` (a `NAME` without `/`, `#` or control characters, a UUID made
+  of letters, digits and `-`), checks every argument before writing, refuses
+  a linked settings folder or file, and replaces a file whole. The boot run
+  reads the files as data and never sources them.
+- **Who owns the files and whether setuid programs run** (`OWNER`,
+  `NOSUID`) go through `bigmount-access-helper` (action
+  `org.biglinux.big-mount.configure-access`, `auth_admin`: the password every
+  time). The settings helper's action keeps the authorization for a while,
+  so it refuses those keys: the access helper runs it with
+  `BM_ACCESS_GRANTED` set, a variable pkexec never passes on from a caller.
+- **Clearing the check mark of an NTFS partition** goes through
+  `bigmount-ntfsfix-helper`, a program of its own so that its polkit action
+  (`org.biglinux.big-mount.ntfsfix`, `auth_admin`: the password every time)
+  is the only one that can start it. It accepts only a partition that
+  `/run/big-mount/status` records as mounted read-only by the boot run and
+  that is still mounted at that folder, so the running system, `/etc/fstab`
+  entries and devices the boot run did not mount are refused. It asks
+  `ntfs-3g.probe --readwrite` before `ntfsfix -d` and has
+  `big-mount.service` mount the partition again however it ends.
 - **Mounting, unmounting, locking, powering off and taking ownership** go
   through UDisks2, whose own polkit policy decides. Big-Mount widens no
   permission.
@@ -1535,7 +1664,8 @@ user actions ── udisksctl/D-Bus ──▶ UDisks2 ── polkit decides (pas
 - A test scans the shipped code for forbidden commands (`ntfsfix`, `mkfs`,
   `fsck`, `umount -f/-l`, `kill -9`, `fuser -k`, `chmod -R`, `chown -R`,
   `remove_hiberfile`, `--force`, and in the drive manager also `dd`, `wipefs`,
-  `eval`, `btrfs check --repair`).
+  `eval`, `btrfs check --repair`). The one `ntfsfix` allowed is the one a
+  person starts from the settings page, after `ntfs-3g.probe`.
 
 ---
 
@@ -1739,6 +1869,7 @@ logic: it only calls `bigmount --drive ... --json`.
 bash tests/run-tests.sh new        # boot path with stubs
 bash tests/run-tests.sh old        # the original script, as a reference
 bash tests/lib-tests.sh            # library: decisions, process policy, removal protections, notifications
+bash tests/config-tests.sh         # settings helper and --config-list, on a scratch copy of the tree
 bash tests/i18n-tests.sh           # catalog, generated resources, runtime languages
 bash tests/package-check.sh        # package() on the checkout, installed files, metadata
 bash tests/drive-tests.sh          # drive manager, with fixtures instead of the machine
@@ -1776,6 +1907,8 @@ shopt -s extglob    # for tests/!(bigmount.old).sh: every suite but the original
 shellcheck -x -P big-mount/usr/lib/big-mount:tests \
     big-mount/usr/bin/bigmount big-mount/usr/lib/big-mount/*.sh \
     big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper \
+    big-mount/usr/lib/big-mount/bigmount-config-helper big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper \
+    big-mount/usr/lib/big-mount/bigmount-access-helper \
     locale/*.sh tests/stubs/* tests/!(bigmount.old).sh
 ```
 

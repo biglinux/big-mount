@@ -34,12 +34,38 @@ EXE="$(mktemp -d -p "${TMPDIR:-/var/tmp}")"
 ORIG_HOME="$HOME"
 trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK" "$EXE"' EXIT
 
+# bm_boot_status: a status line holds while the boot mount does
+begin "boot status"
+FAKE_MOUNTS=""  # "DEV MOUNTPOINT" lines
+findmnt() {
+    local src="" mp="" d m
+    while [ $# -gt 0 ]; do
+        case $1 in -S) src=$2; shift ;; -M) mp=$2; shift ;; esac
+        shift
+    done
+    while read -r d m; do
+        [ "$d" = "$src" ] && { [ -z "$mp" ] || [ "$m" = "$mp" ]; } && return 0
+    done <<< "$FAKE_MOUNTS"
+    return 1
+}
+status_of() { REPLY=""; FAKE_MOUNTS="$2"; bm_boot_status "$1"; printf '%s' "${REPLY:-none}"; }
+ORIG_STATUS_FILE="$BM_STATUS_FILE" BM_STATUS_FILE="$WORK/status"
+printf '/dev/sdz1\tu-1\t/mnt/A\tro\treadonly-setting\n/dev/sdz2\tu-2\t/mnt/B\tfailed\tmount-exit-32\n' > "$BM_STATUS_FILE"
+check "still at its boot folder" eq "$(status_of /dev/sdz1 "/dev/sdz1 /mnt/A")" "ro readonly-setting"
+check "mounted again elsewhere" eq "$(status_of /dev/sdz1 "/dev/sdz1 /run/media/u/A")" none
+check "unmounted since boot" eq "$(status_of /dev/sdz1 "")" none
+check "failure while unmounted" eq "$(status_of /dev/sdz2 "")" "failed mount-exit-32"
+check "failure, mounted since" eq "$(status_of /dev/sdz2 "/dev/sdz2 /run/media/u/B")" none
+check "device not in the file" eq "$(status_of /dev/sdz3 "/dev/sdz3 /mnt/C")" none
+BM_STATUS_FILE="$ORIG_STATUS_FILE"
+unset -f findmnt status_of
+
 # ----- fake facts for bm_diagnose_write ----------------------------------------
 # fake DEV MP FSTYPE MOUNTTYPE VFSOPTS FSOPTS [PART_RO] [DISK_RO]
 fake() {
     F=([NAME]="$1" [KNAME]="${1##*/}" [DISK]="/dev/sdz" [FSTYPE]="$3" [RO]="${7:-0}" [DISK_RO]="${8:-0}")
     FAKE_MP="$2" FAKE_TYPE="$4" FAKE_VFS="$5" FAKE_FS="$6"
-    FAKE_KMSG=() FAKE_BOOT="" FAKE_FSTAB=0 FAKE_NTFS_FALLBACK=1
+    FAKE_KMSG=() FAKE_BOOT="" FAKE_FSTAB=0 FAKE_NTFS_FALLBACK=1 FAKE_NTFS_DRIVER="NTFS filesystem support"
 }
 bm_mounts() {
     M_TARGET=() M_FSTYPE=() M_VFSOPT=() M_FSOPT=()
@@ -49,6 +75,7 @@ bm_mounts() {
 bm_kernel_messages() { KMSG=("${FAKE_KMSG[@]}"); }
 bm_boot_status() { REPLY="$FAKE_BOOT"; [ -n "$FAKE_BOOT" ]; }
 bm_ntfs3g_fallback() { return "$FAKE_NTFS_FALLBACK"; }
+modinfo() { printf '%s\n' "$FAKE_NTFS_DRIVER"; }
 findmnt() { [ "$1" = --fstab ] && return $((1 - FAKE_FSTAB)); command findmnt "$@"; }
 
 mkdir -p "$WORK/rw" "$WORK/locked" "$WORK/os/@/etc" "$WORK/win/Windows/System32" "$WORK/media/run/media/u/X"
@@ -76,10 +103,30 @@ fake /dev/sdz1 "$WORK/rw" hfsplus hfsplus ro ro; diag
 check "journaled HFS+ -> unsupported (G)" eq "$D_CAUSE" unsupported
 fake /dev/sdz1 "$WORK/rw" ntfs ntfs ro ro; diag
 check "legacy read-only ntfs driver -> unsupported (G)" eq "$D_CAUSE" unsupported
+# Linux 7.1+ driver: the superblock goes read-only, the mount stays rw
+fake /dev/sdz1 "$WORK/rw" ntfs ntfs rw,noatime ro,uid=1000,errors=remount-ro
+FAKE_NTFS_DRIVER="NTFS read-write filesystem driver"
+FAKE_KMSG=("ntfs: (device sdz1): load_system_files(): Windows is hibernated.  Mounting read-only.  Run chkdsk."); diag
+check "kernel ntfs read-only -> ntfs-unsafe (D)" eq "$D_CAUSE" ntfs-unsafe
+check "D: kernel reason recorded" eq "${D_DETAIL%%:*}" ntfs-hibernated
+bm_cause_key
+check "kernel ntfs, hibernated: the Windows text, no driver switch" eq "$REPLY" ntfs-unsafe
+FAKE_KMSG=("ntfs: (device sdz1): load_system_files(): Volume is dirty.  Mounting read-only.  Run chkdsk and mount in Windows."); diag
+bm_cause_key
+check "kernel ntfs, dirty: the text that offers lowntfs-3g" eq "$REPLY" ntfs-unsafe-kernel
+fake /dev/sdz1 "$WORK/rw" ntfs fuseblk ro ro; FAKE_BOOT="ro readonly-setting"; diag
+check "READONLY=yes -> mounted-ro, not unsafe NTFS" eq "$D_CAUSE" mounted-ro
+check "READONLY=yes: no fix offered" eq "$D_FIX" ""
+bm_cause_key
+check "READONLY=yes: explained as a choice" eq "$REPLY" mounted-ro-setting
+bm_js $'a\xffb\xc2\x85c é\t"'
+check "bm_js: invalid UTF-8 and C1 controls become ?, the rest escaped" eq "$REPLY" '"a?b?c é\t\""'
 fake /dev/sdz1 "$WORK/rw" ntfs fuseblk ro,nosuid ro; FAKE_NTFS_FALLBACK=0; diag
 check "NTFS read-only -> ntfs-unsafe (D)" eq "$D_CAUSE" ntfs-unsafe
 check "D: driver fallback recorded" eq "${D_DETAIL%%:*}" ntfs-3g
 check "D: never offers a fix" eq "$D_FIX" ""
+bm_cause_key
+check "ntfs-3g read-only: the Windows text" eq "$REPLY" ntfs-unsafe
 fake /dev/sdz1 "$WORK/rw" ntfs fuseblk ro ro; FAKE_BOOT="ro ntfs-hibernated"; diag
 check "D: reason from the boot status" eq "$D_DETAIL" "big-mount: ntfs-hibernated"
 fake /dev/sdz1 "" ntfs "" "" ""; FAKE_BOOT="failed ntfs-inconsistent"; diag
