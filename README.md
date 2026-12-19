@@ -1379,7 +1379,7 @@ empty target is refused.
 | `bigmount --secure-erase DISK` | no (UDisks2 asks for the administrator password; `sudo` when there is no graphical session) | erases a whole internal SATA drive with its own Secure Erase, after confirmation, then checks it ([5.4](#54-drive-errors-and-secure-erase)) |
 | `bigmount --notifier` | no | session notifier (off by default; turned on in the menu of the application) |
 | `bigmount --config-list` | no | the settings of the automount and of each partition, with the decision of the next boot, as JSON (what the settings page reads) |
-| `bigmount --plan` | no | the decision and folder the next boot gives each partition, one tab-separated line each (`plan DEV UUID DECISION MOUNTPOINT`); it reads the partitions from udev (`lsblk`), not from blkid's cache |
+| `bigmount --plan` | no | the decision and folder the next boot gives each partition, one tab-separated line each (`plan DEV UUID DECISION MOUNTPOINT`, UUID `-` for a partition without one); it reads the partitions from udev (`lsblk`), not from blkid's cache |
 | `bigmount --doctor` | no | read-only self-check of the installation, the service, the session and the storage stack; anonymized, for bug reports ([12.2](#122-bigmount---doctor)) |
 | `bigmount -V`, `--version` | no | version, package and source revision |
 | `bigmount -h`, `--help` | no | help |

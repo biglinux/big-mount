@@ -313,13 +313,22 @@ bm_opt_value() {
    return 1
 }
 
-# Line of /run/big-mount/status for DEV: "STATE REASON" in REPLY
+# Line of /run/big-mount/status for DEV: "STATE REASON" in REPLY. The line
+# describes the boot mount and holds while the partition is mounted at the
+# folder it records; a failure holds while the partition stays unmounted.
 bm_boot_status() {
-   local dev state reason
+   local dev mp state reason
    REPLY=""
    [ -r "$BM_STATUS_FILE" ] || return 1
-   while IFS=$'\t' read -r dev _ _ state reason; do
-      [ "$dev" = "$1" ] && { REPLY="$state $reason"; return 0; }
+   while IFS=$'\t' read -r dev _ mp state reason; do
+      [ "$dev" = "$1" ] || continue
+      if [ "$state" = failed ]; then
+         findmnt -rn -S "$dev" >/dev/null && return 1
+      else
+         findmnt -rn -S "$dev" -M "$mp" >/dev/null || return 1
+      fi
+      REPLY="$state $reason"
+      return 0
    done < "$BM_STATUS_FILE"
    return 1
 }

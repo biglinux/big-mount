@@ -10,6 +10,8 @@
 #   MOUNT_RO_TYPES="ntfs ..."         read-write requests of these types
 #                                     succeed read-only, as the kernel driver
 #                                     does for a volume marked for checking
+#   MOUNT_KILL_DEV="/dev/a"           a mount of it kills bigmount, as the
+#                                     unit's timeout does with a hanging mount
 # (ntfs-3g exits 13 inconsistent, 14 hibernated, 15 unclean; see ntfs-3g.probe(8))
 : "${TESTROOT:?stub called outside the test harness}"
 args=("$@")
@@ -32,6 +34,8 @@ for ((i = 0; i < ${#args[@]}; i++)); do
 done
 src="${positional[0]}"
 tgt="${positional[1]}"
+
+[ "$src" = "${MOUNT_KILL_DEV:-}" ] && { kill -KILL "$PPID"; exit 1; }
 
 mode=rw
 [[ ",$opts," == *,ro,* ]] && mode=ro

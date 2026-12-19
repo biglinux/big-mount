@@ -35,7 +35,7 @@ fi
 if [ -n "$PLAN" ]; then
    exec 3>&1 >/dev/null
 fi
-plan() { [ -n "$PLAN" ] && printf 'plan\t%s\t%s\t%s\t%s\n' "$DEV" "${BK[UUID]:-}" "$1" "${2:-}" >&3; }
+plan() { [ -n "$PLAN" ] && printf 'plan\t%s\t%s\t%s\t%s\n' "$DEV" "${BK[UUID]:--}" "$1" "${2:-}" >&3; }
 
 # Keys, values and files of the settings (/etc/big-mount.conf and
 # /etc/big-mount.d/<UUID>.conf)
@@ -455,6 +455,33 @@ if [ -n "$PLAN" ] && [ -r /run/big-mount/status ]; then
       [[ $dev == /dev/* ]] && [ "$state" != failed ] && BOOT_MOUNTED[$mp]="$dev"
    done < /run/big-mount/status
 fi
+
+# State for the user session notifier (bigmount --notifier) and --diagnose,
+# written after each partition: when the unit's timeout stops a run held by
+# a hanging mount, the mounts made before it are still described. A
+# partition an earlier run mounted is skipped in this one: its line is kept
+# while it is still mounted there, so the reason it is read-only is kept too.
+KEPT=()
+if [ -z "$DRY_RUN" ] && [ -r /run/big-mount/status ]; then
+   while IFS=$'\t' read -r dev uuid mp st why; do
+      if [[ $dev != /dev/* ]] || [ "$st" = failed ] || ! mounted_dev_on "$dev" "$mp"; then continue; fi
+      printf -v line '%s\t%s\t%s\t%s\t%s' "$dev" "$uuid" "$mp" "$st" "$why"
+      KEPT+=("$line")
+   done < /run/big-mount/status
+fi
+write_status() {
+   local l
+   [ -z "$DRY_RUN" ] || return 0
+   [ -d /run/big-mount ] || mkdir -m 0755 /run/big-mount 2>/dev/null || return 0
+   {
+      printf '# big-mount status v1: DEVICE UUID MOUNTPOINT STATE REASON\n'
+      for l in "${KEPT[@]}"; do
+         [[ " ${STATUS[*]} " == *" ${l%%$'\t'*}"$'\t'* ]] || printf '%s\n' "$l"
+      done
+      [ "${#STATUS[@]}" -eq 0 ] || printf '%s\n' "${STATUS[@]}"
+   } > /run/big-mount/status.new && mv -f /run/big-mount/status.new /run/big-mount/status
+}
+
 for i in "${CANDIDATES[@]}"; do
    blkid_parse "$i"
    PARTITION="${DEV##*/}"
@@ -667,6 +694,7 @@ for i in "${CANDIDATES[@]}"; do
       err $"%s: mount of %s on %s failed (exit %s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$mount_rc"
       printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" failed "${note:-mount-exit-$mount_rc}"
       STATUS+=("$line")
+      write_status
       if [ -n "$created_dir" ]; then
          run rmdir "$MOUNT_POINT" 2>/dev/null
       fi
@@ -711,6 +739,7 @@ for i in "${CANDIDATES[@]}"; do
    fi
    printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" "$state" "${note:--}"
    STATUS+=("$line")
+   write_status
 
    # Reverse symlink /mnt/<device> -> mount point, refreshing a stale one
    if [ -n "$LABEL_NAME" ] && [ "$MOUNT_POINT" != "/mnt/$PARTITION" ]; then
@@ -724,24 +753,6 @@ for i in "${CANDIDATES[@]}"; do
    fi
 done
 
-# State for the user session notifier (bigmount --notifier) and --diagnose.
-# A partition an earlier run mounted is skipped in this one: its line is kept
-# while it is still mounted there, so the reason it is read-only is kept too.
-if [ -z "$DRY_RUN" ]; then
-   if [ -r /run/big-mount/status ]; then
-      while IFS=$'\t' read -r dev uuid mp st why; do
-         if [[ $dev != /dev/* ]] || [ "$st" = failed ] || ! mounted_dev_on "$dev" "$mp"; then continue; fi
-         [[ " ${STATUS[*]} " == *" $dev"$'\t'* ]] && continue
-         printf -v line '%s\t%s\t%s\t%s\t%s' "$dev" "$uuid" "$mp" "$st" "$why"
-         STATUS=("$line" "${STATUS[@]}")
-      done < /run/big-mount/status
-   fi
-   if [ -d /run/big-mount ] || mkdir -m 0755 /run/big-mount 2>/dev/null; then
-      {
-         printf '# big-mount status v1: DEVICE UUID MOUNTPOINT STATE REASON\n'
-         [ "${#STATUS[@]}" -gt 0 ] && printf '%s\n' "${STATUS[@]}"
-      } > /run/big-mount/status
-   fi
-fi
+write_status
 
 exit 0

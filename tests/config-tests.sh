@@ -130,7 +130,7 @@ check "three settings" eq "${#BACK[@]}" 3
 
 begin "helper: refuses bad input and writes nothing"
 before="$(cat "$PDIR/AB12-CD34.conf")"
-for args in "set ../../etc/x MOUNT=no" "set AB12-CD34 MOUNT=maybe" "set AB12-CD34 AUTOMOUNT=no" \
+for args in "set ../../etc/x MOUNT=no" "set - MOUNT=no" "set -AB12 MOUNT=no" "set AB12-CD34 MOUNT=maybe" "set AB12-CD34 AUTOMOUNT=no" \
     "set global MOUNT=no" "set AB12-CD34 NAME=a/b" "set AB12-CD34 NAME=.." "set AB12-CD34 OWNER=Root" \
     "set AB12-CD34 PERMISSIONS=shared garbage" "set AB12-CD34" "reset global" "chmod AB12-CD34" \
     "set global =yes" "set global automount=no"; do

@@ -90,7 +90,8 @@ run_script() {
     env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" \
         MOUNT_FAIL_DEVS="${MOUNT_FAIL_DEVS:-}" MOUNT_RC_RW="${MOUNT_RC_RW:-}" \
         MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" \
-        MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" FAKE_NTFS_DRIVER="${FAKE_NTFS_DRIVER:-}" bash "$tmp" "$@"
+        MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" \
+        MOUNT_KILL_DEV="${MOUNT_KILL_DEV:-}" FAKE_NTFS_DRIVER="${FAKE_NTFS_DRIVER:-}" bash "$tmp" "$@"
 }
 
 report() {
@@ -503,8 +504,8 @@ test_plan_output() {
     setup_root "$root"
     printf '%s\n' '/dev/sda1: LABEL="Data" UUID="u-1" TYPE="ext4"' '/dev/sda2: LABEL="Off" UUID="u-2" TYPE="ext4"' \
         '/dev/sda3: LABEL="Tab" UUID="u-3" TYPE="ext4"' '/dev/sdd1: LABEL="Pen" UUID="u-4" TYPE="vfat"' \
-        '/dev/sda4: LABEL="Here" UUID="u-5" TYPE="ext4"' > "$root/fake-blkid"
-    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata" "sda3 sda sata" "sdd1 sdd usb 1" "sda4 sda sata"
+        '/dev/sda4: LABEL="Here" UUID="u-5" TYPE="ext4"' '/dev/sda5: LABEL="NoId" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata" "sda3 sda sata" "sdd1 sdd usb 1" "sda4 sda sata" "sda5 sda sata"
     disk "$root" sda; disk "$root" sdd 1
     echo "/dev/sda3" > "$root/fake-fstab"
     echo "/dev/sda4 $root/mnt/Here ext4 rw 0 0" > "$root/proc/mounts"; mkdir -p "$root/mnt/Here"
@@ -516,6 +517,7 @@ test_plan_output() {
     ASSERT_MSG="fstab"; assert_true grep -qxF "plan	/dev/sda3	u-3	fstab	" <<<"$out"
     ASSERT_MSG="external"; assert_true grep -qxF "plan	/dev/sdd1	u-4	external	" <<<"$out"
     ASSERT_MSG="already mounted: its folder"; assert_true grep -qxF "plan	/dev/sda4	u-5	mount	$root/mnt/Here" <<<"$out"
+    ASSERT_MSG="no UUID: a dash keeps the columns"; assert_true grep -qxF "plan	/dev/sda5	-	mount	$root/mnt/NoId" <<<"$out"
     ASSERT_MSG="nothing mounted or created"; assert_false test -s "$root/mount.log"
 }
 
@@ -1002,6 +1004,26 @@ test_status_and_lock() {
     ASSERT_MSG="mount helpers do not inherit the lock (FUSE daemons outlive bigmount)"; assert_false test -s "$root/fd.log"
 }
 
+# The unit's timeout kills a run held by a hanging mount: the partitions
+# mounted before it keep their line, which the NTFS repair needs.
+test_status_survives_timeout() {
+    begin "status-kept-when-the-run-is-killed"
+    local root="$HERE/tmp-status-kill"
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="Data" UUID="u-1" TYPE="ext4"' '/dev/sda2: LABEL="Hang" UUID="u-2" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata"
+    disk "$root" sda
+    MOUNT_KILL_DEV=/dev/sda2 run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="the run was stopped at the hanging mount"; assert_false status_has "$root" "/dev/sda2"
+    ASSERT_MSG="the mount made before it is described"; assert_true status_has "$root" "/dev/sda1	u-1	$root/mnt/Data	rw	-"
+    ASSERT_MSG="no half-written file left"; assert_false test -e "$root/run/big-mount/status.new"
+    # A later run that mounts nothing still drops the line of what is gone
+    : > "$root/proc/mounts"; echo "/dev/sda1" > "$root/fake-fstab"; echo "/dev/sda2" >> "$root/fake-fstab"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="a run that adds no line replaces the status"; assert_false status_has "$root" "/dev/sda1"
+    ASSERT_MSG="  ... and leaves no half-written file"; assert_false test -e "$root/run/big-mount/status.new"
+}
+
 test_lock_released_with_fuse_daemon() {
     begin "lock-free-while-ntfs-daemon-lives"
     local root="$HERE/tmp-lock-fuse"
@@ -1338,6 +1360,7 @@ test_label_command_substitution
 test_stale_reverse_symlink
 test_dry_run
 test_status_and_lock
+test_status_survives_timeout
 test_lock_released_with_fuse_daemon
 test_field_report_messages
 test_mmc_name_not_cut

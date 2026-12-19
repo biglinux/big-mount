@@ -34,6 +34,32 @@ EXE="$(mktemp -d -p "${TMPDIR:-/var/tmp}")"
 ORIG_HOME="$HOME"
 trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK" "$EXE"' EXIT
 
+# bm_boot_status: a status line holds while the boot mount does
+begin "boot status"
+FAKE_MOUNTS=""  # "DEV MOUNTPOINT" lines
+findmnt() {
+    local src="" mp="" d m
+    while [ $# -gt 0 ]; do
+        case $1 in -S) src=$2; shift ;; -M) mp=$2; shift ;; esac
+        shift
+    done
+    while read -r d m; do
+        [ "$d" = "$src" ] && { [ -z "$mp" ] || [ "$m" = "$mp" ]; } && return 0
+    done <<< "$FAKE_MOUNTS"
+    return 1
+}
+status_of() { REPLY=""; FAKE_MOUNTS="$2"; bm_boot_status "$1"; printf '%s' "${REPLY:-none}"; }
+ORIG_STATUS_FILE="$BM_STATUS_FILE" BM_STATUS_FILE="$WORK/status"
+printf '/dev/sdz1\tu-1\t/mnt/A\tro\treadonly-setting\n/dev/sdz2\tu-2\t/mnt/B\tfailed\tmount-exit-32\n' > "$BM_STATUS_FILE"
+check "still at its boot folder" eq "$(status_of /dev/sdz1 "/dev/sdz1 /mnt/A")" "ro readonly-setting"
+check "mounted again elsewhere" eq "$(status_of /dev/sdz1 "/dev/sdz1 /run/media/u/A")" none
+check "unmounted since boot" eq "$(status_of /dev/sdz1 "")" none
+check "failure while unmounted" eq "$(status_of /dev/sdz2 "")" "failed mount-exit-32"
+check "failure, mounted since" eq "$(status_of /dev/sdz2 "/dev/sdz2 /run/media/u/B")" none
+check "device not in the file" eq "$(status_of /dev/sdz3 "/dev/sdz3 /mnt/C")" none
+BM_STATUS_FILE="$ORIG_STATUS_FILE"
+unset -f findmnt status_of
+
 # ----- fake facts for bm_diagnose_write ----------------------------------------
 # fake DEV MP FSTYPE MOUNTTYPE VFSOPTS FSOPTS [PART_RO] [DISK_RO]
 fake() {

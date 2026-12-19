@@ -74,9 +74,11 @@ bm_setting_valid() {
    esac
 }
 
-# A UUID becomes a file name: letters, digits and "-" only. LC_ALL=C: in
+# A UUID becomes a file name: letters, digits and "-", with "-" never first,
+# so it is neither an option nor the "-" --plan prints for a partition without
+# one. LC_ALL=C: in
 # pt_BR, [a-z] also matches accented letters
-bm_uuid_valid() { local LC_ALL=C; [[ $1 =~ ^[A-Za-z0-9-]{1,64}$ ]]; }
+bm_uuid_valid() { local LC_ALL=C; [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,63}$ ]]; }
 
 # bm_device_name NAME: a device path a root helper may resolve: /dev/ and
 # letters, digits and ._/:+- only, no "..". LC_ALL=C as above: pkexec keeps
