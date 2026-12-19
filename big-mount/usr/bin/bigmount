@@ -460,23 +460,25 @@ fi
 # written after each partition: when the unit's timeout stops a run held by
 # a hanging mount, the mounts made before it are still described. A
 # partition an earlier run mounted is skipped in this one: its line is kept
-# while it is still mounted there, so the reason it is read-only is kept too.
+# while it is still mounted there, checked at each write, so the reason it is
+# read-only is kept too.
 KEPT=()
 if [ -z "$DRY_RUN" ] && [ -r /run/big-mount/status ]; then
-   while IFS=$'\t' read -r dev uuid mp st why; do
-      if [[ $dev != /dev/* ]] || [ "$st" = failed ] || ! mounted_dev_on "$dev" "$mp"; then continue; fi
-      printf -v line '%s\t%s\t%s\t%s\t%s' "$dev" "$uuid" "$mp" "$st" "$why"
-      KEPT+=("$line")
+   while IFS= read -r line; do
+      [[ $line == /dev/* && $line != *$'\t'failed$'\t'* ]] && KEPT+=("$line")
    done < /run/big-mount/status
 fi
 write_status() {
-   local l
+   local l dev mp
    [ -z "$DRY_RUN" ] || return 0
    [ -d /run/big-mount ] || mkdir -m 0755 /run/big-mount 2>/dev/null || return 0
+   mapfile -t MOUNTS < /proc/mounts
    {
       printf '# big-mount status v1: DEVICE UUID MOUNTPOINT STATE REASON\n'
       for l in "${KEPT[@]}"; do
-         [[ " ${STATUS[*]} " == *" ${l%%$'\t'*}"$'\t'* ]] || printf '%s\n' "$l"
+         IFS=$'\t' read -r dev _ mp _ <<< "$l"
+         [[ " ${STATUS[*]} " == *" $dev"$'\t'* ]] && continue
+         mounted_dev_on "$dev" "$mp" && printf '%s\n' "$l"
       done
       [ "${#STATUS[@]}" -eq 0 ] || printf '%s\n' "${STATUS[@]}"
    } > /run/big-mount/status.new && mv -f /run/big-mount/status.new /run/big-mount/status
