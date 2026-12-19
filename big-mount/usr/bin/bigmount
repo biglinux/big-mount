@@ -2,28 +2,29 @@
 #
 # bigmount - BigLinux automount for internal partitions
 #
-# Without arguments (as run by big-mount.service) it mounts, as root, the
-# partitions of internal disks under /mnt/<label>. Removable, hot-pluggable
-# and USB/FireWire/SD/Thunderbolt devices are left to UDisks2 (Plasma,
-# Dolphin), and partitions listed in /etc/fstab are never touched.
+# Run by big-mount.service, as root, it mounts the partitions of internal
+# disks under /mnt/<label>. Removable, hot-pluggable and
+# USB/FireWire/SD/Thunderbolt devices are left to UDisks2 (Plasma, Dolphin),
+# and partitions listed in /etc/fstab are never touched.
 #
-# Diagnostics and safe removal (bigmount --help) live in /usr/lib/big-mount
-# and are only loaded when asked for, so the boot path stays small.
+#   bigmount --dry-run   what the boot would do, as any account
+#   bigmount --plan      the decision for every partition, as lines
+#                        "plan DEV UUID DECISION MOUNTPOINT", from this same
+#                        code; read by the Disks and partitions page of Big
+#                        System Config
+#
+# The settings are /etc/big-mount.conf (documented there) and
+# /etc/big-mount.d/<UUID>.conf; Big System Config writes them. What each
+# partition got is kept in /run/big-mount/status, which that page reads.
 
 DRY_RUN="" PLAN=""
 case "${1:-}" in
    "") ;;
    --dry-run) DRY_RUN=1 ;;
-   # The decision for every partition, as lines "plan DEV UUID DECISION
-   # MOUNTPOINT" for `bigmount --config-list`, from this same code
    --plan) DRY_RUN=1 PLAN=1 ;;
    *)
-      # Normalized: /usr/lib/big-mount, not /usr/bin/../lib/big-mount
-      BIGMOUNT_LIB="$(readlink -f -- "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../lib/big-mount")"
-      # shellcheck source-path=SCRIPTDIR source=../lib/big-mount/cli.sh
-      . "$BIGMOUNT_LIB/cli.sh" || exit 1
-      bm_main "$@"
-      exit
+      printf 'usage: bigmount [--dry-run | --plan]\n' >&2
+      exit 2
       ;;
 esac
 
@@ -37,32 +38,122 @@ if [ -n "$PLAN" ]; then
 fi
 plan() { [ -n "$PLAN" ] && printf 'plan\t%s\t%s\t%s\t%s\n' "$DEV" "${BK[UUID]:--}" "$1" "${2:-}" >&3; }
 
-# Keys, values and files of the settings (/etc/big-mount.conf and
-# /etc/big-mount.d/<UUID>.conf)
-# shellcheck source-path=SCRIPTDIR source=../lib/big-mount/settings.sh
-. "${BASH_SOURCE[0]%/*}/../lib/big-mount/settings.sh" || exit 1
+# ---------------------------------------------------------------------------
+# Settings. Lines are KEY=value; blanks around the key and the value are
+# dropped and "#" starts a comment. A key missing from a partition's file
+# takes the global value; one missing from both takes the default. The files
+# are data and are never sourced: this runs as root.
 
-# Messages are translated for a person at a terminal (bigmount --dry-run) and
-# stay in English in the journal, where they are searched for and quoted in
-# bug reports. $"..." is resolved by bash itself: no extra process.
-# journald turns a leading "<N>" into the syslog priority of the line.
-shopt -s noexpand_translation 2>/dev/null
-# Translations are only looked for when a person reads them (a terminal, or
-# a user who ran bigmount without options): the boot run spends no process
-if [ -t 1 ] || { [ -z "$DRY_RUN" ] && [ "$EUID" -ne 0 ]; }; then # root-check
-   TEXTDOMAINDIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../share/locale"
-   export TEXTDOMAINDIR
-fi
-if [ -t 1 ]; then
-   P_WARN="" P_ERR=""
-   export TEXTDOMAIN=big-mount
-else
+BM_SETTINGS_FILE=/etc/big-mount.conf
+BM_SETTINGS_DIR=/etc/big-mount.d
+BM_GLOBAL_KEYS="AUTOMOUNT PERMISSIONS NOSUID NTFS_DRIVER OWNER"
+BM_PARTITION_KEYS="MOUNT NAME READONLY PERMISSIONS NOSUID NTFS_DRIVER OWNER IGNORE_CASE"
+
+# bm_setting_default KEY: its value when no file sets it (REPLY)
+bm_setting_default() {
+   case "$1" in
+      AUTOMOUNT | MOUNT | NOSUID) REPLY=yes ;;
+      READONLY | IGNORE_CASE) REPLY=no ;;
+      PERMISSIONS) REPLY=shared ;;
+      # The kernel driver of Linux 7.3 cannot delete or rename a name with
+      # ? * < > or ", and makes the volume read-only when asked to: names
+      # ntfs-3g has always accepted
+      NTFS_DRIVER) REPLY=lowntfs-3g ;;
+      OWNER) REPLY=last-login ;;
+      *) REPLY="" ;;
+   esac
+}
+
+# bm_setting_valid SCOPE KEY VALUE: SCOPE is global or partition
+bm_setting_valid() {
+   local LC_ALL=C keys=" $BM_GLOBAL_KEYS " bytes
+   [ "$1" = partition ] && keys=" $BM_PARTITION_KEYS "
+   [[ $2 =~ ^[A-Z_]+$ && $keys == *" $2 "* ]] || return 1
+   case "$2" in
+      AUTOMOUNT | MOUNT | NOSUID | READONLY | IGNORE_CASE) [[ $3 == yes || $3 == no ]] ;;
+      PERMISSIONS) [[ $3 == shared || $3 == owner || $3 == private ]] ;;
+      NTFS_DRIVER) [[ $3 == lowntfs-3g || $3 == ntfs-3g || $3 == kernel ]] ;;
+      OWNER) [[ $3 == last-login || $3 =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] ;;
+      # A folder name under /mnt (blanks become "_"): at most 200 bytes;
+      # valid UTF-8 with no control character (C1 included); no "\" (the
+      # mount table writes it as \134, so the folder would never look taken);
+      # no blank at either end (the reader drops them); not the
+      # compatibility link /mnt/user-mount
+      NAME)
+         bytes=${#3}
+         LC_ALL=C.UTF-8
+         [[ $bytes -le 200 && $3 != . && $3 != .. && $3 != user-mount && $3 != */* && $3 != *#* && $3 != *\\* \
+            && $3 != *[![:print:]]* && $3 != [[:space:]]* && $3 != *[[:space:]] && -n $3 ]]
+         ;;
+      *) false ;;
+   esac
+}
+
+# A UUID becomes a file name: letters, digits and "-", with "-" never first.
+# LC_ALL=C: in pt_BR, [a-z] also matches accented letters.
+bm_uuid_valid() { local LC_ALL=C; [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,63}$ ]]; }
+
+# bm_settings_read FILE SCOPE ARRAY: the valid settings of FILE into the
+# associative ARRAY (emptied first). The lines it refused go to
+# BM_SETTINGS_BAD, for the caller to report. A missing file sets nothing.
+# LC_ALL=C: only ASCII blanks are dropped, as Big System Config does when it
+# reads and writes these files; in a UTF-8 locale [[:space:]] also matches
+# Unicode blanks such as U+3000.
+bm_settings_read() {
+   local file="$1" scope="$2" line key val LC_ALL=C
+   local -n parsed="$3"
+   parsed=()
+   BM_SETTINGS_BAD=()
+   [ -r "$file" ] || return 0
+   while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%%#*}"
+      [[ $line == *[![:space:]]* ]] || continue
+      key="${line%%=*}" val=""
+      [[ $line == *=* ]] && val="${line#*=}"
+      key="${key#"${key%%[![:space:]]*}"}" key="${key%"${key##*[![:space:]]}"}"
+      val="${val#"${val%%[![:space:]]*}"}" val="${val%"${val##*[![:space:]]}"}"
+      if [[ $line == *=* ]] && bm_setting_valid "$scope" "$key" "$val"; then
+         # shellcheck disable=SC2034  # parsed is the caller's array (nameref)
+         parsed["$key"]="$val"
+      else
+         BM_SETTINGS_BAD+=("$line")
+      fi
+   done < "$file"
+}
+
+# bm_setting KEY: the value in force for the partition whose settings are in
+# BM_PART, over the global ones in BM_GLOBAL, else the default (REPLY). MOUNT
+# falls back to the global AUTOMOUNT.
+bm_setting() {
+   local global_key="$1"
+   [ "$1" = MOUNT ] && global_key=AUTOMOUNT
+   REPLY="${BM_PART[$1]:-${BM_GLOBAL[$global_key]:-}}"
+   [ -n "$REPLY" ] || bm_setting_default "$1"
+}
+
+# bm_folder_name TEXT: the folder under /mnt that a NAME, label or GPT name
+# gives, as one safe path component, or nothing (REPLY)
+bm_folder_name() {
+   local s="$1" LC_ALL=C
+   s="${s//[\/ \\]/_}"
+   s="${s//[[:cntrl:]]/_}"
+   case "$s" in
+      . | .. | user-mount) s="" ;;
+   esac
+   # NAME_MAX is 255 bytes; LC_ALL=C makes ${#s} count bytes
+   [ "${#s}" -gt 200 ] && s=""
+   REPLY="$s"
+}
+
+# ---------------------------------------------------------------------------
+
+# journald turns a leading "<N>" into the syslog priority of the line
+P_WARN="" P_ERR=""
+if [ ! -t 1 ]; then
    P_WARN="<4>" P_ERR="<3>"
-   # A domain without catalogs: every message stays as written
-   export TEXTDOMAIN=big-mount-journal
 fi
-# log|warn|err FORMAT ARGS...: FORMAT is always a constant (translatable)
-# string, data only ever goes in ARGS
+# log|warn|err FORMAT ARGS...: FORMAT is always a constant string, data only
+# ever goes in ARGS
 # shellcheck disable=SC2059
 log()  { local f="$1"; shift; printf -- "$f"'\n' "$@"; }
 # shellcheck disable=SC2059
@@ -89,15 +180,11 @@ run() {
 
 # Mounting is the job of big-mount.service, as root. A person who runs
 # "bigmount" at a terminal gets an explanation instead of one permission
-# error per command (exit 5: not authorized, as in the other modes).
-# bash translates $"..." while it parses a command, so the domain is chosen
-# by a command of its own, before the block that prints
-[ -z "$DRY_RUN" ] && [ "$EUID" -ne 0 ] && TEXTDOMAIN=big-mount # root-check
+# error per command (exit 5: not authorized).
 if [ -z "$DRY_RUN" ] && [ "$EUID" -ne 0 ]; then # root-check
-   printf '%s\n' $"bigmount: mounting the internal partitions needs administrator rights. big-mount.service does it at every boot." \
-      $"To mount them now:            sudo systemctl restart big-mount" \
-      $"To see what would be mounted: bigmount --dry-run" \
-      $"To check the installation:    bigmount --doctor" >&2
+   printf '%s\n' "bigmount: mounting the internal partitions needs administrator rights. big-mount.service does it at every boot." \
+      "To mount them now:            sudo systemctl restart big-mount" \
+      "To see what would be mounted: bigmount --dry-run" >&2
    exit 5
 fi
 
@@ -111,7 +198,7 @@ if [ -z "$DRY_RUN" ] && [ -d /run/systemd/system ] && [ -r /proc/self/cgroup ]; 
       [[ $cg == */big-mount.service ]] && in_unit=1
    done < /proc/self/cgroup
    if [ -z "$in_unit" ]; then
-      log $"bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
+      log "bigmount: big-mount.service mounts the partitions, so they stay mounted after this terminal closes. Restarting it; its messages: journalctl -b -u big-mount"
       exec systemctl restart big-mount.service
    fi
 fi
@@ -122,12 +209,12 @@ if [ -z "$DRY_RUN" ]; then
    old_umask="$(umask)"
    umask 077
    if ! { exec 9>/run/lock/big-mount.lock; } 2>/dev/null; then
-      err $"cannot open the lock file /run/lock/big-mount.lock, giving up"
+      err "cannot open the lock file /run/lock/big-mount.lock, giving up"
       exit 1
    fi
    umask "$old_umask"
    if ! flock -w 60 9; then
-      err $"another bigmount is still running, giving up"
+      err "another bigmount is still running, giving up"
       exit 1
    fi
 fi
@@ -169,7 +256,7 @@ UserID=0
 GroupID=0
 pw_entry=""
 if [ -n "$UserLastLogin" ] && ! pw_entry="$(getent passwd -- "$UserLastLogin")"; then
-   warn $"last login '%s' is not a known account, ignoring it" "$UserLastLogin"
+   warn "last login '%s' is not a known account, ignoring it" "$UserLastLogin"
    pw_entry=""
 fi
 if [ -z "$pw_entry" ]; then
@@ -183,7 +270,7 @@ fi
 declare -A BM_GLOBAL BM_PART
 bm_settings_read "$BM_SETTINGS_FILE" global BM_GLOBAL
 for line in "${BM_SETTINGS_BAD[@]}"; do
-   warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_FILE" "$line"
+   warn "%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_FILE" "$line"
 done
 
 # owner_ids NAME: the uid and gid (OWNER_UID OWNER_GID) the files of FAT,
@@ -198,7 +285,7 @@ owner_ids() {
          IFS=: read -r _ _ uid gid _ <<< "$entry"
          OWNERS[$1]="$uid:$gid"
       else
-         warn $"owner '%s' is not a known account, using the last login" "$1"
+         warn "owner '%s' is not a known account, using the last login" "$1"
       fi
    fi
    OWNER_UID="$UserID" OWNER_GID="$GroupID"
@@ -334,13 +421,13 @@ for i in "${BLKID_LINES[@]}"; do
       "" | swap | squashfs) continue ;;
       # Containers and members: LUKS, LVM, md/fake RAID, ZFS, VMFS, ...
       crypto_* | BitLocker | *_member | bcache | ceph | DM_snapshot_cow | drbd)
-         [ -n "$DRY_RUN" ] && log $"%s: skipped, %s is not a filesystem" "$DEV" "${BK[TYPE]}"
+         [ -n "$DRY_RUN" ] && log "%s: skipped, %s is not a filesystem" "$DEV" "${BK[TYPE]}"
          continue
          ;;
    esac
    case "$DEV" in
       /dev/mapper/* | /dev/dm-* | /dev/loop* | /dev/zram* | /dev/ram*)
-         [ -n "$DRY_RUN" ] && log $"%s: skipped, virtual device" "$DEV"
+         [ -n "$DRY_RUN" ] && log "%s: skipped, virtual device" "$DEV"
          continue
          ;;
       /dev/?*) ;;
@@ -348,7 +435,7 @@ for i in "${BLKID_LINES[@]}"; do
    esac
    # --plan judges mounted partitions too: the settings page lists them
    if is_mounted_dev "$DEV" && [ -z "$PLAN" ]; then
-      [ -n "$DRY_RUN" ] && log $"%s: skipped, already mounted" "$DEV"
+      [ -n "$DRY_RUN" ] && log "%s: skipped, already mounted" "$DEV"
       continue
    fi
    CANDIDATES+=("$i")
@@ -402,7 +489,7 @@ for d in "${devs[@]}"; do
    [ -n "${UD[$d|USEC_INITIALIZED]:-}" ] || pending+=("$d")
 done
 if [ "${#pending[@]}" -gt 0 ]; then
-   log $"waiting for udev to finish processing %s" "${pending[*]}"
+   log "waiting for udev to finish processing %s" "${pending[*]}"
    udevadm settle --timeout=10 >/dev/null 2>&1
    udev_query "${pending[@]}"
 fi
@@ -456,8 +543,8 @@ if [ -n "$PLAN" ] && [ -r /run/big-mount/status ]; then
    done < /run/big-mount/status
 fi
 
-# State for the user session notifier (bigmount --notifier) and --diagnose,
-# written after each partition: when the unit's timeout stops a run held by
+# State for the Disks and partitions page of Big System Config, written
+# after each partition: when the unit's timeout stops a run held by
 # a hanging mount, the mounts made before it are still described. A
 # partition an earlier run mounted is skipped in this one: its line is kept
 # while it is still mounted there, checked at each write, so the reason it is
@@ -490,12 +577,12 @@ for i in "${CANDIDATES[@]}"; do
    FSTYPE="${BK[TYPE]}"
 
    if [ -z "${UD[$DEV|USEC_INITIALIZED]:-}" ]; then
-      warn $"%s: udev has no information about it yet, not mounting" "$DEV"
+      warn "%s: udev has no information about it yet, not mounting" "$DEV"
       plan no-udev
       continue
    fi
    if [ "${UD[$DEV|UDISKS_IGNORE]:-}" = "1" ]; then
-      [ -n "$DRY_RUN" ] && log $"%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)" "$DEV"
+      [ -n "$DRY_RUN" ] && log "%s: skipped, hidden by udev/UDisks (UDISKS_IGNORE)" "$DEV"
       plan hidden
       continue
    fi
@@ -504,29 +591,29 @@ for i in "${CANDIDATES[@]}"; do
    DISK="$REPLY"
    external_reason "$DEV" "$DISK"
    if [ -n "$REPLY" ]; then
-      log $"%s: left to UDisks, external device (%s)" "$DEV" "$REPLY"
+      log "%s: left to UDisks, external device (%s)" "$DEV" "$REPLY"
       plan external
       continue
    fi
 
    # Skip partitions managed by /etc/fstab, even "noauto"
    if findmnt --fstab --source "$DEV" >/dev/null 2>&1; then
-      [ -n "$DRY_RUN" ] && log $"%s: skipped, listed in /etc/fstab" "$DEV"
+      [ -n "$DRY_RUN" ] && log "%s: skipped, listed in /etc/fstab" "$DEV"
       plan fstab
       continue
    fi
 
-   # This partition's settings, by UUID (settings.sh)
+   # This partition's settings, by UUID
    BM_PART=()
    if [ -n "${BK[UUID]:-}" ] && bm_uuid_valid "${BK[UUID]}"; then
       bm_settings_read "$BM_SETTINGS_DIR/${BK[UUID]}.conf" partition BM_PART
       for line in "${BM_SETTINGS_BAD[@]}"; do
-         warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "$line"
+         warn "%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "$line"
       done
    fi
    bm_setting MOUNT
    if [ "$REPLY" = no ]; then
-      [ -n "$DRY_RUN" ] && log $"%s: skipped, mounting at startup is turned off in the settings" "$DEV"
+      [ -n "$DRY_RUN" ] && log "%s: skipped, mounting at startup is turned off in the settings" "$DEV"
       plan disabled
       continue
    fi
@@ -594,7 +681,7 @@ for i in "${CANDIDATES[@]}"; do
    if [ -z "$PLAN" ] && [ -n "${DISKSEQ[$DISK]:-}" ] && [ -r "/sys/block/$DISK/diskseq" ]; then
       read -r seq_now < "/sys/block/$DISK/diskseq"
       if [ "$seq_now" != "${DISKSEQ[$DISK]}" ]; then
-         warn $"%s: device changed during the scan, not mounting" "$DEV"
+         warn "%s: device changed during the scan, not mounting" "$DEV"
          continue
       fi
    fi
@@ -639,23 +726,24 @@ for i in "${CANDIDATES[@]}"; do
          # read-only. -i skips /usr/bin/mount.ntfs (ntfs-3g).
          if [ "$driver" = kernel ]; then
             if [ -z "$NTFS_KERNEL" ]; then
+               # Older kernels name a read-only driver "ntfs" too
                NTFS_KERNEL=no
-               bm_kernel_ntfs && NTFS_KERNEL=yes
+               [ "$(modinfo -F description ntfs 2>/dev/null)" = "NTFS read-write filesystem driver" ] && NTFS_KERNEL=yes
             fi
             if [ "$NTFS_KERNEL" = yes ]; then
                kernel_opts="$ntfs_opts,errors=remount-ro"
                [ "$ignore_case" = yes ] && kernel_opts+=",nocase"
                run mount -i -t ntfs -o "$kernel_opts" "$DEV" "$MOUNT_POINT"
                mount_rc=$?
-               [ "$mount_rc" -ne 0 ] && warn $"%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g" "$DEV" "$mount_rc"
+               [ "$mount_rc" -ne 0 ] && warn "%s: the kernel NTFS driver refused it (exit %s), trying lowntfs-3g" "$DEV" "$mount_rc"
             else
-               warn $"%s: this kernel has no read-write NTFS driver, using lowntfs-3g" "$DEV"
+               warn "%s: this kernel has no read-write NTFS driver, using lowntfs-3g" "$DEV"
             fi
             driver=lowntfs-3g
          fi
          # Only lowntfs-3g matches names regardless of case
          if [ "$ignore_case" = yes ] && [ "$driver" = ntfs-3g ]; then
-            warn $"%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "IGNORE_CASE=yes"
+            warn "%s: ignoring '%s', not a valid setting" "$BM_SETTINGS_DIR/${BK[UUID]}.conf" "IGNORE_CASE=yes"
             ignore_case=no
          fi
          [ "$ignore_case" = yes ] && ntfs_opts+=",ignore_case"
@@ -672,7 +760,7 @@ for i in "${CANDIDATES[@]}"; do
             15) note=ntfs-unclean ;;
          esac
          if [ -n "$note" ]; then
-            warn $"%s: NTFS refused read-write mount (%s), retrying read-only" "$DEV" "$note"
+            warn "%s: NTFS refused read-write mount (%s), retrying read-only" "$DEV" "$note"
             run mount -t "$driver" -o "${ntfs_opts/,rw,/,ro,}" "$DEV" "$MOUNT_POINT"
             mount_rc=$?
             state=ro
@@ -693,7 +781,7 @@ for i in "${CANDIDATES[@]}"; do
    esac
 
    if [ "$mount_rc" -ne 0 ]; then
-      err $"%s: mount of %s on %s failed (exit %s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$mount_rc"
+      err "%s: mount of %s on %s failed (exit %s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$mount_rc"
       printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" failed "${note:-mount-exit-$mount_rc}"
       STATUS+=("$line")
       write_status
@@ -728,16 +816,16 @@ for i in "${CANDIDATES[@]}"; do
                [ -f "$hiberfil" ] && [ ! -L "$hiberfil" ] && IFS= read -r -N 4 hibr 2>/dev/null < "$hiberfil"
                if [ "${hibr,,}" = hibr ]; then note=ntfs-hibernated; else note=ntfs-readonly; fi
             fi
-            warn $"%s: the driver mounted %s read-only on its own (%s)" "$DEV" "$FSTYPE" "$note"
+            warn "%s: the driver mounted %s read-only on its own (%s)" "$DEV" "$FSTYPE" "$note"
          fi
          break
       done
    fi
 
    if [ -n "$DRY_RUN" ]; then
-      log $"%s: would be mounted %s on %s (%s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$state"
+      log "%s: would be mounted %s on %s (%s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$state"
    else
-      log $"%s: mounted %s on %s (%s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$state"
+      log "%s: mounted %s on %s (%s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$state"
    fi
    printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" "$state" "${note:--}"
    STATUS+=("$line")

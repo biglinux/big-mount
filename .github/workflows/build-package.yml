@@ -12,12 +12,9 @@ on:
     #branches: [ "master", "main", "*" ]
     branches: [ "*" ]
     paths-ignore:
-      - "docs/**"
       - "tests/**"
       - "README.md"
       - ".github/workflows/tests.yml"
-      - "locale/templates/**"
-      - "locale/*.sh"
   #pull_request:
     #branches: [ "master", "main", "*" ]
     #branches: [ "*" ]

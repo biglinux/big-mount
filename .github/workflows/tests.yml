@@ -1,10 +1,7 @@
 name: Tests
 
-# Static checks, the stub based suites, translations and packaging, on Arch
-# Linux (the base of BigLinux): the generated .desktop/polkit files depend on
-# the gettext version, so the same tools as on the users' systems are used.
-# Nothing here touches a disk: tests/integration.sh and tests/drive-integration.sh
-# need a local session with UDisks2 and are run by hand (see docs/09-testing.md).
+# Static checks and the stub based boot suite, on Arch Linux (the base of
+# BigLinux). Nothing here touches a disk.
 on:
   pull_request:
   workflow_dispatch:
@@ -16,59 +13,23 @@ jobs:
     steps:
       - name: Install tools
         run: |
-          pacman -Syu --noconfirm --needed git bash shellcheck gettext desktop-file-utils \
-            libxml2 python glibc-locales util-linux systemd diffutils rsync gtk4 libadwaita python-gobject testdisk adwaita-icon-theme
-          # The suites must not run as root: permission checks would be meaningless
+          pacman -Syu --noconfirm --needed git bash shellcheck util-linux diffutils
+          # The suite must not run as root: permission checks would be meaningless
           useradd --create-home ci
 
       - uses: actions/checkout@v4
 
       - name: Prepare the checkout for the test user
-        run: |
-          chown -R ci:ci "$GITHUB_WORKSPACE"
-          # systemd-analyze verify needs this, and a container does not have it
-          install -d -m 1777 /run/systemd
+        run: chown -R ci:ci "$GITHUB_WORKSPACE"
 
       - name: Bash syntax
         run: |
-          for f in big-mount/usr/bin/bigmount big-mount/usr/lib/big-mount/*.sh \
-                   big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper big-mount/usr/lib/big-mount/bigmount-config-helper \
-                   big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper big-mount/usr/lib/big-mount/bigmount-access-helper \
-                   tests/*.sh locale/*.sh \
-                   pkgbuild/PKGBUILD pkgbuild/big-mount.install; do
+          for f in big-mount/usr/bin/bigmount tests/*.sh pkgbuild/PKGBUILD pkgbuild/big-mount.install; do
             bash -n "$f"
           done
 
       - name: ShellCheck
-        shell: bash
-        run: |
-          shopt -s extglob
-          shellcheck -x -P big-mount/usr/lib/big-mount:tests \
-            big-mount/usr/bin/bigmount big-mount/usr/lib/big-mount/*.sh \
-            big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper big-mount/usr/lib/big-mount/bigmount-config-helper \
-            big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper big-mount/usr/lib/big-mount/bigmount-access-helper \
-            locale/*.sh tests/stubs/* tests/!(bigmount.old).sh
+        run: shellcheck -x big-mount/usr/bin/bigmount tests/run-tests.sh tests/stubs/*
 
       - name: Boot path (stubbed devices)
         run: runuser -u ci -- bash tests/run-tests.sh new
-
-      - name: Library
-        run: runuser -u ci -- bash tests/lib-tests.sh
-
-      - name: Settings (helper and --config-list, on a scratch tree)
-        run: runuser -u ci -- bash tests/config-tests.sh
-
-      - name: Drive manager (stubbed devices)
-        run: runuser -u ci -- bash tests/drive-tests.sh
-
-      - name: The application (GTK 4, on a private Broadway display)
-        run: runuser -u ci -- python3 tests/gui-tests.py
-
-      - name: The application with the real engine, on scratch files
-        run: runuser -u ci -- python3 tests/gui-e2e.py
-
-      - name: Translations
-        run: runuser -u ci -- bash tests/i18n-tests.sh
-
-      - name: Packaging
-        run: runuser -u ci -- bash tests/package-check.sh
