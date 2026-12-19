@@ -226,7 +226,7 @@ bm_dv_state() {
    DV_MP="" DV_RO=0
    bm_main_mountpoint "${DV[$d|MOUNTPOINTS]:-}"; DV_MP="$REPLY"
    if [ -n "$DV_MP" ]; then
-      opts="$(findmnt -n -o VFS-OPTIONS --mountpoint "$DV_MP" 2>/dev/null)"
+      opts="$(findmnt -n -o OPTIONS --mountpoint "$DV_MP" 2>/dev/null)"
       bm_has_opt "$opts" ro && DV_RO=1
       if bm_is_system_mount "$DV_MP"; then REPLY=system
       elif [ "$DV_RO" = 1 ]; then REPLY=mounted-ro

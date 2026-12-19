@@ -16,56 +16,6 @@ bm_load drive-detect.sh
 bm_load drive-diag.sh
 
 # ---------------------------------------------------------------------------
-# JSON. Device data and file names are untrusted: everything goes through bm_js.
-
-bm_js() {
-   local s="$1"
-   s="${s//\\/\\\\}"
-   s="${s//\"/\\\"}"
-   s="${s//$'\n'/\\n}"
-   s="${s//$'\t'/\\t}"
-   s="${s//$'\r'/\\r}"
-   s="${s//[[:cntrl:]]/?}"
-   REPLY="\"$s\""
-}
-
-# "k":"v","k2":"v2"
-bm_jo_inner() {
-   local out="" sep=""
-   while [ "$#" -ge 2 ]; do
-      bm_js "$2"
-      out+="$sep\"$1\":$REPLY"
-      sep=","
-      shift 2
-   done
-   printf '%s' "$out"
-}
-bm_jo_open() { printf '{'; bm_jo_inner "$@"; }
-bm_jo() { bm_jo_open "$@"; printf '}'; }
-
-# "k":123 or "k":null when the value is not a number
-bm_jn() {
-   local out="" sep=""
-   while [ "$#" -ge 2 ]; do
-      if [[ $2 =~ ^-?(0|[1-9][0-9]*)$ ]]; then out+="$sep\"$1\":$2"; else out+="$sep\"$1\":null"; fi
-      sep=","
-      shift 2
-   done
-   printf '%s' "$out"
-}
-
-# "k":true for 1, "k":false otherwise
-bm_jb() {
-   local out="" sep=""
-   while [ "$#" -ge 2 ]; do
-      if [ "$2" = 1 ]; then out+="$sep\"$1\":true"; else out+="$sep\"$1\":false"; fi
-      sep=","
-      shift 2
-   done
-   printf '%s' "$out"
-}
-
-# ---------------------------------------------------------------------------
 # Terminal: colours and box characters only when they can be shown
 
 bm_tui_init() {

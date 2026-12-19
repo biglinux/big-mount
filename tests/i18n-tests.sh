@@ -73,8 +73,8 @@ for key in Name Comment GenericName Keywords; do
 done
 check "service menu: submenu and actions translated" \
     test "$(grep -c '\[pt_BR\]=' big-mount/usr/share/kio/servicemenus/big-mount.desktop)" -eq 4
-check "polkit: description and message translated (pt_BR form)" \
-    test "$(grep -c 'xml:lang="pt_BR"' big-mount/usr/share/polkit-1/actions/org.biglinux.big-mount.policy)" -eq 4
+check "polkit: description and message of every action translated (pt_BR form)" \
+    bash -c 'test "$(grep -c "xml:lang=\"pt_BR\"" "$1")" -eq "$(( $(grep -c "<action id=" "$1") * 2 ))"' _ big-mount/usr/share/polkit-1/actions/org.biglinux.big-mount.policy
 check "polkit: every language as a POSIX locale name (zh_CN, not zh-Hans-CN)" \
     bash -c '! grep -q "xml:lang=\"[^\"]*-" "$1"' _ big-mount/usr/share/polkit-1/actions/org.biglinux.big-mount.policy
 
@@ -110,7 +110,7 @@ check "--doctor translated" bash -c 'env -i PATH="$PATH" LANG=pt_BR.UTF-8 HOME="
 
 # A translation that lacks one message: that one stays English, the rest is translated
 mkdir -p "$WORK/tree/usr/bin" "$WORK/tree/usr/share/locale/pt_BR/LC_MESSAGES"
-cp "$BM" "$WORK/tree/usr/bin/"; cp -r big-mount/usr/lib "$WORK/tree/usr/"
+cp "$BM" "$WORK/tree/usr/bin/"; cp -R big-mount/usr/lib "$WORK/tree/usr/"
 msgattrib --no-wrap locale/pt_BR.po | python3 -I -c '
 import sys
 t = sys.stdin.read()

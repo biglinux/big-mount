@@ -5,17 +5,38 @@
 # $TESTROOT/sys/block/<disk>/removable. Supported calls:
 #   lsblk -no PKNAME /dev/<part>                         (legacy script)
 #   lsblk -P -p -o NAME,PKNAME,TYPE,TRAN,RM,HOTPLUG       (current script)
+#   lsblk -P -p -o NAME,UUID,LABEL,PARTLABEL,FSTYPE       (bigmount --plan): the
+#       lines of $TESTROOT/fake-blkid, with lsblk's \xNN escapes for " and \
 : "${TESTROOT:?stub called outside the test harness}"
 map="$TESTROOT/fake-lsblk"
 [ -r "$map" ] || exit 1
 
-pairs=0 dev=""
+pairs=0 dev="" cols=""
 for a in "$@"; do
     case "$a" in
         -P) pairs=1 ;;
         /dev/*) dev="${a#/dev/}" ;;
+        NAME,*) cols="$a" ;;
     esac
 done
+
+if [ "$cols" = NAME,UUID,LABEL,PARTLABEL,FSTYPE ]; then
+    re='^[[:space:]]*([A-Z_]+)="(([^"\\]|\\.)*)"(.*)$'
+    while IFS= read -r line; do
+        declare -A kv=()
+        rest="${line#*: }"
+        while [[ $rest =~ $re ]]; do
+            v="${BASH_REMATCH[2]}" v="${v//\\\"/\"}" v="${v//\\\\/\\}"
+            v="${v//\\/\\x5c}" v="${v//\"/\\x22}"
+            kv[${BASH_REMATCH[1]}]="$v"
+            rest="${BASH_REMATCH[4]}"
+        done
+        printf 'NAME="%s" UUID="%s" LABEL="%s" PARTLABEL="%s" FSTYPE="%s"\n' \
+            "${line%%: *}" "${kv[UUID]:-}" "${kv[LABEL]:-}" "${kv[PARTLABEL]:-}" "${kv[TYPE]:-}"
+        unset kv
+    done < "$TESTROOT/fake-blkid"
+    exit 0
+fi
 
 if [ "$pairs" -eq 0 ]; then
     [ -z "$dev" ] && exit 1

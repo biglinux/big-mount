@@ -1,7 +1,8 @@
 #!/bin/bash
-# Stub findmnt: only "findmnt --fstab --source DEV" is supported. It succeeds
-# when DEV is a line of $TESTROOT/fake-fstab, so the real /etc/fstab of the
-# machine running the tests never influences the result.
+# Stub findmnt: "findmnt --fstab --source DEV" succeeds when DEV is a line of
+# $TESTROOT/fake-fstab, so the real /etc/fstab of the machine running the
+# tests never influences the result; "findmnt -rn -S DEV" when DEV is
+# mounted in the fake /proc/mounts.
 : "${TESTROOT:?stub called outside the test harness}"
 fstab=0 src="" prev=""
 for a in "$@"; do
@@ -12,6 +13,10 @@ done
 if [ "$fstab" -eq 1 ] && [ -n "$src" ]; then
     [ -r "$TESTROOT/fake-fstab" ] && grep -qxF -- "$src" "$TESTROOT/fake-fstab"
     exit
+fi
+if [ "$#" -eq 3 ] && [ "$1" = -rn ] && [ "$2" = -S ]; then
+    while read -r src _; do [ "$src" = "$3" ] && exit 0; done < "$TESTROOT/proc/mounts"
+    exit 1
 fi
 echo "stub findmnt: unsupported call: $*" >&2
 exit 99

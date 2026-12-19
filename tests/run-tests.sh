@@ -2,7 +2,8 @@
 # shellcheck disable=SC2016,SC2317,SC2329  # bash -c '...$1' snippets and helpers called through check()
 # Unit test harness for bigmount.
 # Usage: run-tests.sh {old|new}
-# Stubs out blkid, lsblk, udevadm, udisksctl, findmnt, mount, ntfsfix.
+# Stubs out blkid, lsblk, udevadm, udisksctl, findmnt, mount, umount, ntfsfix,
+# ntfs-3g.probe, modinfo, systemctl.
 # Rewrites hardcoded absolute paths to $TESTROOT/... so filesystem stays untouched.
 
 set -u
@@ -24,7 +25,7 @@ FAILED_TESTS=()
 # Safety interlock: every tool that could touch a real disk must resolve to
 # its stub. A stub that cannot be executed (e.g. checkout on a noexec mount)
 # would otherwise make bash fall back to the real /usr/bin binary.
-for tool in blkid lsblk udevadm udisksctl findmnt mount ntfsfix; do
+for tool in blkid lsblk udevadm udisksctl findmnt mount umount ntfsfix ntfs-3g.probe modinfo systemctl; do
     resolved="$(PATH="$HERE/stubs:/usr/bin:/bin" command -v "$tool")"
     if [ "$resolved" != "$HERE/stubs/$tool" ]; then
         echo "run-tests: refusing to run, '$tool' resolves to '$resolved', not the stub" >&2
@@ -34,16 +35,23 @@ done
 
 transform_script() {
     local src="$1" dst="$2" root="$3"
+    # The settings library, with its files under the test root
+    sed -e "s|/etc/big-mount.conf|$root/etc/big-mount.conf|g" \
+        -e "s|/etc/big-mount.d|$root/etc/big-mount.d|g" \
+        "$REPO/big-mount/usr/lib/big-mount/settings.sh" > "$root/settings.sh"
     # Placeholder trick: rewrite /run/media first so later /media rule won't recurse into it.
     sed \
         -e "s|/etc/bigmountall-no|$root/etc/bigmountall-no|g" \
         -e "s|/etc/big-mount.conf|$root/etc/big-mount.conf|g" \
+        -e "s|\"\${BASH_SOURCE\[0\]%/\*}/../lib/big-mount/settings.sh\"|\"$root/settings.sh\"|" \
         -e "s|/var/lib/sddm|$root/var/lib/sddm|g" \
         -e "s|/var/lib/lightdm|$root/var/lib/lightdm|g" \
         -e "s|/run/media|__RUNMEDIA__|g" \
         -e "s|/run/big-mount|$root/run/big-mount|g" \
         -e "s|/run/lock|$root/run/lock|g" \
         -e "s|/proc/mounts|$root/proc/mounts|g" \
+        -e "s|/proc/self/cgroup|$root/proc/self-cgroup|g" \
+        -e "s|/run/systemd/system|$root/run/systemd/system|g" \
         -e "s|/sys/block|$root/sys/block|g" \
         -e "s|/mnt|$root/mnt|g" \
         -e "s|/media|$root/media|g" \
@@ -60,6 +68,10 @@ setup_root() {
              "$root/sys/block" "$root/var/lib/sddm" "$root/var/lib/lightdm" \
              "$root/fake-udisksctl" "$root/fake-udev"
     : > "$root/proc/mounts"
+    # Runs as big-mount.service, as at boot
+    mkdir -p "$root/run/systemd/system"
+    echo "0::/system.slice/big-mount.service" > "$root/proc/self-cgroup"
+    : > "$root/systemctl.log"
     : > "$root/mount.log"
     : > "$root/ntfsfix.log"
     : > "$root/udevadm.log"
@@ -77,7 +89,8 @@ run_script() {
     transform_script "$SCRIPT_SRC" "$tmp" "$root"
     env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" \
         MOUNT_FAIL_DEVS="${MOUNT_FAIL_DEVS:-}" MOUNT_RC_RW="${MOUNT_RC_RW:-}" \
-        MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" bash "$tmp" "$@"
+        MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" \
+        MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" FAKE_NTFS_DRIVER="${FAKE_NTFS_DRIVER:-}" bash "$tmp" "$@"
 }
 
 report() {
@@ -274,6 +287,236 @@ EOF
     echo "/dev/sdz9 $root/mnt/SameName ext4 rw 0 0" > "$root/proc/mounts"
     run_script "$root" >/dev/null 2>&1
     ASSERT_MSG="suffix used on collision"; assert_true mount_log_has "$root" "$root/mnt/SameName1"
+}
+
+test_collision_stable_order() {
+    begin "label-collision-same-at-every-boot"
+    local root order
+    for order in sda-first sdb-first; do
+        root="$HERE/tmp-collision-$order"
+        setup_root "$root"
+        if [ "$order" = sda-first ]; then
+            printf '%s\n' '/dev/sda1: LABEL="Games" UUID="BBBB" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="AAAA" TYPE="ext4"' > "$root/fake-blkid"
+        else
+            printf '%s\n' '/dev/sdb1: LABEL="Games" UUID="AAAA" TYPE="ext4"' '/dev/sda1: LABEL="Games" UUID="BBBB" TYPE="ext4"' > "$root/fake-blkid"
+        fi
+        lsblk_map "$root" "sda1 sda sata" "sdb1 sdb sata"
+        disk "$root" sda; disk "$root" sdb
+        run_script "$root" >/dev/null 2>&1
+        ASSERT_MSG="$order: lower UUID gets the label"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games\$"
+        ASSERT_MSG="$order: the other gets the suffix"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games1\$"
+    done
+}
+
+test_nosuid_everywhere() {
+    begin "nosuid-on-every-mount"
+    local root="$HERE/tmp-nosuid"
+    setup_root "$root"
+    printf '%s\n' '/dev/sdb1: LABEL="Win" TYPE="ntfs"' '/dev/sdb2: LABEL="Pen" TYPE="vfat"' \
+        '/dev/sdb3: LABEL="Other" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sdb1 sdb sata" "sdb2 sdb sata" "sdb3 sdb sata"
+    disk "$root" sdb
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="three mounts"; assert_true test "$(grep -c '^mount' "$root/mount.log")" -eq 3
+    ASSERT_MSG="every mount has nodev,nosuid"; assert_false grep -v -- ',nodev,nosuid,' "$root/mount.log"
+}
+
+# Settings: /etc/big-mount.conf and /etc/big-mount.d/<UUID>.conf
+
+part_conf() { mkdir -p "$1/etc/big-mount.d"; printf '%s\n' "${@:3}" > "$1/etc/big-mount.d/$2.conf"; }
+
+test_settings_mount_switch() {
+    begin "settings-mount-switch"
+    local root="$HERE/tmp-set-mount"
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="Off" UUID="u-off" TYPE="ext4"' '/dev/sda2: LABEL="On" UUID="u-on" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata"
+    disk "$root" sda
+    part_conf "$root" u-off "MOUNT = no   # not this one"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="MOUNT=no: not mounted"; assert_false mount_log_has "$root" "/dev/sda1"
+    ASSERT_MSG="others still mounted"; assert_true mounted "$root" "$root/mnt/On"
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="Off" UUID="u-off" TYPE="ext4"' '/dev/sda2: LABEL="On" UUID="u-on" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata"
+    disk "$root" sda
+    echo "AUTOMOUNT=no" > "$root/etc/big-mount.conf"
+    part_conf "$root" u-on "MOUNT=yes"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="AUTOMOUNT=no: the others stay off"; assert_false mount_log_has "$root" "/dev/sda1"
+    ASSERT_MSG="AUTOMOUNT=no: MOUNT=yes still mounts"; assert_true mounted "$root" "$root/mnt/On"
+}
+
+test_settings_name_and_access() {
+    begin "settings-name-readonly-nosuid-permissions"
+    local root="$HERE/tmp-set-name"
+    simple_case "$root" '/dev/sdb1: LABEL="DATA" UUID="38CE9483CE943AD8" TYPE="ntfs"' sdb1 sdb sata 0
+    echo "PERMISSIONS=private" > "$root/etc/big-mount.conf"
+    part_conf "$root" 38CE9483CE943AD8 "NAME=Meus Jogos" "READONLY=yes" "NOSUID=no" "PERMISSIONS=owner"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="NAME gives the folder (blanks become _)"; assert_true mounted "$root" "$root/mnt/Meus_Jogos"
+    ASSERT_MSG="READONLY: mounted ro"; assert_true mount_log_grep "$root" "lowntfs-3g -o uid=[0-9]+,gid=[0-9]+,ro,"
+    ASSERT_MSG="NOSUID=no: nodev only"; assert_true mount_log_grep "$root" ",nodev,nofail,"
+    ASSERT_MSG="partition PERMISSIONS over the global"; assert_true mount_log_grep "$root" ",dmask=022,fmask=022,"
+    ASSERT_MSG="status: ro by the settings"; assert_true status_has "$root" "ro	readonly-setting"
+    simple_case "$root" '/dev/sda1: LABEL="Old" UUID="e4" TYPE="ext4"' sda1 sda sata 0
+    part_conf "$root" e4 "READONLY=yes"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="READONLY ext4: no journal replay (noload)"; assert_true mount_log_grep "$root" "-o noatime,ro,nodev,nosuid,nofail,x-gvfs-show,noload /dev/sda1"
+}
+
+test_settings_owner() {
+    begin "settings-owner"
+    local root="$HERE/tmp-set-owner" out
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="vfat"' sdb1 sdb sata 0
+    part_conf "$root" AB12 "OWNER=root"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="OWNER=root: uid=0,gid=0"; assert_true mount_log_grep "$root" "-o uid=0,gid=0,"
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="vfat"' sdb1 sdb sata 0
+    part_conf "$root" AB12 "OWNER=nosuchuser9"
+    out="$(run_script "$root" 2>&1)"
+    ASSERT_MSG="unknown owner: warned"; assert_true grep -qF "owner 'nosuchuser9' is not a known account" <<<"$out"
+    ASSERT_MSG="unknown owner: still mounted"; assert_true mounted "$root" "$root/mnt/Win"
+}
+
+test_ntfs_default_driver() {
+    begin "ntfs-default-driver"
+    local root="$HERE/tmp-default-driver"
+    local kernel="NTFS read-write filesystem driver" line='/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"'
+    # The kernel driver is there, and still only used when chosen
+    simple_case "$root" "$line" sdb1 sdb sata 0
+    FAKE_NTFS_DRIVER="$kernel" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="lowntfs-3g by default"; assert_true mount_log_grep "$root" "^mount -t lowntfs-3g .* /dev/sdb1"
+    ASSERT_MSG="  ... never the kernel driver"; assert_false mount_log_grep "$root" "-t ntfs "
+
+    simple_case "$root" "$line" sdb1 sdb sata 0
+    echo "NTFS_DRIVER=kernel" > "$root/etc/big-mount.conf"
+    FAKE_NTFS_DRIVER="$kernel" MOUNT_RO_TYPES="ntfs" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="kernel chosen: stays read-only"; assert_false mount_log_has "$root" "lowntfs-3g"
+    ASSERT_MSG="kernel chosen: recorded"; assert_true status_has "$root" "ro	ntfs-readonly"
+}
+
+test_settings_ntfs_driver() {
+    begin "settings-ntfs-driver"
+    local root="$HERE/tmp-set-driver" out
+    local kernel="NTFS read-write filesystem driver"
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"' sdb1 sdb sata 0
+    part_conf "$root" AB12 "NTFS_DRIVER=ntfs-3g"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="ntfs-3g"; assert_true mount_log_grep "$root" "^mount -t ntfs-3g -o uid="
+
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"' sdb1 sdb sata 0
+    echo "NTFS_DRIVER=kernel" > "$root/etc/big-mount.conf"
+    part_conf "$root" AB12 "IGNORE_CASE=yes"
+    FAKE_NTFS_DRIVER="$kernel" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="kernel: -i -t ntfs, errors=remount-ro, nocase"; assert_true mount_log_grep "$root" "^mount -i -t ntfs -o uid=.*,nodev,nosuid,nofail,x-gvfs-show,errors=remount-ro,nocase /dev/sdb1"
+    ASSERT_MSG="kernel: no lowntfs-3g"; assert_false mount_log_has "$root" "lowntfs-3g"
+
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"' sdb1 sdb sata 0
+    echo "NTFS_DRIVER=kernel" > "$root/etc/big-mount.conf"
+    part_conf "$root" AB12 "IGNORE_CASE=yes"
+    FAKE_NTFS_DRIVER="$kernel" MOUNT_FAIL_TYPES="ntfs" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="kernel refused: lowntfs-3g with ignore_case"; assert_true mount_log_grep "$root" "^mount -t lowntfs-3g -o uid=.*,ignore_case /dev/sdb1"
+    ASSERT_MSG="kernel refused: still mounted rw"; assert_true status_has "$root" "rw	-"
+
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"' sdb1 sdb sata 0
+    echo "NTFS_DRIVER=kernel" > "$root/etc/big-mount.conf"
+    FAKE_NTFS_DRIVER="NTFS 1.2/3.x driver" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="read-only legacy ntfs: lowntfs-3g, never -t ntfs"; assert_false mount_log_grep "$root" "-t ntfs "
+    ASSERT_MSG="read-only legacy ntfs: mounted"; assert_true mount_log_grep "$root" "^mount -t lowntfs-3g"
+
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="ntfs"' sdb1 sdb sata 0
+    part_conf "$root" AB12 "NTFS_DRIVER=ntfs-3g" "IGNORE_CASE=yes"
+    out="$(run_script "$root" 2>&1)"
+    ASSERT_MSG="ntfs-3g has no ignore_case: warned"; assert_true grep -qF "ignoring 'IGNORE_CASE=yes'" <<<"$out"
+    ASSERT_MSG="ntfs-3g has no ignore_case: not passed"; assert_false mount_log_has "$root" "ignore_case"
+}
+
+test_settings_invalid() {
+    begin "settings-invalid-entries"
+    local root="$HERE/tmp-set-invalid" out
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="vfat"' sdb1 sdb sata 0
+    part_conf "$root" AB12 "MOUNT=maybe" "NAME=../etc" "AUTOMOUNT=no" "garbage"
+    out="$(run_script "$root" 2>&1)"
+    ASSERT_MSG="each bad line reported"; assert_true test "$(grep -c "not a valid setting" <<<"$out")" -eq 4
+    ASSERT_MSG="bad lines ignored: mounted with the label"; assert_true mounted "$root" "$root/mnt/Win"
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="../../x" TYPE="vfat"' sdb1 sdb sata 0
+    mkdir -p "$root/x.conf"; part_conf "$root" "../../x" "MOUNT=no" 2>/dev/null
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="a UUID that is not a file name reads no settings"; assert_true mounted "$root" "$root/mnt/Win"
+}
+
+# The folders --plan announces are those the next boot mounts on. "reboot"
+# empties the mount table and the status file, as a restart does.
+plan_matches_boot() { # ROOT LABEL
+    local root="$1" dev decision mp plan ok=0
+    plan="$(FAKE_EUID=1000 run_script "$root" --plan 2>/dev/null)"
+    : > "$root/proc/mounts"; : > "$root/mount.log"; rm -f "$root/run/big-mount/status"
+    run_script "$root" >/dev/null 2>&1
+    while IFS=$'\t' read -r _ dev _ decision mp; do
+        [ "$decision" = mount ] || continue
+        grep -qE -- "^mount .* $dev $mp\$" "$root/mount.log" || { echo "      plan: $dev $mp; boot: $(grep -- " $dev " "$root/mount.log")"; ok=1; }
+    done <<< "$plan"
+    [ -n "$plan" ] && return "$ok"
+}
+
+plan_has_folder() { FAKE_EUID=1000 run_script "$1" --plan 2>/dev/null | grep -q "	$2\$"; }
+
+test_plan_matches_boot() {
+    begin "plan-announces-the-folders-of-the-next-boot"
+    local root="$HERE/tmp-plan-boot"
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="Data" UUID="aaa" TYPE="ext4"' '/dev/sdb1: LABEL="Data" UUID="bbb" TYPE="ext4"' \
+        '/dev/sdc1: LABEL="Games" UUID="ccc" TYPE="ext4"' '/dev/sdd1: LABEL="a\\b \"q\"" UUID="ddd" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sdb1 sdb sata" "sdc1 sdc sata" "sdd1 sdd sata"
+    disk "$root" sda; disk "$root" sdb; disk "$root" sdc; disk "$root" sdd
+    ASSERT_MSG="same label, nothing mounted"; assert_true plan_matches_boot "$root"
+    run_script "$root" >/dev/null 2>&1
+    part_conf "$root" aaa "MOUNT=no"
+    ASSERT_MSG="the first one turned off while all are mounted"; assert_true plan_matches_boot "$root"
+    rm -f "$root/etc/big-mount.d/aaa.conf"; run_script "$root" >/dev/null 2>&1
+    part_conf "$root" bbb "NAME=Games"
+    ASSERT_MSG="NAME of another partition's label: NAME keeps it"; assert_true plan_matches_boot "$root"
+    ASSERT_MSG="  ... and the labeled one moves to Games1"; assert_true mount_log_grep "$root" "/dev/sdc1 $root/mnt/Games1\$"
+    echo "/dev/sdx9 $root/mnt/Data ext4 rw 0 0" > "$root/proc/mounts"
+    ASSERT_MSG="a folder mounted from elsewhere stays taken in the plan"; assert_false plan_has_folder "$root" "$root/mnt/Data"
+}
+
+test_mount_point_names() {
+    begin "mount-point-names-never-stack"
+    local root="$HERE/tmp-mpnames"
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="a\\b" UUID="u-1" TYPE="ext4"' '/dev/sda2: LABEL="sdb1" UUID="u-2" TYPE="ext4"' \
+        '/dev/sdb1: UUID="u-3" TYPE="ext4"' '/dev/sda3: LABEL="user-mount" UUID="u-4" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata" "sdb1 sdb sata" "sda3 sda sata"
+    disk "$root" sda; disk "$root" sdb
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="a \\ in a label becomes _"; assert_true mounted "$root" "$root/mnt/a_b"
+    ASSERT_MSG="label sdb1 takes /mnt/sdb1"; assert_true mount_log_grep "$root" "/dev/sda2 $root/mnt/sdb1\$"
+    ASSERT_MSG="device sdb1 does not mount over it"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/sdb11\$"
+    ASSERT_MSG="label user-mount: the device name instead"; assert_true mounted "$root" "$root/mnt/sda3"
+}
+
+test_plan_output() {
+    begin "plan-lists-every-decision"
+    local root="$HERE/tmp-plan" out
+    setup_root "$root"
+    printf '%s\n' '/dev/sda1: LABEL="Data" UUID="u-1" TYPE="ext4"' '/dev/sda2: LABEL="Off" UUID="u-2" TYPE="ext4"' \
+        '/dev/sda3: LABEL="Tab" UUID="u-3" TYPE="ext4"' '/dev/sdd1: LABEL="Pen" UUID="u-4" TYPE="vfat"' \
+        '/dev/sda4: LABEL="Here" UUID="u-5" TYPE="ext4"' > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata" "sda2 sda sata" "sda3 sda sata" "sdd1 sdd usb 1" "sda4 sda sata"
+    disk "$root" sda; disk "$root" sdd 1
+    echo "/dev/sda3" > "$root/fake-fstab"
+    echo "/dev/sda4 $root/mnt/Here ext4 rw 0 0" > "$root/proc/mounts"; mkdir -p "$root/mnt/Here"
+    part_conf "$root" u-2 "MOUNT=no"
+    out="$(FAKE_EUID=1000 run_script "$root" --plan 2>/dev/null)"
+    ASSERT_MSG="only plan lines"; assert_false grep -qv '^plan	' <<<"$out"
+    ASSERT_MSG="mount + folder"; assert_true grep -qxF "plan	/dev/sda1	u-1	mount	$root/mnt/Data" <<<"$out"
+    ASSERT_MSG="disabled"; assert_true grep -qxF "plan	/dev/sda2	u-2	disabled	" <<<"$out"
+    ASSERT_MSG="fstab"; assert_true grep -qxF "plan	/dev/sda3	u-3	fstab	" <<<"$out"
+    ASSERT_MSG="external"; assert_true grep -qxF "plan	/dev/sdd1	u-4	external	" <<<"$out"
+    ASSERT_MSG="already mounted: its folder"; assert_true grep -qxF "plan	/dev/sda4	u-5	mount	$root/mnt/Here" <<<"$out"
+    ASSERT_MSG="nothing mounted or created"; assert_false test -s "$root/mount.log"
 }
 
 test_compat_symlinks() {
@@ -583,6 +826,32 @@ test_ntfs_silent_readonly_fallback() {
     ASSERT_MSG="real state recorded: ro ntfs-readonly"; assert_true status_has "$root" "ro	ntfs-readonly"
 }
 
+test_ntfs_hibernated_readonly_fallback() {
+    begin "hibernated-ntfs-read-only-fallback"
+    local root="$HERE/tmp-ntfs-hibr"
+    simple_case "$root" '/dev/sdb3: LABEL="Windows" UUID="BE02" TYPE="ntfs"' sdb3 sdb sata 0
+    # The folder is reused while nothing is mounted on it; the stub mount
+    # leaves its content in place, standing in for the volume's files
+    mkdir -p "$root/mnt/Windows"
+    printf 'HIBR\0\0\0\0' > "$root/mnt/Windows/hiberfil.sys"
+    MOUNT_FALLBACK_RO="/dev/sdb3" run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="hiberfil.sys signature recorded as ntfs-hibernated"; assert_true status_has "$root" "ro	ntfs-hibernated"
+    # A FIFO in its place (a crafted volume) would hold a read until a writer
+    # comes: never opened
+    simple_case "$root" '/dev/sdb3: LABEL="Windows" UUID="BE02" TYPE="ntfs"' sdb3 sdb sata 0
+    mkdir -p "$root/mnt/Windows"
+    mkfifo "$root/mnt/Windows/hiberfil.sys"
+    MOUNT_FALLBACK_RO="/dev/sdb3" run_script "$root" >/dev/null 2>&1 &
+    local pid=$! n=0
+    while kill -0 "$pid" 2>/dev/null && [ "$n" -lt 100 ]; do sleep 0.1; n=$((n + 1)); done
+    local held=""
+    # A reader still waiting gets a writer, so the run ends either way
+    kill -0 "$pid" 2>/dev/null && { held=1; : > "$root/mnt/Windows/hiberfil.sys"; }
+    wait "$pid"
+    ASSERT_MSG="  ... a FIFO in its place is never opened"; assert_true test -z "$held"
+    ASSERT_MSG="  ... and the volume is ntfs-readonly"; assert_true status_has "$root" "ro	ntfs-readonly"
+}
+
 test_write_protected_fallback() {
     begin "write-protected-device-read-only-fallback"
     local root="$HERE/tmp-wp-fallback"
@@ -633,7 +902,7 @@ test_permissions_owner() {
     ASSERT_MSG="NTFS: owner writes, others read"; assert_true mount_log_grep "$root" "lowntfs-3g .*,dmask=022,fmask=022,"
     ASSERT_MSG="exFAT: owner writes, others read"; assert_true mount_log_grep "$root" "noatime,rw,dmask=022,fmask=022,.*/dev/sdb2"
     ASSERT_MSG="no umask=000 left"; assert_false mount_log_grep "$root" "umask=000"
-    ASSERT_MSG="ext4 unaffected"; assert_true mount_log_grep "$root" "-o noatime,rw,nodev,nofail,x-gvfs-show /dev/sdb3"
+    ASSERT_MSG="ext4 unaffected"; assert_true mount_log_grep "$root" "-o noatime,rw,nodev,nosuid,nofail,x-gvfs-show /dev/sdb3"
 }
 
 test_permissions_private_and_bad_value() {
@@ -646,7 +915,7 @@ test_permissions_private_and_bad_value() {
     simple_case "$root" '/dev/sdb1: LABEL="Win" TYPE="vfat"' sdb1 sdb sata 0
     printf 'PERMISSIONS=%%s%%n$(touch %s/PWNED)\n' "$root" > "$root/etc/big-mount.conf"
     local out; out="$(run_script "$root" 2>&1)"
-    ASSERT_MSG="value with printf directives is printed, not interpreted"; assert_true grep -qF "unknown value '%s%n" <<<"$out"
+    ASSERT_MSG="value with printf directives is printed, not interpreted"; assert_true grep -qF "ignoring 'PERMISSIONS=%s%n" <<<"$out"
     ASSERT_MSG="invalid value falls back to shared"; assert_true mount_log_grep "$root" ",umask=000,"
     ASSERT_MSG="config is data, never executed"; assert_false test -e "$root/PWNED"
 }
@@ -798,6 +1067,21 @@ test_user_runs_boot_mode() {
     ASSERT_MSG="nothing mounted"; assert_false test -s "$root/mount.log"
 }
 
+test_root_terminal_run_uses_service() {
+    begin "root-terminal-run-restarts-the-service"
+    local root="$HERE/tmp-root-terminal" rc
+    simple_case "$root" '/dev/sdb1: LABEL="Win" TYPE="ntfs"' sdb1 sdb sata 0
+    echo "0::/user.slice/user-1000.slice/session-3.scope" > "$root/proc/self-cgroup"
+    run_script "$root" >"$root/stdout" 2>&1; rc=$?
+    ASSERT_MSG="systemctl restart big-mount.service"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
+    ASSERT_MSG="exit status of systemctl"; assert_true test "$rc" -eq 0
+    ASSERT_MSG="names the journal"; assert_true grep -q "journalctl -b -u big-mount" "$root/stdout"
+    ASSERT_MSG="nothing mounted from the terminal"; assert_false test -s "$root/mount.log"
+    rm -r "$root/run/systemd/system"
+    run_script "$root" >/dev/null 2>&1
+    ASSERT_MSG="without systemd it mounts itself"; assert_true mount_log_has "$root" "/dev/sdb1"
+}
+
 test_unknown_last_user() {
     begin "sddm-names-unknown-account"
     local root="$HERE/tmp-ghost" first
@@ -830,11 +1114,142 @@ test_lock_file_unwritable() {
 test_no_destructive_commands() {
     begin "no-destructive-commands-shipped"
     local hits
-    # Executable lines only (comments and user-facing help text excluded)
-    hits="$(grep -rnE '(^|[;&|[:space:]])(ntfsfix|mkfs(\.[a-z0-9]+)?|wipefs|fsck(\.[a-z0-9]+)?|e2fsck|xfs_repair|sgdisk|parted|fdisk)[[:space:]]|btrfs[[:space:]]+check|umount[[:space:]]+-[a-zA-Z]*[fl]|kill[[:space:]]+-(9|KILL|SIGKILL)|fuser[[:space:]]+-[a-zA-Z]*k|chmod[[:space:]]+-R|chown[[:space:]]+-R|remove_hiberfile|--force' \
-        "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -v 'printf \$"' || true)"
+    # Executable lines only: comments, user-facing help text, translations and
+    # polkit messages excluded
+    hits="$(grep -rnE --exclude-dir=locale --exclude='*.policy' '(^|[;&|[:space:]])(ntfsfix|mkfs(\.[a-z0-9]+)?|wipefs|fsck(\.[a-z0-9]+)?|e2fsck|xfs_repair|sgdisk|parted|fdisk)[[:space:]]|btrfs[[:space:]]+check|umount[[:space:]]+-[a-zA-Z]*[fl]|kill[[:space:]]+-(9|KILL|SIGKILL)|fuser[[:space:]]+-[a-zA-Z]*k|chmod[[:space:]]+-R|chown[[:space:]]+-R|remove_hiberfile|--force' \
+        "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -v 'printf \$"' \
+        | grep -vE '/bigmount-ntfsfix-helper:[0-9]+:[[:space:]]+ntfsfix -d "\$dev" >&2$' || true)"
     [ -n "$hits" ] && printf '%s\n' "$hits"
     ASSERT_MSG="no repair/format/force/kill -9/recursive chmod in big-mount/"; assert_true test -z "$hits"
+}
+
+# ntfsfix runs only when a person asks for it on the settings page: one call,
+# in its own helper, never from the boot run
+test_ntfsfix_only_on_request() {
+    begin "ntfsfix-only-on-request"
+    local calls
+    calls="$(grep -rnE --exclude-dir=locale --exclude='*.policy' '(^|[;&|[:space:]])ntfsfix[[:space:]]' "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -v 'printf \$"')"
+    ASSERT_MSG="one call (got: $calls)"; assert_true test "$(grep -c . <<<"$calls")" -eq 1
+    ASSERT_MSG="  ... in the ntfsfix helper"; assert_true grep -q '/bigmount-ntfsfix-helper:' <<<"$calls"
+    ASSERT_MSG="the boot script knows nothing about it"; assert_false grep -q ntfsfix "$SCRIPT_SRC"
+}
+
+# The ntfsfix helper, run as root by pkexec: what it accepts, what it changes,
+# and that the partition is mounted again however it ends
+run_ntfsfix_helper() {
+    local root="$1" tmp="$1/ntfsfix-helper.patched"
+    sed -e "s|^BM_LIB=.*|BM_LIB=$REPO/big-mount/usr/lib/big-mount|" \
+        -e "s|/run/big-mount|$root/run/big-mount|g" \
+        -e "s|/proc/mounts|$root/proc/mounts|g" \
+        -e "s|/etc/bigmountall-no|$root/etc/bigmountall-no|g" \
+        -e "s|/usr/bin/ntfsfix |$HERE/stubs/ntfsfix |; s|/usr/bin/ntfs-3g.probe |$HERE/stubs/ntfs-3g.probe |" \
+        -e "s|^export PATH=|export PATH=$HERE/stubs:|" \
+        -e 's/\[ "\$EUID" -eq 0 \]/[ "${FAKE_EUID:-0}" -eq 0 ]/' \
+        -e 's/\[ -b "\$dev" \]/[ -e "$dev" ]/' \
+        -e "s|\[\[ \$smp == /mnt/|[[ \$smp == $root/mnt/|" \
+        "$REPO/big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper" > "$tmp"
+    env -i TESTROOT="$root" PATH=/usr/bin:/bin LANG="${LANG_UNDER_TEST:-C}" PROBE_RC="${PROBE_RC:-0}" \
+        NTFSFIX_RC="${NTFSFIX_RC:-0}" UMOUNT_FAIL="${UMOUNT_FAIL:-}" bash "$tmp" "$2"
+}
+# ntfsfix_case ROOT: a view-only NTFS partition the boot run mounted at
+# ROOT/mnt/Win, which the service mounts again when restarted. /dev/null
+# stands for the partition: a real path that is never written.
+ntfsfix_case() {
+    local root="$1" line
+    setup_root "$root"
+    mkdir -p "$root/run/big-mount" "$root/mnt/Win"
+    echo ntfs > "$root/fake-blkid"
+    line="/dev/null $root/mnt/Win lowntfs-3g rw 0 0"
+    echo "$line" > "$root/proc/mounts"
+    echo "$line" > "$root/remount"
+    printf '/dev/null\tU1\t%s\tro\tntfs-readonly\n' "$root/mnt/Win" > "$root/run/big-mount/status"
+    : > "$root/systemctl.log"
+}
+test_ntfsfix_helper_outcomes() {
+    begin "ntfsfix-helper-outcomes"
+    local root="$HERE/tmp-ntfsfix" rc
+
+    ntfsfix_case "$root"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="cleared: exit 0"; assert_true test "$rc" -eq 0
+    ASSERT_MSG="  ... ntfsfix -d after the probe"; assert_true test "$(cat "$root/ntfsfix.log")" = $'ntfs-3g.probe --readwrite /dev/null\nntfsfix -d /dev/null'
+    ASSERT_MSG="  ... unmounted only its folder"; assert_true test "$(cat "$root/mount.log")" = "umount -- $root/mnt/Win"
+    ASSERT_MSG="  ... mounted again by the service"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
+
+    ntfsfix_case "$root"
+    PROBE_RC=14 run_ntfsfix_helper "$root" /dev/null 2>"$root/err"; rc=$?
+    ASSERT_MSG="hibernated Windows: exit 5"; assert_true test "$rc" -eq 5
+    ASSERT_MSG="  ... no ntfsfix"; assert_false grep -q '^ntfsfix' "$root/ntfsfix.log"
+    ASSERT_MSG="  ... mounted again"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
+
+    ntfsfix_case "$root"
+    rm "$root/remount"
+    run_ntfsfix_helper "$root" /dev/null 2>"$root/err"; rc=$?
+    ASSERT_MSG="cleared but not mounted again: exit 6"; assert_true test "$rc" -eq 6
+    ASSERT_MSG="  ... and says so"; assert_true grep -q "not mounted again" "$root/err"
+
+    ntfsfix_case "$root"
+    rm "$root/remount"
+    PROBE_RC=15 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="Fast Startup and not mounted again: exit 9"; assert_true test "$rc" -eq 9
+
+    ntfsfix_case "$root"
+    PROBE_RC=13 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="probe undecided (13): exit 8"; assert_true test "$rc" -eq 8
+    ASSERT_MSG="  ... no ntfsfix"; assert_false grep -q '^ntfsfix' "$root/ntfsfix.log"
+
+    ntfsfix_case "$root"
+    NTFSFIX_RC=1 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="ntfsfix failed: exit 7"; assert_true test "$rc" -eq 7
+    ASSERT_MSG="  ... mounted again"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
+
+    ntfsfix_case "$root"
+    UMOUNT_FAIL=1 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="in use: exit 4"; assert_true test "$rc" -eq 4
+    ASSERT_MSG="  ... not probed, not restarted"; assert_false test -s "$root/ntfsfix.log" -o -s "$root/systemctl.log"
+
+}
+
+# Refused before anything is unmounted, probed or restarted
+test_ntfsfix_helper_refusals() {
+    begin "ntfsfix-helper-refusals"
+    local root="$HERE/tmp-ntfsfix" rc
+    untouched() { ! test -s "$root/mount.log" && ! test -s "$root/ntfsfix.log" && ! test -s "$root/systemctl.log"; }
+    ntfsfix_case "$root"
+    : > "$root/run/big-mount/status"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="not in the status of the boot run: exit 3"; assert_true test "$rc" -eq 3
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    echo "/dev/null /home ntfs3 rw 0 0" > "$root/proc/mounts"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="mounted somewhere else now: exit 3"; assert_true test "$rc" -eq 3
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    echo "/dev/null /var/tmp/copy ntfs3 ro 0 0" >> "$root/proc/mounts"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="also mounted elsewhere: exit 3"; assert_true test "$rc" -eq 3
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    echo "fuse $root/mnt/Win fuse rw 0 0" >> "$root/proc/mounts"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="something mounted over its folder: exit 3"; assert_true test "$rc" -eq 3
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    sed -i 's/\tro\t/\trw\t/' "$root/run/big-mount/status"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="mounted with writing by the boot run: exit 3"; assert_true test "$rc" -eq 3
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    echo vfat > "$root/fake-blkid"
+    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
+    ASSERT_MSG="not NTFS: exit 2"; assert_true test "$rc" -eq 2
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
+    ntfsfix_case "$root"
+    LANG_UNDER_TEST=pt_BR.UTF-8 run_ntfsfix_helper "$root" /dev/nulá 2>"$root/err"; rc=$?
+    ASSERT_MSG="a name with an accent, in pt_BR: exit 2"; assert_true test "$rc" -eq 2
+    ASSERT_MSG="  ... refused as a name"; assert_true grep -q "not a device name" "$root/err"
+    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
 }
 
 # The one operation that erases data (docs/14) is reachable only from the two
@@ -871,6 +1286,16 @@ test_usb_skipped
 test_hintignore_skipped
 test_idempotent_already_mounted
 test_collision_suffix
+test_collision_stable_order
+test_nosuid_everywhere
+test_settings_mount_switch
+test_settings_name_and_access
+test_settings_owner
+test_settings_ntfs_driver
+test_settings_invalid
+test_plan_output
+test_mount_point_names
+test_plan_matches_boot
 test_compat_symlinks
 test_nvme_removable_parent
 test_mount_failure_no_symlink
@@ -898,6 +1323,8 @@ test_exfat_options
 test_generic_filesystems
 test_ntfs_hibernated
 test_ntfs_silent_readonly_fallback
+test_ntfs_default_driver
+test_ntfs_hibernated_readonly_fallback
 test_write_protected_fallback
 test_ntfs_inconsistent_unmountable
 test_failed_mount_keeps_existing_dir
@@ -915,10 +1342,14 @@ test_lock_released_with_fuse_daemon
 test_field_report_messages
 test_mmc_name_not_cut
 test_user_runs_boot_mode
+test_root_terminal_run_uses_service
 test_unknown_last_user
 test_lock_file_unwritable
 test_no_destructive_commands
 test_secure_erase_only_on_request
+test_ntfsfix_only_on_request
+test_ntfsfix_helper_outcomes
+test_ntfsfix_helper_refusals
 
 echo ""
 echo "========================================="

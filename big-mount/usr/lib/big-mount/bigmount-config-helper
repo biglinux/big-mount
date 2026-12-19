@@ -1,0 +1,170 @@
+#!/bin/bash
+#
+# bigmount-config-helper - writes the settings of the boot automount.
+#
+# Started through pkexec (polkit action org.biglinux.big-mount.configure) by
+# the settings page. Its arguments are untrusted; settings.sh decides which
+# keys and values exist, as it does for the boot run that reads them.
+#
+#   set global KEY=VALUE...   /etc/big-mount.conf; comments and other lines
+#                             are kept
+#   set UUID KEY=VALUE...     /etc/big-mount.d/UUID.conf
+#   reset UUID                removes every setting of that partition
+#   turn-on                   mount at startup again: enables big-mount.service
+#                             and removes /etc/bigmountall-no
+#
+# KEY= (nothing after "=") removes the setting, so the global value or the
+# default applies again. Changes take effect at the next boot.
+#
+# Its action keeps the authorization for a while, so NOSUID and OWNER
+# (BM_ACCESS_KEYS), and a reset of a partition that has them, are refused
+# here: bigmount-access-helper, whose action asks the password every time,
+# runs this helper with BM_ACCESS_GRANTED set. pkexec never passes that
+# variable on from a caller.
+# Exit codes: 0 written, 1 could not write, 2 bad arguments, 5 needs
+# bigmount-access-helper.
+
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+# What it creates is private unless made readable on purpose: a lock others
+# could open would let any account hold every change back
+umask 077
+BM_LIB="/usr/lib/big-mount"
+
+die() { printf 'bigmount-config-helper: %s\n' "$1" >&2; exit "${2:-2}"; }
+
+[ "$EUID" -eq 0 ] || die "must run as root" 1
+# shellcheck source=settings.sh
+. "$BM_LIB/settings.sh" || exit 1
+
+if [ "${1:-}" = turn-on ] && [ "$#" -eq 1 ]; then
+   systemctl enable big-mount.service || die "cannot enable big-mount.service" 1
+   rm -f -- /etc/bigmountall-no || exit 1
+   exit 0
+fi
+[ "$#" -ge 2 ] || die "usage: bigmount-config-helper set global|UUID KEY=VALUE... | reset UUID | turn-on"
+verb="$1" target="$2"
+shift 2
+if [ "$target" = global ]; then
+   scope=global file="$BM_SETTINGS_FILE"
+else
+   bm_uuid_valid "$target" || die "not a partition UUID"
+   scope=partition file="$BM_SETTINGS_DIR/$target.conf"
+fi
+
+# Every change is checked before anything is written
+declare -A CHANGE
+case "$verb" in
+   set)
+      [ "$#" -ge 1 ] || die "nothing to set"
+      for a in "$@"; do
+         [[ $a == *=* ]] || die "not KEY=VALUE: $a"
+         key="${a%%=*}" val="${a#*=}"
+         if [ -n "$val" ]; then
+            bm_setting_valid "$scope" "$key" "$val" || die "not a valid setting: $a"
+         else
+            bm_setting_known "$scope" "$key" || die "not a setting: $key"
+         fi
+         CHANGE[$key]="$val"
+      done
+      ;;
+   reset)
+      [ "$scope" = partition ] && [ "$#" -eq 0 ] || die "usage: reset UUID"
+      ;;
+   *) die "unknown command: $verb" ;;
+esac
+
+# One writer at a time: each one reads, merges and replaces the whole file
+exec 9>/run/lock/big-mount-settings.lock || die "cannot open the lock" 1
+flock -w 10 9 || die "another change is still being written" 1
+
+# Checked under the lock: the access helper may write these keys while a
+# reset waits for it
+if [ -z "${BM_ACCESS_GRANTED:-}" ]; then
+   for key in "${!CHANGE[@]}"; do
+      [[ " $BM_ACCESS_KEYS " == *" $key "* ]] && die "$key is changed through bigmount-access-helper" 5
+   done
+   if [ "$verb" = reset ]; then
+      declare -A STORED
+      bm_settings_read "$file" partition STORED
+      for key in $BM_ACCESS_KEYS; do
+         [ -n "${STORED[$key]:-}" ] && die "it has $key: reset it through bigmount-access-helper" 5
+      done
+   fi
+fi
+
+# Two partitions with one NAME would want the same folder, and at every boot
+# the one with the lower UUID would take it from the other. Checked under the
+# lock, so two changes cannot both pass.
+if [ "$scope" = partition ] && [ -n "${CHANGE[NAME]:-}" ]; then
+   declare -A OTHER
+   bm_folder_name "${CHANGE[NAME]}"
+   folder="$REPLY"
+   for f in "$BM_SETTINGS_DIR"/*.conf; do
+      if [ "$f" = "$file" ] || [ ! -f "$f" ]; then continue; fi
+      bm_settings_read "$f" partition OTHER
+      [ -n "${OTHER[NAME]:-}" ] || continue
+      bm_folder_name "${OTHER[NAME]}"
+      if [ "$REPLY" = "$folder" ]; then
+         f="${f##*/}"
+         die "the folder name is already used by partition ${f%.conf}"
+      fi
+   done
+fi
+
+dir="${file%/*}"
+[ -L "$dir" ] && die "$dir is a link" 1
+[ -L "$file" ] && die "$file is a link" 1
+[ -e "$file" ] && [ ! -f "$file" ] && die "$file is not a regular file" 1
+if [ "$verb" = reset ]; then
+   rm -f -- "$file" || exit 1
+   exit 0
+fi
+[ -d "$dir" ] || mkdir -m 0755 -- "$dir" || exit 1
+
+# The file keeps what a person wrote in it: a changed key replaces its line
+# (and keeps the comment at its end), a removed one loses it, a new one goes
+# at the end. A partition file left without settings is removed.
+keys="$BM_GLOBAL_KEYS"
+[ "$scope" = partition ] && keys="$BM_PARTITION_KEYS"
+lines=()
+declare -A WRITTEN
+if [ -r "$file" ]; then
+   while IFS= read -r line || [ -n "$line" ]; do
+      key="${line%%#*}" key="${key%%=*}"
+      key="${key#"${key%%[![:space:]]*}"}" key="${key%"${key##*[![:space:]]}"}"
+      if [ -n "$key" ] && [[ ${line%%#*} == *=* ]] && [ -n "${CHANGE[$key]+set}" ]; then
+         if [ -z "${WRITTEN[$key]:-}" ] && [ -n "${CHANGE[$key]}" ]; then
+            comment=""
+            [[ $line == *#* ]] && comment=" #${line#*#}"
+            lines+=("$key=${CHANGE[$key]}$comment")
+         fi
+         WRITTEN[$key]=1
+      else
+         lines+=("$line")
+      fi
+   done < "$file"
+elif [ "$scope" = partition ]; then
+   lines=("# Settings of partition $target for big-mount (bigmount-config-helper)")
+fi
+for key in $keys; do
+   [ -n "${CHANGE[$key]:-}" ] && [ -z "${WRITTEN[$key]:-}" ] && lines+=("$key=${CHANGE[$key]}")
+done
+if [ "$scope" = partition ]; then
+   left=""
+   for line in "${lines[@]}"; do
+      [[ ${line%%#*} == *=* ]] && left=1
+   done
+   if [ -z "$left" ]; then
+      rm -f -- "$file" || exit 1
+      exit 0
+   fi
+fi
+
+# Replaced whole, never left half written. Settings are program state: no
+# fsync, a power cut costs at most this change.
+tmp="$(mktemp -- "$dir/.big-mount.XXXXXX")" || die "cannot write in $dir" 1
+trap 'rm -f -- "$tmp"' EXIT
+if ! { printf '%s\n' "${lines[@]}" > "$tmp" && chmod 0644 -- "$tmp" && mv -fT -- "$tmp" "$file"; }; then
+   die "cannot write $file" 1
+fi
+trap - EXIT

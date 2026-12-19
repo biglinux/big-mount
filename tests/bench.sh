@@ -40,14 +40,19 @@ for tool in mount ntfsfix; do
     fi
 done
 
+# The copy loads the settings library next to the script being measured
+SETTINGS_LIB="$(cd "$(dirname "$SCRIPT_SRC")/../lib/big-mount" && pwd)/settings.sh"
+
 patch_script() {
     local root="$1"
     sed \
+        -e "s|\"\${BASH_SOURCE\[0\]%/\*}/../lib/big-mount/settings.sh\"|\"$SETTINGS_LIB\"|" \
         -e "s|/etc/bigmountall-no|$root/etc/bigmountall-no|g" \
         -e "s|/run/media|__RUNMEDIA__|g" \
         -e "s|/run/big-mount|$root/run/big-mount|g" \
         -e "s|/run/lock|$root/run/lock|g" \
         -e "s|/proc/mounts|$root/proc/mounts|g" \
+        -e "s|/proc/self/cgroup|$root/proc/self-cgroup|g" \
         -e "s|/mnt|$root/mnt|g" \
         -e "s|/media|$root/media|g" \
         -e "s|__RUNMEDIA__|$root/run/media|g" \
@@ -62,6 +67,7 @@ for ((n = 0; n < ITER; n++)); do
     root="$WORK/r$n"
     mkdir -p "$root/etc" "$root/mnt" "$root/run/media" "$root/run/lock" "$root/proc"
     : > "$root/proc/mounts"; : > "$root/mount.log"; : > "$root/ntfsfix.log"
+    echo "0::/system.slice/big-mount.service" > "$root/proc/self-cgroup"
     patch_script "$root"
     f0=$(forks)
     t0=$EPOCHREALTIME

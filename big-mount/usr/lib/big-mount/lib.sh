@@ -16,6 +16,8 @@
 export TEXTDOMAIN=big-mount
 # /usr/lib/big-mount -> /usr/share/locale (a source checkout uses its own)
 BM_LIB_DIR="${BM_LIB_DIR:-/usr/lib/big-mount}"
+# shellcheck source=settings.sh
+. "$BM_LIB_DIR/settings.sh" || return 1
 export TEXTDOMAINDIR="${BM_LIB_DIR%/lib/big-mount}/share/locale"
 # Translations are data: never let a .mo file expand $(...) or variables
 shopt -s noexpand_translation 2>/dev/null
@@ -384,12 +386,14 @@ bm_looks_like_os() {
 #   D_CAUSE  ok | not-mounted | hw-readonly | unsupported | ntfs-unsafe |
 #            fs-errors | io-errors | mounted-ro | permission | permission-other-user
 #   D_MP     mount point examined
+#   D_FSTYPE its type in the mount table: ntfs is the kernel driver, fuseblk
+#            ntfs-3g and lowntfs-3g
 #   D_DETAIL technical detail for "Details" (one line, untranslated facts)
 #   D_FIX    safe automatic correction available: take-ownership | remount | ""
 #   D_WARN   warnings that do not prevent writing (filesystem errors noticed)
 bm_diagnose_write() {
    local dev="$1" path="${2:-}" i ro=0 fstype mounted_type vfs fso st uid wt line
-   D_CAUSE="" D_MP="" D_DETAIL="" D_FIX="" D_WARN=() D_OWNER="" D_PATH=""
+   D_CAUSE="" D_MP="" D_DETAIL="" D_FIX="" D_WARN=() D_OWNER="" D_PATH="" D_FSTYPE=""
    fstype="${F[FSTYPE]:-}"
 
    if [ "$fstype" = swap ]; then
@@ -428,6 +432,7 @@ bm_diagnose_write() {
       wt="$path"
       [ "$wt" = "$D_MP" ] || D_PATH="$wt"
    fi
+   D_FSTYPE="$mounted_type"
    if bm_has_opt "$vfs" ro || bm_has_opt "$fso" ro; then ro=1; fi
 
    # Facts that are worth showing whatever the outcome
@@ -457,9 +462,19 @@ bm_diagnose_write() {
          hfsplus)
             D_CAUSE=unsupported; D_DETAIL="hfsplus: journaled HFS+ is read-only on Linux"; return 0 ;;
          ntfs)
-            # Kernel 6.9+ "ntfs" is the read-only legacy mode of ntfs3
-            D_CAUSE=unsupported; D_DETAIL="driver=ntfs (read-only legacy driver)"; return 0 ;;
+            # Before Linux 7.1 "ntfs" is read-only (the legacy driver, or
+            # ntfs3 in its compatibility mode). The read-write driver of
+            # 7.1+ goes on to the NTFS checks below.
+            if ! bm_kernel_ntfs; then
+               D_CAUSE=unsupported; D_DETAIL="driver=ntfs (read-only legacy driver)"; return 0
+            fi
+            ;;
       esac
+
+      # A: read-only because its settings say so (READONLY=yes)
+      if bm_boot_status "$dev" && [ "$REPLY" = "ro readonly-setting" ]; then
+         D_CAUSE=mounted-ro; D_DETAIL="big-mount: readonly-setting"; return 0
+      fi
 
       bm_kernel_messages "${F[KNAME]}" "${F[DISK]##*/}"
 
@@ -819,10 +834,11 @@ bm_diskseq() {
 }
 
 # Read-only by choice: a read-only mount, or writing blocked on a drive, that
-# the person asked Big-Mount for is not reported back to them as a problem.
-# Recorded in the private runtime folder with the disk sequence number, which
-# changes when another device takes the name. bm_chosen_ro_add DEV DISK;
-# bm_chosen_ro DEV after bm_facts.
+# the person asked Big-Mount for is not reported back to them as a problem:
+# READONLY=yes in the settings of the boot automount, or a choice made in a
+# session, recorded in the private runtime folder with the disk sequence
+# number, which changes when another device takes the name.
+# bm_chosen_ro_add DEV DISK; bm_chosen_ro DEV after bm_facts.
 bm_chosen_ro_add() {
    local dir="${XDG_RUNTIME_DIR:-}"
    { [ -n "$dir" ] && [ -d "$dir" ] && [ -O "$dir" ]; } || return 0
@@ -832,6 +848,7 @@ bm_chosen_ro_add() {
 
 bm_chosen_ro() {
    local file="${XDG_RUNTIME_DIR:-}/big-mount-read-only"
+   bm_boot_status "$1" && [ "$REPLY" = "ro readonly-setting" ] && return 0
    [ -r "$file" ] || return 1
    bm_diskseq "${F[DISK]:-}"
    [ -n "$REPLY" ] && grep -qxF -e "$REPLY $1" -e "$REPLY ${F[DISK]}" -- "$file"
@@ -1415,4 +1432,56 @@ bm_privileged_holders() {
    bm_is_system_mount "$mp" && { bm_warn "refused: a mount of the running system"; return 1; }
    lsof -w -F pcuLftan -- "$mp" 2>/dev/null
    return 0
+}
+
+# JSON for the application and the settings page. Device data and file names
+# are untrusted: everything goes through bm_js.
+
+bm_js() {
+   # Matched as UTF-8: a byte that is no part of a valid character, like a
+   # control character, becomes "?", so the output is always valid JSON text
+   local s="$1" LC_ALL=C.UTF-8
+   s="${s//\\/\\\\}"
+   s="${s//\"/\\\"}"
+   s="${s//$'\n'/\\n}"
+   s="${s//$'\t'/\\t}"
+   s="${s//$'\r'/\\r}"
+   s="${s//[![:print:]]/?}"
+   REPLY="\"$s\""
+}
+
+# "k":"v","k2":"v2"
+bm_jo_inner() {
+   local out="" sep=""
+   while [ "$#" -ge 2 ]; do
+      bm_js "$2"
+      out+="$sep\"$1\":$REPLY"
+      sep=","
+      shift 2
+   done
+   printf '%s' "$out"
+}
+bm_jo_open() { printf '{'; bm_jo_inner "$@"; }
+bm_jo() { bm_jo_open "$@"; printf '}'; }
+
+# "k":123 or "k":null when the value is not a number
+bm_jn() {
+   local out="" sep=""
+   while [ "$#" -ge 2 ]; do
+      if [[ $2 =~ ^-?(0|[1-9][0-9]*)$ ]]; then out+="$sep\"$1\":$2"; else out+="$sep\"$1\":null"; fi
+      sep=","
+      shift 2
+   done
+   printf '%s' "$out"
+}
+
+# "k":true for 1, "k":false otherwise
+bm_jb() {
+   local out="" sep=""
+   while [ "$#" -ge 2 ]; do
+      if [ "$2" = 1 ]; then out+="$sep\"$1\":true"; else out+="$sep\"$1\":false"; fi
+      sep=","
+      shift 2
+   done
+   printf '%s' "$out"
 }

@@ -32,7 +32,8 @@ jobs:
       - name: Bash syntax
         run: |
           for f in big-mount/usr/bin/bigmount big-mount/usr/lib/big-mount/*.sh \
-                   big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper \
+                   big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper big-mount/usr/lib/big-mount/bigmount-config-helper \
+                   big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper big-mount/usr/lib/big-mount/bigmount-access-helper \
                    tests/*.sh locale/*.sh \
                    pkgbuild/PKGBUILD pkgbuild/big-mount.install; do
             bash -n "$f"
@@ -44,7 +45,8 @@ jobs:
           shopt -s extglob
           shellcheck -x -P big-mount/usr/lib/big-mount:tests \
             big-mount/usr/bin/bigmount big-mount/usr/lib/big-mount/*.sh \
-            big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper \
+            big-mount/usr/lib/big-mount/bigmount-holders big-mount/usr/lib/big-mount/bigmount-drive-helper big-mount/usr/lib/big-mount/bigmount-config-helper \
+            big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper big-mount/usr/lib/big-mount/bigmount-access-helper \
             locale/*.sh tests/stubs/* tests/!(bigmount.old).sh
 
       - name: Boot path (stubbed devices)
@@ -52,6 +54,9 @@ jobs:
 
       - name: Library
         run: runuser -u ci -- bash tests/lib-tests.sh
+
+      - name: Settings (helper and --config-list, on a scratch tree)
+        run: runuser -u ci -- bash tests/config-tests.sh
 
       - name: Drive manager (stubbed devices)
         run: runuser -u ci -- bash tests/drive-tests.sh

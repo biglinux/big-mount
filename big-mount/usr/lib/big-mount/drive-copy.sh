@@ -38,13 +38,13 @@ bm_self() {
 bm_cp_fs() {
    local out rc
    FI_TARGET="" FI_SOURCE="" FI_FSTYPE="" FI_RO=0 FI_UUID=""
-   out="$(timeout 10 findmnt -P -n -o TARGET,SOURCE,FSTYPE,VFS-OPTIONS -T "$1" 2>/dev/null)"; rc=$?
+   out="$(timeout 10 findmnt -P -n -o TARGET,SOURCE,FSTYPE,OPTIONS -T "$1" 2>/dev/null)"; rc=$?
    [ "$rc" -eq 124 ] && return 124
    [ -n "$out" ] || return 1
    bm_parse_pairs "${out%%$'\n'*}"
    FI_TARGET="${KV[TARGET]}" FI_FSTYPE="${KV[FSTYPE]}"
    FI_SOURCE="${KV[SOURCE]%%\[*}"
-   bm_has_opt "${KV[VFS-OPTIONS]}" ro && FI_RO=1
+   bm_has_opt "${KV[OPTIONS]}" ro && FI_RO=1
    [[ $FI_SOURCE == /dev/* ]] && FI_UUID="$(lsblk -n -d -o UUID -- "$FI_SOURCE" 2>/dev/null)"
    return 0
 }

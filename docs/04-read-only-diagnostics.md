@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | ok | mounted rw and `access(W_OK)` for the user | — |
 | E — write-protected device | `/sys/block/*/ro = 1` (partition or disk) | none (physical lock) |
-| G — no write support | mounted type iso9660, udf, squashfs, erofs, hfs/hfsplus, apfs, legacy `ntfs` | none |
-| D — unsafe NTFS | NTFS mounted `ro`; reason from `/run/big-mount/status` or from the ntfs-3g journal (asked for `rw`, mounted `Read-Only`) | none: needs Windows |
+| G — no write support | mounted type iso9660, udf, squashfs, erofs, hfs/hfsplus, apfs, read-only `ntfs` of kernels before 7.1 | none |
+| D — unsafe NTFS | NTFS mounted `ro`; reason from `/run/big-mount/status`, from the ntfs-3g journal (asked for `rw`, mounted `Read-Only`) or from the kernel log of the `ntfs` driver | none: needs Windows |
 | C — filesystem errors | `/sys/fs/ext4/*/errors_count`; kernel messages ("Remounting filesystem read-only", "forced readonly", ...) | none; advice to copy the data and check it unmounted |
 | F — hardware | kernel `I/O error` messages | none |
 | A — mounted `ro`, no known problem | `ro` option, none of the above | **Mount again with writing**: UDisks mounts only, never fstab entries, only when the kernel log is readable |

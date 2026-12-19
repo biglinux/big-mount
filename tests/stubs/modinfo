@@ -1,0 +1,6 @@
+#!/bin/bash
+# Stub modinfo: FAKE_NTFS_DRIVER is the description of the "ntfs" module;
+# unset, the running kernel has no such module
+: "${TESTROOT:?stub called outside the test harness}"
+[ -n "${FAKE_NTFS_DRIVER:-}" ] || { echo "modinfo: ERROR: Module ntfs not found." >&2; exit 1; }
+printf '%s\n' "$FAKE_NTFS_DRIVER"
