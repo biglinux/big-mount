@@ -109,7 +109,7 @@ mount_log_grep()   { grep -qE -- "$2" "$1/mount.log"; }
 
 begin() { TEST_NAME="$1"; echo "— $1"; }
 
-# ===== TESTS =====
+# TESTS
 
 test_disabled() {
     begin "disabled-flag"
@@ -610,7 +610,7 @@ simple_case() { # ROOT BLKID_LINE PART DISK [TRAN] [HOTPLUG]
     disk "$1" "$4"
 }
 
-# ===== device identification =====
+# Device identification
 
 test_usb_rm0_transport() {
     begin "usb-hdd-rm0-transport-usb"
@@ -777,7 +777,7 @@ test_device_swapped_during_scan() {
     ASSERT_MSG="not mounted when diskseq changed"; assert_false test -s "$root/mount.log"
 }
 
-# ===== filesystems and options =====
+# Filesystems and options
 
 test_fat_regex_bug() {
     begin "ext4-partlabel-containing-fat"
@@ -884,7 +884,7 @@ test_failed_mount_keeps_existing_dir() {
     ASSERT_MSG="pre-existing directory untouched"; assert_true test -e "$root/mnt/Old/.keep"
 }
 
-# ===== permission policy (/etc/big-mount.conf) =====
+# Permission policy (/etc/big-mount.conf)
 
 test_permissions_default_shared() {
     begin "permissions-default-is-shared"
@@ -925,7 +925,7 @@ test_permissions_private_and_bad_value() {
     ASSERT_MSG="config is data, never executed"; assert_false test -e "$root/PWNED"
 }
 
-# ===== labels and paths =====
+# Labels and paths
 
 test_dot_labels() {
     begin "dot-and-dotdot-labels"
@@ -982,7 +982,7 @@ test_stale_reverse_symlink() {
     assert_true test "$(readlink "$root/mnt/sda1")" = "$root/mnt/Data"
 }
 
-# ===== operation =====
+# Operation
 
 test_dry_run() {
     begin "dry-run"
@@ -1036,7 +1036,7 @@ test_lock_released_with_fuse_daemon() {
     assert_true bash -c 'exec 9>"$1"; flock -n 9' _ "$root/run/lock/big-mount.lock"
 }
 
-# ===== field report =====
+# Field report
 # A user ran bigmount on a computer with an NVMe disk and got, for every
 # command: "grep: /var/lib/sddm/state.conf: Permission denied",
 # "cat: /sys/block/nvme/removable: No such file or directory" and
@@ -1134,7 +1134,7 @@ test_lock_file_unwritable() {
     ASSERT_MSG="no raw shell error"; assert_false test -s "$root/stderr"
 }
 
-# ===== safety policy: forbidden operations in shipped code =====
+# Safety policy: forbidden operations in shipped code
 
 test_no_destructive_commands() {
     begin "no-destructive-commands-shipped"
@@ -1152,7 +1152,7 @@ test_ntfsfix_never_at_boot() {
     ASSERT_MSG="the boot script knows nothing about it"; assert_false grep -q ntfsfix "$SCRIPT_SRC"
 }
 
-# ===== run all =====
+# Run all
 echo "========================================="
 echo "Running tests against: $VERSION_LABEL"
 echo "script: $SCRIPT_SRC"
