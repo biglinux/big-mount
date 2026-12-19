@@ -1,9 +1,3 @@
 #!/bin/bash
-# Stub umount: logs the invocation and drops the mount from the fake
-# /proc/mounts; with UMOUNT_FAIL set, fails as a busy mount does
 : "${TESTROOT:?stub called outside the test harness}"
 echo "umount $*" >> "$TESTROOT/mount.log"
-[ -n "${UMOUNT_FAIL:-}" ] && exit 32
-tgt="${*: -1}"
-grep -v -- " $tgt " "$TESTROOT/proc/mounts" > "$TESTROOT/proc/mounts.new"
-mv -f -- "$TESTROOT/proc/mounts.new" "$TESTROOT/proc/mounts"

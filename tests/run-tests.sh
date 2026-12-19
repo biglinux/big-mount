@@ -3,7 +3,7 @@
 # Unit test harness for bigmount.
 # Usage: run-tests.sh {old|new}
 # Stubs out blkid, lsblk, udevadm, udisksctl, findmnt, mount, umount, ntfsfix,
-# ntfs-3g.probe, modinfo, systemctl.
+# modinfo, systemctl.
 # Rewrites hardcoded absolute paths to $TESTROOT/... so filesystem stays untouched.
 
 set -u
@@ -25,7 +25,7 @@ FAILED_TESTS=()
 # Safety interlock: every tool that could touch a real disk must resolve to
 # its stub. A stub that cannot be executed (e.g. checkout on a noexec mount)
 # would otherwise make bash fall back to the real /usr/bin binary.
-for tool in blkid lsblk udevadm udisksctl findmnt mount umount ntfsfix ntfs-3g.probe modinfo systemctl; do
+for tool in blkid lsblk udevadm udisksctl findmnt mount umount ntfsfix modinfo systemctl; do
     resolved="$(PATH="$HERE/stubs:/usr/bin:/bin" command -v "$tool")"
     if [ "$resolved" != "$HERE/stubs/$tool" ]; then
         echo "run-tests: refusing to run, '$tool' resolves to '$resolved', not the stub" >&2
@@ -35,15 +35,11 @@ done
 
 transform_script() {
     local src="$1" dst="$2" root="$3"
-    # The settings library, with its files under the test root
-    sed -e "s|/etc/big-mount.conf|$root/etc/big-mount.conf|g" \
-        -e "s|/etc/big-mount.d|$root/etc/big-mount.d|g" \
-        "$REPO/big-mount/usr/lib/big-mount/settings.sh" > "$root/settings.sh"
     # Placeholder trick: rewrite /run/media first so later /media rule won't recurse into it.
     sed \
         -e "s|/etc/bigmountall-no|$root/etc/bigmountall-no|g" \
         -e "s|/etc/big-mount.conf|$root/etc/big-mount.conf|g" \
-        -e "s|\"\${BASH_SOURCE\[0\]%/\*}/../lib/big-mount/settings.sh\"|\"$root/settings.sh\"|" \
+        -e "s|/etc/big-mount.d|$root/etc/big-mount.d|g" \
         -e "s|/var/lib/sddm|$root/var/lib/sddm|g" \
         -e "s|/var/lib/lightdm|$root/var/lib/lightdm|g" \
         -e "s|/run/media|__RUNMEDIA__|g" \
@@ -87,7 +83,7 @@ run_script() {
     shift
     local tmp="$root/bigmount.patched"
     transform_script "$SCRIPT_SRC" "$tmp" "$root"
-    env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" \
+    env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" LANG="${LANG_UNDER_TEST:-}" \
         MOUNT_FAIL_DEVS="${MOUNT_FAIL_DEVS:-}" MOUNT_RC_RW="${MOUNT_RC_RW:-}" \
         MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" \
         MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" \
@@ -113,7 +109,7 @@ mount_log_grep()   { grep -qE -- "$2" "$1/mount.log"; }
 
 begin() { TEST_NAME="$1"; echo "— $1"; }
 
-# ===== TESTS =====
+# TESTS
 
 test_disabled() {
     begin "disabled-flag"
@@ -207,7 +203,7 @@ EOF
     echo "sdb1 sdb" > "$root/fake-lsblk"
     mkdir -p "$root/sys/block/sdb"; echo 0 > "$root/sys/block/sdb/removable"
     run_script "$root" >/dev/null 2>&1
-    # Behaviour change (docs/01-audit.md A3): ntfsfix sets the dirty bit
+    # ntfsfix sets the dirty bit
     # and resets the journal, so it must never run automatically.
     ASSERT_MSG="ntfsfix never invoked [new-only fix]"; assert_false test -s "$root/ntfsfix.log"
     ASSERT_MSG="mount uses lowntfs-3g type"; assert_true mount_log_grep "$root" "-t[[:space:]]+lowntfs-3g"
@@ -445,6 +441,13 @@ test_settings_invalid() {
     mkdir -p "$root/x.conf"; part_conf "$root" "../../x" "MOUNT=no" 2>/dev/null
     run_script "$root" >/dev/null 2>&1
     ASSERT_MSG="a UUID that is not a file name reads no settings"; assert_true mounted "$root" "$root/mnt/Win"
+    # Only ASCII blanks are dropped, as Big System Config's reader and writer
+    # do: in a UTF-8 locale [[:space:]] would also take U+3000
+    simple_case "$root" '/dev/sdb1: LABEL="Win" UUID="AB12" TYPE="vfat"' sdb1 sdb sata 0
+    part_conf "$root" AB12 $'\u3000MOUNT=no' $'READONLY=yes\u3000'
+    out="$(LANG_UNDER_TEST=C.UTF-8 run_script "$root" 2>&1)"
+    ASSERT_MSG="a Unicode blank makes the line invalid"; assert_true test "$(grep -c "not a valid setting" <<<"$out")" -eq 2
+    ASSERT_MSG="  ... and it is ignored"; assert_true mount_log_grep "$root" ' -o [^ ]*,rw,'
 }
 
 # The folders --plan announces are those the next boot mounts on. "reboot"
@@ -607,7 +610,7 @@ simple_case() { # ROOT BLKID_LINE PART DISK [TRAN] [HOTPLUG]
     disk "$1" "$4"
 }
 
-# ===== device identification (docs/02-device-detection.md) =====
+# Device identification
 
 test_usb_rm0_transport() {
     begin "usb-hdd-rm0-transport-usb"
@@ -774,7 +777,7 @@ test_device_swapped_during_scan() {
     ASSERT_MSG="not mounted when diskseq changed"; assert_false test -s "$root/mount.log"
 }
 
-# ===== filesystems and options (docs/03-filesystem-support.md) =====
+# Filesystems and options
 
 test_fat_regex_bug() {
     begin "ext4-partlabel-containing-fat"
@@ -881,7 +884,7 @@ test_failed_mount_keeps_existing_dir() {
     ASSERT_MSG="pre-existing directory untouched"; assert_true test -e "$root/mnt/Old/.keep"
 }
 
-# ===== permission policy (/etc/big-mount.conf) =====
+# Permission policy (/etc/big-mount.conf)
 
 test_permissions_default_shared() {
     begin "permissions-default-is-shared"
@@ -922,7 +925,7 @@ test_permissions_private_and_bad_value() {
     ASSERT_MSG="config is data, never executed"; assert_false test -e "$root/PWNED"
 }
 
-# ===== labels and paths (docs/10-security.md) =====
+# Labels and paths
 
 test_dot_labels() {
     begin "dot-and-dotdot-labels"
@@ -979,7 +982,7 @@ test_stale_reverse_symlink() {
     assert_true test "$(readlink "$root/mnt/sda1")" = "$root/mnt/Data"
 }
 
-# ===== operation =====
+# Operation
 
 test_dry_run() {
     begin "dry-run"
@@ -1033,7 +1036,7 @@ test_lock_released_with_fuse_daemon() {
     assert_true bash -c 'exec 9>"$1"; flock -n 9' _ "$root/run/lock/big-mount.lock"
 }
 
-# ===== field report (docs/12-field-report.md) =====
+# Field report
 # A user ran bigmount on a computer with an NVMe disk and got, for every
 # command: "grep: /var/lib/sddm/state.conf: Permission denied",
 # "cat: /sys/block/nvme/removable: No such file or directory" and
@@ -1131,166 +1134,25 @@ test_lock_file_unwritable() {
     ASSERT_MSG="no raw shell error"; assert_false test -s "$root/stderr"
 }
 
-# ===== safety policy: forbidden operations in shipped code =====
+# Safety policy: forbidden operations in shipped code
 
 test_no_destructive_commands() {
     begin "no-destructive-commands-shipped"
     local hits
-    # Executable lines only: comments, user-facing help text, translations and
-    # polkit messages excluded
-    hits="$(grep -rnE --exclude-dir=locale --exclude='*.policy' '(^|[;&|[:space:]])(ntfsfix|mkfs(\.[a-z0-9]+)?|wipefs|fsck(\.[a-z0-9]+)?|e2fsck|xfs_repair|sgdisk|parted|fdisk)[[:space:]]|btrfs[[:space:]]+check|umount[[:space:]]+-[a-zA-Z]*[fl]|kill[[:space:]]+-(9|KILL|SIGKILL)|fuser[[:space:]]+-[a-zA-Z]*k|chmod[[:space:]]+-R|chown[[:space:]]+-R|remove_hiberfile|--force' \
-        "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -v 'printf \$"' \
-        | grep -vE '/bigmount-ntfsfix-helper:[0-9]+:[[:space:]]+ntfsfix -d "\$dev" >&2$' || true)"
+    # Executable lines only: comments excluded
+    hits="$(grep -rnE '(^|[;&|[:space:]])(ntfsfix|mkfs(\.[a-z0-9]+)?|wipefs|fsck(\.[a-z0-9]+)?|e2fsck|xfs_repair|sgdisk|parted|fdisk)[[:space:]]|btrfs[[:space:]]+check|umount[[:space:]]+-[a-zA-Z]*[fl]|kill[[:space:]]+-(9|KILL|SIGKILL)|fuser[[:space:]]+-[a-zA-Z]*k|chmod[[:space:]]+-R|chown[[:space:]]+-R|remove_hiberfile|--force' \
+        "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)"
     [ -n "$hits" ] && printf '%s\n' "$hits"
     ASSERT_MSG="no repair/format/force/kill -9/recursive chmod in big-mount/"; assert_true test -z "$hits"
 }
 
-# ntfsfix runs only when a person asks for it on the settings page: one call,
-# in its own helper, never from the boot run
-test_ntfsfix_only_on_request() {
-    begin "ntfsfix-only-on-request"
-    local calls
-    calls="$(grep -rnE --exclude-dir=locale --exclude='*.policy' '(^|[;&|[:space:]])ntfsfix[[:space:]]' "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -v 'printf \$"')"
-    ASSERT_MSG="one call (got: $calls)"; assert_true test "$(grep -c . <<<"$calls")" -eq 1
-    ASSERT_MSG="  ... in the ntfsfix helper"; assert_true grep -q '/bigmount-ntfsfix-helper:' <<<"$calls"
+# ntfsfix is never run by the boot: repairing a volume is a person's choice
+test_ntfsfix_never_at_boot() {
+    begin "ntfsfix-never-at-boot"
     ASSERT_MSG="the boot script knows nothing about it"; assert_false grep -q ntfsfix "$SCRIPT_SRC"
 }
 
-# The ntfsfix helper, run as root by pkexec: what it accepts, what it changes,
-# and that the partition is mounted again however it ends
-run_ntfsfix_helper() {
-    local root="$1" tmp="$1/ntfsfix-helper.patched"
-    sed -e "s|^BM_LIB=.*|BM_LIB=$REPO/big-mount/usr/lib/big-mount|" \
-        -e "s|/run/big-mount|$root/run/big-mount|g" \
-        -e "s|/proc/mounts|$root/proc/mounts|g" \
-        -e "s|/etc/bigmountall-no|$root/etc/bigmountall-no|g" \
-        -e "s|/usr/bin/ntfsfix |$HERE/stubs/ntfsfix |; s|/usr/bin/ntfs-3g.probe |$HERE/stubs/ntfs-3g.probe |" \
-        -e "s|^export PATH=|export PATH=$HERE/stubs:|" \
-        -e 's/\[ "\$EUID" -eq 0 \]/[ "${FAKE_EUID:-0}" -eq 0 ]/' \
-        -e 's/\[ -b "\$dev" \]/[ -e "$dev" ]/' \
-        -e "s|\[\[ \$smp == /mnt/|[[ \$smp == $root/mnt/|" \
-        "$REPO/big-mount/usr/lib/big-mount/bigmount-ntfsfix-helper" > "$tmp"
-    env -i TESTROOT="$root" PATH=/usr/bin:/bin LANG="${LANG_UNDER_TEST:-C}" PROBE_RC="${PROBE_RC:-0}" \
-        NTFSFIX_RC="${NTFSFIX_RC:-0}" UMOUNT_FAIL="${UMOUNT_FAIL:-}" bash "$tmp" "$2"
-}
-# ntfsfix_case ROOT: a view-only NTFS partition the boot run mounted at
-# ROOT/mnt/Win, which the service mounts again when restarted. /dev/null
-# stands for the partition: a real path that is never written.
-ntfsfix_case() {
-    local root="$1" line
-    setup_root "$root"
-    mkdir -p "$root/run/big-mount" "$root/mnt/Win"
-    echo ntfs > "$root/fake-blkid"
-    line="/dev/null $root/mnt/Win lowntfs-3g rw 0 0"
-    echo "$line" > "$root/proc/mounts"
-    echo "$line" > "$root/remount"
-    printf '/dev/null\tU1\t%s\tro\tntfs-readonly\n' "$root/mnt/Win" > "$root/run/big-mount/status"
-    : > "$root/systemctl.log"
-}
-test_ntfsfix_helper_outcomes() {
-    begin "ntfsfix-helper-outcomes"
-    local root="$HERE/tmp-ntfsfix" rc
-
-    ntfsfix_case "$root"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="cleared: exit 0"; assert_true test "$rc" -eq 0
-    ASSERT_MSG="  ... ntfsfix -d after the probe"; assert_true test "$(cat "$root/ntfsfix.log")" = $'ntfs-3g.probe --readwrite /dev/null\nntfsfix -d /dev/null'
-    ASSERT_MSG="  ... unmounted only its folder"; assert_true test "$(cat "$root/mount.log")" = "umount -- $root/mnt/Win"
-    ASSERT_MSG="  ... mounted again by the service"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
-
-    ntfsfix_case "$root"
-    PROBE_RC=14 run_ntfsfix_helper "$root" /dev/null 2>"$root/err"; rc=$?
-    ASSERT_MSG="hibernated Windows: exit 5"; assert_true test "$rc" -eq 5
-    ASSERT_MSG="  ... no ntfsfix"; assert_false grep -q '^ntfsfix' "$root/ntfsfix.log"
-    ASSERT_MSG="  ... mounted again"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
-
-    ntfsfix_case "$root"
-    rm "$root/remount"
-    run_ntfsfix_helper "$root" /dev/null 2>"$root/err"; rc=$?
-    ASSERT_MSG="cleared but not mounted again: exit 6"; assert_true test "$rc" -eq 6
-    ASSERT_MSG="  ... and says so"; assert_true grep -q "not mounted again" "$root/err"
-
-    ntfsfix_case "$root"
-    rm "$root/remount"
-    PROBE_RC=15 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="Fast Startup and not mounted again: exit 9"; assert_true test "$rc" -eq 9
-
-    ntfsfix_case "$root"
-    PROBE_RC=13 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="probe undecided (13): exit 8"; assert_true test "$rc" -eq 8
-    ASSERT_MSG="  ... no ntfsfix"; assert_false grep -q '^ntfsfix' "$root/ntfsfix.log"
-
-    ntfsfix_case "$root"
-    NTFSFIX_RC=1 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="ntfsfix failed: exit 7"; assert_true test "$rc" -eq 7
-    ASSERT_MSG="  ... mounted again"; assert_true grep -qx "restart big-mount.service" "$root/systemctl.log"
-
-    ntfsfix_case "$root"
-    UMOUNT_FAIL=1 run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="in use: exit 4"; assert_true test "$rc" -eq 4
-    ASSERT_MSG="  ... not probed, not restarted"; assert_false test -s "$root/ntfsfix.log" -o -s "$root/systemctl.log"
-
-}
-
-# Refused before anything is unmounted, probed or restarted
-test_ntfsfix_helper_refusals() {
-    begin "ntfsfix-helper-refusals"
-    local root="$HERE/tmp-ntfsfix" rc
-    untouched() { ! test -s "$root/mount.log" && ! test -s "$root/ntfsfix.log" && ! test -s "$root/systemctl.log"; }
-    ntfsfix_case "$root"
-    : > "$root/run/big-mount/status"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="not in the status of the boot run: exit 3"; assert_true test "$rc" -eq 3
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    echo "/dev/null /home ntfs3 rw 0 0" > "$root/proc/mounts"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="mounted somewhere else now: exit 3"; assert_true test "$rc" -eq 3
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    echo "/dev/null /var/tmp/copy ntfs3 ro 0 0" >> "$root/proc/mounts"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="also mounted elsewhere: exit 3"; assert_true test "$rc" -eq 3
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    echo "fuse $root/mnt/Win fuse rw 0 0" >> "$root/proc/mounts"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="something mounted over its folder: exit 3"; assert_true test "$rc" -eq 3
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    sed -i 's/\tro\t/\trw\t/' "$root/run/big-mount/status"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="mounted with writing by the boot run: exit 3"; assert_true test "$rc" -eq 3
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    echo vfat > "$root/fake-blkid"
-    run_ntfsfix_helper "$root" /dev/null 2>/dev/null; rc=$?
-    ASSERT_MSG="not NTFS: exit 2"; assert_true test "$rc" -eq 2
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-    ntfsfix_case "$root"
-    LANG_UNDER_TEST=pt_BR.UTF-8 run_ntfsfix_helper "$root" /dev/nulá 2>"$root/err"; rc=$?
-    ASSERT_MSG="a name with an accent, in pt_BR: exit 2"; assert_true test "$rc" -eq 2
-    ASSERT_MSG="  ... refused as a name"; assert_true grep -q "not a device name" "$root/err"
-    ASSERT_MSG="  ... nothing unmounted, probed or restarted"; assert_true untouched
-}
-
-# The one operation that erases data (docs/14) is reachable only from the two
-# confirmed flows: the terminal command and the dialog, never from the boot
-# run, the diagnosis or the notifier
-test_secure_erase_only_on_request() {
-    begin "secure-erase-only-on-request"
-    local lib="$REPO/big-mount/usr/lib/big-mount" callers
-    code() { grep -rnE "$1" "$REPO/big-mount" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'; }
-    ASSERT_MSG="SecurityEraseUnit is called in one place"; assert_true test "$(code 'Drive\.Ata\.SecurityEraseUnit' | wc -l)" -eq 1
-    ASSERT_MSG="Block.Format is called in one place"; assert_true test "$(code 'Block\.Format' | wc -l)" -eq 1
-    ASSERT_MSG="  ... both inside bm_erase_run"; assert_true test "$(awk '/^[a-z_]+\(\) \{/ { f = $1 } /SecurityEraseUnit|Block\.Format/ && !/^[[:space:]]*#/ { print f }' "$lib/lib.sh" | sort -u)" = "bm_erase_run()"
-    callers="$(awk '/^[a-z_]+\(\) \{/ { f = $1 } /bm_erase_run / && !/^[[:space:]]*#/ && !/^bm_erase_run\(\)/ { print f }' "$lib"/*.sh | sort | tr '\n' ' ')"
-    ASSERT_MSG="bm_erase_run only from the confirmed flows (got: $callers)"
-    assert_true test "$callers" = "bm_er_cmd_run() bm_secure_erase_tty() "
-    ASSERT_MSG="the boot script knows nothing about it"; assert_false grep -qE 'erase|Format' "$SCRIPT_SRC"
-}
-
-# ===== run all =====
+# Run all
 echo "========================================="
 echo "Running tests against: $VERSION_LABEL"
 echo "script: $SCRIPT_SRC"
@@ -1369,10 +1231,7 @@ test_root_terminal_run_uses_service
 test_unknown_last_user
 test_lock_file_unwritable
 test_no_destructive_commands
-test_secure_erase_only_on_request
-test_ntfsfix_only_on_request
-test_ntfsfix_helper_outcomes
-test_ntfsfix_helper_refusals
+test_ntfsfix_never_at_boot
 
 echo ""
 echo "========================================="

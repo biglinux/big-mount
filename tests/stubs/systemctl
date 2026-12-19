@@ -1,8 +1,3 @@
 #!/bin/bash
 : "${TESTROOT:?stub called outside the test harness}"
 echo "$*" >> "$TESTROOT/systemctl.log"
-# The boot run mounting again what $TESTROOT/remount holds (/proc/mounts lines)
-if [ "$*" = "restart big-mount.service" ] && [ -r "$TESTROOT/remount" ]; then
-    cat "$TESTROOT/remount" >> "$TESTROOT/proc/mounts"
-fi
-exit 0
