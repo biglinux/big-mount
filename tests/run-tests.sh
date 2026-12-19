@@ -46,6 +46,8 @@ transform_script() {
         -e "s|\"\${BASH_SOURCE\[0\]%/\*}/../lib/big-mount/settings.sh\"|\"$root/settings.sh\"|" \
         -e "s|/var/lib/sddm|$root/var/lib/sddm|g" \
         -e "s|/var/lib/lightdm|$root/var/lib/lightdm|g" \
+        -e "s|/var/lib/plasmalogin|$root/var/lib/plasmalogin|g" \
+        -e "s|/etc/systemd/system/display-manager.service|$root/etc/systemd/system/display-manager.service|g" \
         -e "s|/run/media|__RUNMEDIA__|g" \
         -e "s|/run/big-mount|$root/run/big-mount|g" \
         -e "s|/run/lock|$root/run/lock|g" \
@@ -66,6 +68,7 @@ setup_root() {
     rm -rf "$root"
     mkdir -p "$root/etc" "$root/mnt" "$root/run/media" "$root/run/lock" "$root/proc" \
              "$root/sys/block" "$root/var/lib/sddm" "$root/var/lib/lightdm" \
+             "$root/var/lib/plasmalogin/.local/state" "$root/etc/systemd/system" \
              "$root/fake-udisksctl" "$root/fake-udev"
     : > "$root/proc/mounts"
     # Runs as big-mount.service, as at boot
@@ -1119,6 +1122,29 @@ test_unknown_last_user() {
     fi
 }
 
+test_plasmalogin_last_user() {
+    begin "plasma-login-names-last-user"
+    local root="$HERE/tmp-plasmalogin" expected
+    # An account outside UID_MIN..UID_MAX and not root: neither fallback gives it.
+    expected="$(id -u daemon)"
+    simple_case "$root" '/dev/sda1: LABEL="Win" TYPE="ntfs"' sda1 sda sata 0
+    ln -s /usr/lib/systemd/system/plasmalogin.service "$root/etc/systemd/system/display-manager.service"
+    echo "User=root" > "$root/var/lib/sddm/state.conf"
+    printf '[General]\nLastLoggedInSession={"daemon":"plasma.desktop"}\nLastLoggedInUser=daemon\n' \
+        > "$root/var/lib/plasmalogin/.local/state/plasma-login-greeterstaterc"
+    run_script "$root" >"$root/stdout" 2>&1
+    ASSERT_MSG="files belong to Plasma Login's last user, not SDDM's stale one (uid=$expected)"; assert_true mount_log_has "$root" "uid=$expected,"
+
+    # Back on SDDM, Plasma Login's file is the stale one.
+    root="$HERE/tmp-plasmalogin-sddm"
+    simple_case "$root" '/dev/sda1: LABEL="Win" TYPE="ntfs"' sda1 sda sata 0
+    ln -s /usr/lib/systemd/system/sddm.service "$root/etc/systemd/system/display-manager.service"
+    echo "User=daemon" > "$root/var/lib/sddm/state.conf"
+    printf 'LastLoggedInUser=root\n' > "$root/var/lib/plasmalogin/.local/state/plasma-login-greeterstaterc"
+    run_script "$root" >"$root/stdout" 2>&1
+    ASSERT_MSG="under SDDM, SDDM's last user owns the files (uid=$expected)"; assert_true mount_log_has "$root" "uid=$expected,"
+}
+
 test_lock_file_unwritable() {
     begin "lock-file-cannot-be-opened"
     local root="$HERE/tmp-lock-ro"
@@ -1367,6 +1393,7 @@ test_mmc_name_not_cut
 test_user_runs_boot_mode
 test_root_terminal_run_uses_service
 test_unknown_last_user
+test_plasmalogin_last_user
 test_lock_file_unwritable
 test_no_destructive_commands
 test_secure_erase_only_on_request
