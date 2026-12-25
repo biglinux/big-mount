@@ -2,8 +2,8 @@
 # shellcheck disable=SC2016,SC2317,SC2329  # bash -c '...$1' snippets and helpers called through check()
 # Unit test harness for bigmount.
 # Usage: run-tests.sh {old|new}
-# Stubs out blkid, lsblk, udevadm, udisksctl, findmnt, mount, umount, ntfsfix,
-# modinfo, systemctl.
+# Stubs out blkid, blockdev, lsblk, udevadm, udisksctl, findmnt, mount, umount,
+# ntfsfix, modinfo, systemctl.
 # Rewrites hardcoded absolute paths to $TESTROOT/... so filesystem stays untouched.
 
 set -u
@@ -25,7 +25,7 @@ FAILED_TESTS=()
 # Safety interlock: every tool that could touch a real disk must resolve to
 # its stub. A stub that cannot be executed (e.g. checkout on a noexec mount)
 # would otherwise make bash fall back to the real /usr/bin binary.
-for tool in blkid lsblk udevadm udisksctl findmnt mount umount ntfsfix modinfo systemctl; do
+for tool in blkid blockdev lsblk udevadm udisksctl findmnt mount umount ntfsfix modinfo systemctl; do
     resolved="$(PATH="$HERE/stubs:/usr/bin:/bin" command -v "$tool")"
     if [ "$resolved" != "$HERE/stubs/$tool" ]; then
         echo "run-tests: refusing to run, '$tool' resolves to '$resolved', not the stub" >&2
@@ -42,6 +42,7 @@ transform_script() {
         -e "s|/etc/big-mount.d|$root/etc/big-mount.d|g" \
         -e "s|/var/lib/sddm|$root/var/lib/sddm|g" \
         -e "s|/var/lib/lightdm|$root/var/lib/lightdm|g" \
+        -e "s|/var/lib/big-mount|$root/var/lib/big-mount|g" \
         -e "s|/run/media|__RUNMEDIA__|g" \
         -e "s|/run/big-mount|$root/run/big-mount|g" \
         -e "s|/run/lock|$root/run/lock|g" \
@@ -85,6 +86,7 @@ run_script() {
     transform_script "$SCRIPT_SRC" "$tmp" "$root"
     env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" LANG="${LANG_UNDER_TEST:-}" \
         MOUNT_FAIL_DEVS="${MOUNT_FAIL_DEVS:-}" MOUNT_RC_RW="${MOUNT_RC_RW:-}" \
+        MOUNT_GONE_DEVS="${MOUNT_GONE_DEVS:-}" \
         MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" \
         MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" \
         MOUNT_KILL_DEV="${MOUNT_KILL_DEV:-}" FAKE_NTFS_DRIVER="${FAKE_NTFS_DRIVER:-}" bash "$tmp" "$@"
@@ -303,6 +305,159 @@ test_collision_stable_order() {
         ASSERT_MSG="$order: lower UUID gets the label"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games\$"
         ASSERT_MSG="$order: the other gets the suffix"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games1\$"
     done
+}
+
+# A boot that finds these volumes, all on internal disks: the mounts and /run
+# of the last one are gone, /mnt and /var/lib stay
+boot_with() { # ROOT BLKID_LINE...
+    local root="$1" line part parts=()
+    shift
+    for line in "$@"; do
+        part="${line%%:*}" part="${part#/dev/}"
+        parts+=("$part ${part%[0-9]} sata")
+        disk "$root" "${part%[0-9]}"
+    done
+    lsblk_map "$root" "${parts[@]}"
+    printf '%s\n' "$@" > "$root/fake-blkid"
+    : > "$root/proc/mounts"; : > "$root/mount.log"; rm -f "$root/run/big-mount/status"
+    run_script "$root" > "$root/boot.log" 2>&1
+}
+
+test_folder_kept_without_other_disk() {
+    begin "folder-kept-while-the-other-disk-is-away"
+    local root="$HERE/tmp-folder-away"
+    setup_root "$root"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="AAAA" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="BBBB" TYPE="ext4"'
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="the one left stays in Games1"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games1\$"
+    ASSERT_MSG="nothing is mounted on the folder of the other"; assert_false mounted "$root" "$root/mnt/Games"
+    ASSERT_MSG="the plan says the same"; assert_true plan_matches_boot "$root"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="BBBB" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="AAAA" TYPE="ext4"'
+    ASSERT_MSG="back, the other has its own folder"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games\$"
+}
+
+test_folder_of_new_volume() {
+    begin "folder-of-a-volume-never-recorded"
+    local root="$HERE/tmp-folder-new"
+    setup_root "$root"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="CCCC" TYPE="ext4"'
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="CCCC" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="AAAA" TYPE="ext4"'
+    ASSERT_MSG="a lower UUID does not take Games"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games\$"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="CCCC" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="a new volume does not take the number of a disk that is away"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games2\$"
+    boot_with "$root" '/dev/sda1: LABEL="Games1" UUID="EEEE" TYPE="ext4"'
+    ASSERT_MSG="a new volume labeled Games1 does not take that number either"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games11\$"
+    boot_with "$root" '/dev/sda1: LABEL="Games" TYPE="ext4"'
+    ASSERT_MSG="a volume without a UUID does not take Games"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games3\$"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="DDDD" TYPE="ext4"'
+    ASSERT_MSG="formatted again with the same label: the same folder"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games\$"
+    boot_with "$root" '/dev/sda1: LABEL="Games" UUID="DDDD" TYPE="ext4"' '/dev/sdb1: LABEL="Games" UUID="CCCC" TYPE="ext4"'
+    ASSERT_MSG="and it stays there when the other is back"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games\$"
+}
+
+test_number_kept_when_lower_is_free() {
+    begin "a-number-stays-when-a-lower-one-is-free"
+    local root="$HERE/tmp-folder-number"
+    local a='LABEL="Games" UUID="AAAA" TYPE="ext4"' b='LABEL="Games" UUID="BBBB" TYPE="ext4"' c='LABEL="Games" UUID="CCCC" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    boot_with "$root" '/dev/sdb1: LABEL="Other" UUID="BBBB" TYPE="ext4"' "/dev/sdc1: $c"
+    boot_with "$root" "/dev/sdc1: $c"
+    ASSERT_MSG="Games2 does not move to Games1"; assert_true mount_log_grep "$root" "/dev/sdc1 $root/mnt/Games2\$"
+}
+
+test_folder_of_hostile_uuid() {
+    begin "a-uuid-with-a-command-is-neither-recorded-nor-run"
+    local root="$HERE/tmp-folder-hostile"
+    setup_root "$root"
+    boot_with "$root" "/dev/sda1: LABEL=\"Disc\" UUID=\"\$(touch $root/ran)\" TYPE=\"iso9660\""
+    ASSERT_MSG="mounted as any other"; assert_true mounted "$root" "$root/mnt/Disc"
+    ASSERT_MSG="not recorded"; assert_false test -e "$root/var/lib/big-mount/folders"
+    boot_with "$root" '/dev/sda1: LABEL="Disc" UUID="AAAA" TYPE="ext4"'
+    ASSERT_MSG="nothing ran when another took its folder"; assert_false test -e "$root/ran"
+}
+
+test_folder_and_names() {
+    begin "a-name-moves-one-volume-and-no-other"
+    local root="$HERE/tmp-folder-names"
+    local a='LABEL="Games" UUID="AAAA" TYPE="ext4"' b='LABEL="Games" UUID="BBBB" TYPE="ext4"' c='LABEL="Films" UUID="CCCC" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    part_conf "$root" CCCC "NAME=Games1"
+    boot_with "$root" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    ASSERT_MSG="NAME takes Games1"; assert_true mount_log_grep "$root" "/dev/sdc1 $root/mnt/Games1\$"
+    ASSERT_MSG="the one that had it does not take the folder of the disk away"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games2\$"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    part_conf "$root" BBBB "NAME=Games"
+    ASSERT_MSG="the plan of the next boot, with a new NAME"; assert_true plan_matches_boot "$root"
+    ASSERT_MSG="which takes Games from a disk that is there"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games\$"
+    boot_with "$root" "/dev/sdb1: $b"
+    boot_with "$root" "/dev/sda1: $a"
+    ASSERT_MSG="that disk does not take it back while the other is away"; assert_false mounted "$root" "$root/mnt/Games"
+    boot_with "$root" '/dev/sda1: LABEL="Games1" UUID="DDDD" TYPE="ext4"'
+    ASSERT_MSG="a new volume does not take the folder of a NAME"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games11\$"
+}
+
+test_name_lost_while_away() {
+    begin "a-disk-whose-plain-name-was-taken-is-still-known"
+    local root="$HERE/tmp-folder-name-lost"
+    local a='LABEL="Games" UUID="AAAA" TYPE="ext4"' b='LABEL="Games" UUID="BBBB" TYPE="ext4"' c='LABEL="Games" UUID="CCCC" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b"
+    boot_with "$root" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    ASSERT_MSG="a new disk takes the plain name"; assert_true mount_log_grep "$root" "/dev/sdc1 $root/mnt/Games\$"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b"
+    ASSERT_MSG="the disk that lost it does not take it back while the new one is away"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games2\$"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    ASSERT_MSG="the new disk is back in its folder"; assert_true mount_log_grep "$root" "/dev/sdc1 $root/mnt/Games\$"
+    ASSERT_MSG="and the other keeps the number it got"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games2\$"
+}
+
+test_number_lost_while_away() {
+    begin "a-disk-whose-number-was-taken-is-still-known"
+    local root="$HERE/tmp-folder-lost"
+    local a='LABEL="Games" UUID="AAAA" TYPE="ext4"' b='LABEL="Games" UUID="BBBB" TYPE="ext4"' c='LABEL="Films" UUID="CCCC" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    part_conf "$root" CCCC "NAME=Games1"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdc1: $c"
+    boot_with "$root" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    ASSERT_MSG="it does not take the folder of the disk away"; assert_true mount_log_grep "$root" "/dev/sdb1 $root/mnt/Games2\$"
+    boot_with "$root" "/dev/sda1: $a" "/dev/sdb1: $b" "/dev/sdc1: $c"
+    ASSERT_MSG="which has it when it is back"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Games\$"
+}
+
+test_folder_follows_new_label() {
+    begin "a-new-label-moves-the-folder"
+    local root="$HERE/tmp-folder-renamed"
+    setup_root "$root"
+    boot_with "$root" '/dev/sda1: LABEL="Data1" UUID="AAAA" TYPE="ext4"'
+    boot_with "$root" '/dev/sda1: LABEL="Data" UUID="AAAA" TYPE="ext4"'
+    ASSERT_MSG="Data1 to Data"; assert_true mount_log_grep "$root" "/dev/sda1 $root/mnt/Data\$"
+}
+
+test_folder_record_file() {
+    begin "folder-record-written-only-when-it-changes"
+    local root="$HERE/tmp-folder-record"
+    local record="$root/var/lib/big-mount/folders"
+    local pool=('/dev/sda1: LABEL="Pool" UUID="AAAA" TYPE="btrfs"' '/dev/sdb1: LABEL="Pool" UUID="AAAA" TYPE="btrfs"')
+    setup_root "$root"
+    printf '%s\n' "${pool[0]}" > "$root/fake-blkid"
+    lsblk_map "$root" "sda1 sda sata"; disk "$root" sda
+    run_script "$root" --dry-run >/dev/null 2>&1; run_script "$root" --plan >/dev/null 2>&1
+    ASSERT_MSG="not by --dry-run or --plan"; assert_false test -e "$record"
+    boot_with "$root" "${pool[@]}"
+    ASSERT_MSG="Btrfs on two disks: the first folder"; assert_true test "$(<"$record")" = $'AAAA\tPool\tPool'
+    ln "$record" "$root/record-before"
+    boot_with "$root" "${pool[@]}"
+    ASSERT_MSG="an equal boot leaves the file alone"; assert_true test "$record" -ef "$root/record-before"
+    [ "$EUID" -eq 0 ] && { echo "  (the rest skipped as root: permissions are not enforced)"; return; }
+    rm -r "$root/var/lib/big-mount"; chmod 555 "$root/var/lib"
+    boot_with "$root" '/dev/sda1: LABEL="One" UUID="BBBB" TYPE="ext4"' '/dev/sdb1: LABEL="Two" UUID="CCCC" TYPE="ext4"'
+    ASSERT_MSG="a record that cannot be written does not stop the mounts"; assert_true mounted "$root" "$root/mnt/Two"
+    ASSERT_MSG="  ... and is reported once"; assert_true test "$(grep -c "cannot write" "$root/boot.log")" = 1
+    ASSERT_MSG="  ... with no raw error"; assert_false grep -q "mkdir:\|folders.new" "$root/boot.log"
+    chmod 755 "$root/var/lib"
 }
 
 test_nosuid_everywhere() {
@@ -564,6 +719,31 @@ EOF
     ASSERT_MSG="no reverse symlink on mount failure [new-only fix]"; assert_false test -L "$root/mnt/sda1"
 }
 
+test_disk_gone_while_mounting() {
+    begin "a-disk-gone-while-mounting-is-a-failure"
+    local root="$HERE/tmp-mount-gone"
+    local a='/dev/sda1: LABEL="Data" UUID="AAAA" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "$a"
+    part_conf "$root" BBBB "NAME=Data"
+    MOUNT_GONE_DEVS=/dev/sdb1 boot_with "$root" '/dev/sdb1: LABEL="Films" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="reported as failed"; assert_true status_has "$root" "$root/mnt/Data	failed	mount-exit-32"
+    ASSERT_MSG="no link to its empty folder"; assert_false test -L "$root/mnt/sdb1"
+    ASSERT_MSG="the folder stays with the disk that had it"
+    assert_true test "$(<"$root/var/lib/big-mount/folders")" = $'AAAA\tData\tData'
+}
+
+test_link_leaves_recorded_folder() {
+    begin "no-link-in-the-folder-of-a-disk-away"
+    local root="$HERE/tmp-link-recorded"
+    setup_root "$root"
+    boot_with "$root" '/dev/sda1: LABEL="sdb1" UUID="AAAA" TYPE="ext4"'
+    rmdir "$root/mnt/sdb1"
+    boot_with "$root" '/dev/sdb1: LABEL="Data" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="the other disk is mounted"; assert_true mounted "$root" "$root/mnt/Data"
+    ASSERT_MSG="and not reachable at the recorded path"; assert_false test -e "$root/mnt/sdb1"
+}
+
 test_proc_mounts_prefix_match() {
     begin "proc-mounts-prefix-match"
     local root="$HERE/tmp-prefix"
@@ -820,6 +1000,41 @@ test_ntfs_hibernated() {
     ASSERT_MSG="no ntfsfix"; assert_false test -s "$root/ntfsfix.log"
     run_script "$root" >/dev/null 2>&1
     ASSERT_MSG="a restart keeps the reason"; assert_true status_has "$root" "ro	ntfs-hibernated"
+}
+
+test_linux_hibernated() {
+    begin "hibernated-linux-everything-read-only"
+    local root="$HERE/tmp-linux-hibernated" type
+    local volumes=('/dev/sda1: UUID="u-1" TYPE="swsuspend"' '/dev/sda2: LABEL="ext4" UUID="u-2" TYPE="ext4"'
+        '/dev/sda3: LABEL="btrfs" UUID="u-3" TYPE="btrfs"' '/dev/sda4: LABEL="xfs" UUID="u-4" TYPE="xfs"'
+        '/dev/sda5: LABEL="f2fs" UUID="u-5" TYPE="f2fs"' '/dev/sda6: LABEL="ntfs" UUID="u-6" TYPE="ntfs"'
+        '/dev/sda7: LABEL="vfat" UUID="u-7" TYPE="vfat"' '/dev/sda8: LABEL="Mine" UUID="u-8" TYPE="ext4"')
+    setup_root "$root"
+    part_conf "$root" u-8 "READONLY=yes"
+    boot_with "$root" "${volumes[@]}"
+    ASSERT_MSG="its memory is not mounted"; assert_false mount_log_has "$root" "/dev/sda1"
+    ASSERT_MSG="  ... nor in the plan"; assert_false grep -q /dev/sda1 <<<"$(run_script "$root" --plan 2>/dev/null)"
+    ASSERT_MSG="nothing is mounted for writing"; assert_false mount_log_grep "$root" '[ ,]rw,'
+    for type in ext4 btrfs xfs f2fs ntfs vfat; do
+        ASSERT_MSG="$type: the reason"; assert_true status_has "$root" "$root/mnt/$type	ro	linux-hibernated"
+    done
+    for type in xfs f2fs; do
+        ASSERT_MSG="$type: no log replay"; assert_true mount_log_grep "$root" "[ ,]ro,.*,norecovery .* $root/mnt/$type\$"
+    done
+    ASSERT_MSG="btrfs: no log replay"; assert_true mount_log_grep "$root" "[ ,]ro,.*,rescue=nologreplay .* $root/mnt/btrfs\$"
+    for type in 2 5 8; do
+        ASSERT_MSG="ext4 and f2fs: sda$type refuses writes before it is mounted"
+        assert_true grep -Pzq "blockdev --setro /dev/sda$type\nmount [^\n]*(noload|norecovery) /dev/sda$type " "$root/mount.log"
+    done
+    ASSERT_MSG="read-only by choice keeps its reason"; assert_true status_has "$root" "$root/mnt/Mine	ro	readonly-setting"
+    touch "$root/blockdev-fails"
+    boot_with "$root" "${volumes[0]}" "${volumes[1]}" "${volumes[2]}"
+    ASSERT_MSG="not mounted when the device still accepts writes"; assert_false mounted "$root" "$root/mnt/ext4"
+    ASSERT_MSG="  ... and the status says so"; assert_true status_has "$root" "$root/mnt/ext4	failed"
+    ASSERT_MSG="  ... while the others are"; assert_true mounted "$root" "$root/mnt/btrfs"
+    boot_with "$root" '/dev/sda1: UUID="u-1" TYPE="swap"' "${volumes[1]}"
+    ASSERT_MSG="resumed and shut down: writable again"; assert_true status_has "$root" "$root/mnt/ext4	rw	-"
+    ASSERT_MSG="  ... and no device refuses writes"; assert_false mount_log_has "$root" blockdev
 }
 
 test_ntfs_silent_readonly_fallback() {
@@ -1171,6 +1386,15 @@ test_hintignore_skipped
 test_idempotent_already_mounted
 test_collision_suffix
 test_collision_stable_order
+test_folder_kept_without_other_disk
+test_folder_of_new_volume
+test_folder_of_hostile_uuid
+test_folder_and_names
+test_number_kept_when_lower_is_free
+test_name_lost_while_away
+test_number_lost_while_away
+test_folder_follows_new_label
+test_folder_record_file
 test_nosuid_everywhere
 test_settings_mount_switch
 test_settings_name_and_access
@@ -1183,6 +1407,8 @@ test_plan_matches_boot
 test_compat_symlinks
 test_nvme_removable_parent
 test_mount_failure_no_symlink
+test_disk_gone_while_mounting
+test_link_leaves_recorded_folder
 test_proc_mounts_prefix_match
 test_slash_in_label
 test_usb_rm0_transport
@@ -1206,6 +1432,7 @@ test_fat_regex_bug
 test_exfat_options
 test_generic_filesystems
 test_ntfs_hibernated
+test_linux_hibernated
 test_ntfs_silent_readonly_fallback
 test_ntfs_default_driver
 test_ntfs_hibernated_readonly_fallback

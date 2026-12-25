@@ -2,6 +2,8 @@
 # Stub mount: logs the invocation and appends to the fake /proc/mounts.
 # Failure injection:
 #   MOUNT_FAIL_DEVS="/dev/a /dev/b"   every mount of these devices exits 32
+#   MOUNT_GONE_DEVS="/dev/a ..."      mounts nothing and exits 0, as nofail
+#                                     does for a device that went away
 #   MOUNT_RC_RW="/dev/a=14 ..."       exit code for read-write attempts
 #   MOUNT_RC_RO="/dev/a=13 ..."       exit code for read-only attempts
 #   MOUNT_FALLBACK_RO="/dev/a ..."    read-write requests succeed read-only,
@@ -45,6 +47,9 @@ for bad in ${MOUNT_FAIL_DEVS:-}; do
         echo "stub mount: forced fail $src" >&2
         exit 32
     fi
+done
+for gone in ${MOUNT_GONE_DEVS:-}; do
+    [ "$src" = "$gone" ] && exit 0
 done
 for bad in ${MOUNT_FAIL_TYPES:-}; do
     if [ "$typ" = "$bad" ]; then
