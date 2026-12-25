@@ -86,6 +86,7 @@ run_script() {
     transform_script "$SCRIPT_SRC" "$tmp" "$root"
     env -i TESTROOT="$root" HOME="$HOME" PATH="$HERE/stubs:/usr/bin:/bin" FAKE_EUID="${FAKE_EUID:-0}" LANG="${LANG_UNDER_TEST:-}" \
         MOUNT_FAIL_DEVS="${MOUNT_FAIL_DEVS:-}" MOUNT_RC_RW="${MOUNT_RC_RW:-}" \
+        MOUNT_GONE_DEVS="${MOUNT_GONE_DEVS:-}" \
         MOUNT_RC_RO="${MOUNT_RC_RO:-}" MOUNT_FALLBACK_RO="${MOUNT_FALLBACK_RO:-}" \
         MOUNT_FAIL_TYPES="${MOUNT_FAIL_TYPES:-}" MOUNT_RO_TYPES="${MOUNT_RO_TYPES:-}" \
         MOUNT_KILL_DEV="${MOUNT_KILL_DEV:-}" FAKE_NTFS_DRIVER="${FAKE_NTFS_DRIVER:-}" bash "$tmp" "$@"
@@ -450,6 +451,7 @@ test_folder_record_file() {
     ln "$record" "$root/record-before"
     boot_with "$root" "${pool[@]}"
     ASSERT_MSG="an equal boot leaves the file alone"; assert_true test "$record" -ef "$root/record-before"
+    [ "$EUID" -eq 0 ] && { echo "  (the rest skipped as root: permissions are not enforced)"; return; }
     rm -r "$root/var/lib/big-mount"; chmod 555 "$root/var/lib"
     boot_with "$root" '/dev/sda1: LABEL="One" UUID="BBBB" TYPE="ext4"' '/dev/sdb1: LABEL="Two" UUID="CCCC" TYPE="ext4"'
     ASSERT_MSG="a record that cannot be written does not stop the mounts"; assert_true mounted "$root" "$root/mnt/Two"
@@ -715,6 +717,31 @@ EOF
     mkdir -p "$root/sys/block/sda"; echo 0 > "$root/sys/block/sda/removable"
     MOUNT_FAIL_DEVS="/dev/sda1" run_script "$root" >/dev/null 2>&1
     ASSERT_MSG="no reverse symlink on mount failure [new-only fix]"; assert_false test -L "$root/mnt/sda1"
+}
+
+test_disk_gone_while_mounting() {
+    begin "a-disk-gone-while-mounting-is-a-failure"
+    local root="$HERE/tmp-mount-gone"
+    local a='/dev/sda1: LABEL="Data" UUID="AAAA" TYPE="ext4"'
+    setup_root "$root"
+    boot_with "$root" "$a"
+    part_conf "$root" BBBB "NAME=Data"
+    MOUNT_GONE_DEVS=/dev/sdb1 boot_with "$root" '/dev/sdb1: LABEL="Films" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="reported as failed"; assert_true status_has "$root" "$root/mnt/Data	failed	mount-exit-32"
+    ASSERT_MSG="no link to its empty folder"; assert_false test -L "$root/mnt/sdb1"
+    ASSERT_MSG="the folder stays with the disk that had it"
+    assert_true test "$(<"$root/var/lib/big-mount/folders")" = $'AAAA\tData\tData'
+}
+
+test_link_leaves_recorded_folder() {
+    begin "no-link-in-the-folder-of-a-disk-away"
+    local root="$HERE/tmp-link-recorded"
+    setup_root "$root"
+    boot_with "$root" '/dev/sda1: LABEL="sdb1" UUID="AAAA" TYPE="ext4"'
+    rmdir "$root/mnt/sdb1"
+    boot_with "$root" '/dev/sdb1: LABEL="Data" UUID="BBBB" TYPE="ext4"'
+    ASSERT_MSG="the other disk is mounted"; assert_true mounted "$root" "$root/mnt/Data"
+    ASSERT_MSG="and not reachable at the recorded path"; assert_false test -e "$root/mnt/sdb1"
 }
 
 test_proc_mounts_prefix_match() {
@@ -1380,6 +1407,8 @@ test_plan_matches_boot
 test_compat_symlinks
 test_nvme_removable_parent
 test_mount_failure_no_symlink
+test_disk_gone_while_mounting
+test_link_leaves_recorded_folder
 test_proc_mounts_prefix_match
 test_slash_in_label
 test_usb_rm0_transport

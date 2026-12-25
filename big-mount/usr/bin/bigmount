@@ -889,6 +889,13 @@ for i in "${CANDIDATES[@]}"; do
          ;;
    esac
 
+   mapfile -t MOUNTS < /proc/mounts
+   # With nofail, mount succeeds for a disk that went away; 32 is its own code
+   # for a mount that failed. A Btrfs pool may show another of its devices.
+   if [ -z "$DRY_RUN" ] && [ "$mount_rc" -eq 0 ] && ! is_mounted_on "$MOUNT_POINT"; then
+      mount_rc=32
+   fi
+
    if [ "$mount_rc" -ne 0 ]; then
       err "%s: mount of %s on %s failed (exit %s)" "$DEV" "$FSTYPE" "$MOUNT_POINT" "$mount_rc"
       printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" failed "${note:-mount-exit-$mount_rc}"
@@ -899,8 +906,6 @@ for i in "${CANDIDATES[@]}"; do
       fi
       continue
    fi
-
-   mapfile -t MOUNTS < /proc/mounts
 
    if [ "$access" = ro ]; then
       state=ro note="$readonly_reason"
@@ -946,8 +951,9 @@ for i in "${CANDIDATES[@]}"; do
       save_folder "${BK[UUID]}" "$MP_NAME" "$LABEL_NAME"
    fi
 
-   # Reverse symlink /mnt/<device> -> mount point, refreshing a stale one
-   if [ -n "$LABEL_NAME" ] && [ "$MOUNT_POINT" != "/mnt/$PARTITION" ]; then
+   # Reverse symlink /mnt/<device> -> mount point, refreshing a stale one, unless
+   # the device name is the folder of another volume
+   if [ -n "$LABEL_NAME" ] && [ "$MOUNT_POINT" != "/mnt/$PARTITION" ] && ! folder_of_another "$PARTITION" "$LABEL_NAME"; then
       if [ -L "/mnt/$PARTITION" ]; then
          if [ "$(readlink "/mnt/$PARTITION")" != "$MOUNT_POINT" ]; then
             run ln -sfn "$MOUNT_POINT" "/mnt/$PARTITION"
