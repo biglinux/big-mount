@@ -425,10 +425,18 @@ top_disk() {
 # Pass 1: cheap filters, collecting the candidates that need udev data
 
 CANDIDATES=()
+# Swap partitions that hold a hibernated Linux. When it resumes it expects
+# every filesystem it had open unchanged: writing to one damages it. The swap
+# this system turned on is not among them, since swapon discards the image.
+HIBERNATED=()
 for i in "${BLKID_LINES[@]}"; do
    blkid_parse "$i"
    case "${BK[TYPE]:-}" in
       "" | swap | squashfs) continue ;;
+      swsuspend)
+         HIBERNATED+=("$DEV")
+         continue
+         ;;
       # Containers and members: LUKS, LVM, md/fake RAID, ZFS, VMFS, ...
       crypto_* | BitLocker | *_member | bcache | ceph | DM_snapshot_cow | drbd)
          [ -n "$DRY_RUN" ] && log "%s: skipped, %s is not a filesystem" "$DEV" "${BK[TYPE]}"
@@ -450,6 +458,10 @@ for i in "${BLKID_LINES[@]}"; do
    fi
    CANDIDATES+=("$i")
 done
+if [ "${#HIBERNATED[@]}" -gt 0 ]; then
+   warn "a Linux is hibernated in %s, so the partitions are mounted read-only: writing to one it had open would damage it" "${HIBERNATED[*]}"
+   warn "to write again, start that Linux and shut it down; if you no longer use it, run sudo swapon %s and restart the computer" "${HIBERNATED[*]}"
+fi
 
 # The folder each volume had last time, by UUID, and the name it asked for
 # then. It keeps the folder while it asks for the same name, and no other
@@ -772,8 +784,11 @@ for i in "${CANDIDATES[@]}"; do
    note=""
    mount_rc=1
    access=rw
+   readonly_reason=""
+   [ "${#HIBERNATED[@]}" -gt 0 ] && readonly_reason=linux-hibernated
    bm_setting READONLY
-   [ "$REPLY" = yes ] && access=ro
+   [ "$REPLY" = yes ] && readonly_reason=readonly-setting
+   [ -n "$readonly_reason" ] && access=ro
    # nodev,nosuid: the device files, setuid programs and file capabilities
    # of another system (the root partition of another Linux) would work for
    # every local user
@@ -852,8 +867,25 @@ for i in "${CANDIDATES[@]}"; do
          # read-only mount; noload keeps them untouched
          extra=""
          [ "$access" = ro ] && [[ $FSTYPE == ext[34] ]] && extra=",noload"
-         run mount -o "noatime,$access,$secure,nofail,x-gvfs-show$extra" "$DEV" "$MOUNT_POINT"
-         mount_rc=$?
+         mount_rc=0
+         if [ "${#HIBERNATED[@]}" -gt 0 ]; then
+            case "$FSTYPE" in
+               btrfs) extra=",rescue=nologreplay" ;;
+               f2fs | nilfs2 | xfs) extra=",norecovery" ;;
+            esac
+            # Read-only and without their journal, these still free the files
+            # that were deleted while open, unless the device refuses writes
+            case "$FSTYPE" in
+               ext[234] | f2fs | reiserfs)
+                  run blockdev --setro "$DEV"
+                  mount_rc=$?
+                  ;;
+            esac
+         fi
+         if [ "$mount_rc" -eq 0 ]; then
+            run mount -o "noatime,$access,$secure,nofail,x-gvfs-show$extra" "$DEV" "$MOUNT_POINT"
+            mount_rc=$?
+         fi
          ;;
    esac
 
@@ -871,7 +903,7 @@ for i in "${CANDIDATES[@]}"; do
    mapfile -t MOUNTS < /proc/mounts
 
    if [ "$access" = ro ]; then
-      state=ro note=readonly-setting
+      state=ro note="$readonly_reason"
    fi
 
    # Record the real state: drivers fall back to read-only on their own

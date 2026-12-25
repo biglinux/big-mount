@@ -2,7 +2,7 @@
 # shellcheck disable=SC2016,SC2317,SC2329  # bash -c '...$1' snippets and helpers called through check()
 # Unit test harness for bigmount.
 # Usage: run-tests.sh {old|new}
-# Stubs out blkid, lsblk, udevadm, udisksctl, findmnt, mount, umount,
+# Stubs out blkid, blockdev, lsblk, udevadm, udisksctl, findmnt, mount, umount,
 # ntfsfix, modinfo, systemctl.
 # Rewrites hardcoded absolute paths to $TESTROOT/... so filesystem stays untouched.
 
@@ -25,7 +25,7 @@ FAILED_TESTS=()
 # Safety interlock: every tool that could touch a real disk must resolve to
 # its stub. A stub that cannot be executed (e.g. checkout on a noexec mount)
 # would otherwise make bash fall back to the real /usr/bin binary.
-for tool in blkid lsblk udevadm udisksctl findmnt mount umount ntfsfix modinfo systemctl; do
+for tool in blkid blockdev lsblk udevadm udisksctl findmnt mount umount ntfsfix modinfo systemctl; do
     resolved="$(PATH="$HERE/stubs:/usr/bin:/bin" command -v "$tool")"
     if [ "$resolved" != "$HERE/stubs/$tool" ]; then
         echo "run-tests: refusing to run, '$tool' resolves to '$resolved', not the stub" >&2
@@ -975,6 +975,41 @@ test_ntfs_hibernated() {
     ASSERT_MSG="a restart keeps the reason"; assert_true status_has "$root" "ro	ntfs-hibernated"
 }
 
+test_linux_hibernated() {
+    begin "hibernated-linux-everything-read-only"
+    local root="$HERE/tmp-linux-hibernated" type
+    local volumes=('/dev/sda1: UUID="u-1" TYPE="swsuspend"' '/dev/sda2: LABEL="ext4" UUID="u-2" TYPE="ext4"'
+        '/dev/sda3: LABEL="btrfs" UUID="u-3" TYPE="btrfs"' '/dev/sda4: LABEL="xfs" UUID="u-4" TYPE="xfs"'
+        '/dev/sda5: LABEL="f2fs" UUID="u-5" TYPE="f2fs"' '/dev/sda6: LABEL="ntfs" UUID="u-6" TYPE="ntfs"'
+        '/dev/sda7: LABEL="vfat" UUID="u-7" TYPE="vfat"' '/dev/sda8: LABEL="Mine" UUID="u-8" TYPE="ext4"')
+    setup_root "$root"
+    part_conf "$root" u-8 "READONLY=yes"
+    boot_with "$root" "${volumes[@]}"
+    ASSERT_MSG="its memory is not mounted"; assert_false mount_log_has "$root" "/dev/sda1"
+    ASSERT_MSG="  ... nor in the plan"; assert_false grep -q /dev/sda1 <<<"$(run_script "$root" --plan 2>/dev/null)"
+    ASSERT_MSG="nothing is mounted for writing"; assert_false mount_log_grep "$root" '[ ,]rw,'
+    for type in ext4 btrfs xfs f2fs ntfs vfat; do
+        ASSERT_MSG="$type: the reason"; assert_true status_has "$root" "$root/mnt/$type	ro	linux-hibernated"
+    done
+    for type in xfs f2fs; do
+        ASSERT_MSG="$type: no log replay"; assert_true mount_log_grep "$root" "[ ,]ro,.*,norecovery .* $root/mnt/$type\$"
+    done
+    ASSERT_MSG="btrfs: no log replay"; assert_true mount_log_grep "$root" "[ ,]ro,.*,rescue=nologreplay .* $root/mnt/btrfs\$"
+    for type in 2 5 8; do
+        ASSERT_MSG="ext4 and f2fs: sda$type refuses writes before it is mounted"
+        assert_true grep -Pzq "blockdev --setro /dev/sda$type\nmount [^\n]*(noload|norecovery) /dev/sda$type " "$root/mount.log"
+    done
+    ASSERT_MSG="read-only by choice keeps its reason"; assert_true status_has "$root" "$root/mnt/Mine	ro	readonly-setting"
+    touch "$root/blockdev-fails"
+    boot_with "$root" "${volumes[0]}" "${volumes[1]}" "${volumes[2]}"
+    ASSERT_MSG="not mounted when the device still accepts writes"; assert_false mounted "$root" "$root/mnt/ext4"
+    ASSERT_MSG="  ... and the status says so"; assert_true status_has "$root" "$root/mnt/ext4	failed"
+    ASSERT_MSG="  ... while the others are"; assert_true mounted "$root" "$root/mnt/btrfs"
+    boot_with "$root" '/dev/sda1: UUID="u-1" TYPE="swap"' "${volumes[1]}"
+    ASSERT_MSG="resumed and shut down: writable again"; assert_true status_has "$root" "$root/mnt/ext4	rw	-"
+    ASSERT_MSG="  ... and no device refuses writes"; assert_false mount_log_has "$root" blockdev
+}
+
 test_ntfs_silent_readonly_fallback() {
     begin "ntfs-driver-falls-back-to-read-only"
     local root="$HERE/tmp-ntfs-fallback"
@@ -1368,6 +1403,7 @@ test_fat_regex_bug
 test_exfat_options
 test_generic_filesystems
 test_ntfs_hibernated
+test_linux_hibernated
 test_ntfs_silent_readonly_fallback
 test_ntfs_default_driver
 test_ntfs_hibernated_readonly_fallback

@@ -1,0 +1,5 @@
+#!/bin/bash
+# Stub blockdev: logs the invocation in order with the mounts
+: "${TESTROOT:?stub called outside the test harness}"
+echo "blockdev $*" >> "$TESTROOT/mount.log"
+[ ! -e "$TESTROOT/blockdev-fails" ]

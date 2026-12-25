@@ -70,6 +70,14 @@ when `NOSUID=no`. FAT, exFAT and NTFS also get `uid`/`gid` of the owner and
 the mask of `PERMISSIONS`. NTFS uses `lowntfs-3g` by default; a volume Windows left hibernated or marked for
 checking is mounted read-only, and the reason is recorded.
 
+While another Linux is hibernated in a swap partition, partitions are mounted
+read-only: when that Linux resumes, it expects the filesystems it had open
+unchanged, and writing to one damages it. Journals are not replayed either, so
+the files saved last may be missing there. A Linux hibernated in a swap file,
+as `biglinux-hibernate-in-swapfile-btrfs` does, in encrypted swap or in an LVM
+volume that is not active yet, is not detected. Partitions in `/etc/fstab` and
+external disks are not mounted by `big-mount`, so they stay writable.
+
 ## Status file
 
 `/run/big-mount/status` has one tab-separated line per partition:
@@ -79,7 +87,7 @@ DEVICE  UUID  MOUNTPOINT  STATE  REASON
 ```
 
 `STATE` is `rw`, `ro` or `failed`. `REASON` is `-`, `readonly-setting`,
-`readonly-fallback`, `ntfs-hibernated`, `ntfs-unclean`,
+`readonly-fallback`, `linux-hibernated`, `ntfs-hibernated`, `ntfs-unclean`,
 `ntfs-inconsistent`, `ntfs-readonly` or `mount-exit-N`.
 
 ## Commands
