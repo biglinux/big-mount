@@ -19,6 +19,7 @@ or by hand in `/etc/big-mount.conf`.
 | `/etc/big-mount.d/<UUID>.conf` | settings of one partition |
 | `/etc/bigmountall-no` | when present, nothing is mounted |
 | `/run/big-mount/status` | what each partition got at the last run |
+| `/var/lib/big-mount/folders` | the folder each partition keeps, by UUID |
 
 ## What a run does
 
@@ -29,9 +30,10 @@ or by hand in `/etc/big-mount.conf`.
 4. Reads `blkid`, `lsblk`, `/proc/mounts` and the disk sequence numbers once,
    and asks udev about every candidate in one call, waiting once for devices
    udev has not processed yet.
-5. For each partition, those with a `NAME` first and then by UUID, so folders
-   are the same at every boot: skips it if it is hidden, external, in fstab
-   or turned off; picks `/mnt/<name>`, mounts it, and records the real state.
+5. For each partition, those with a `NAME` first, then those with a recorded
+   folder, then by UUID, so folders are the same at every boot: skips it if it
+   is hidden, external, in fstab or turned off; picks `/mnt/<name>`, mounts
+   it, and records the real state.
 
 Never mounted: swap, squashfs, LUKS/BitLocker/LVM/RAID members, virtual
 devices (`loop`, `zram`, `dm-*`), partitions already mounted, those with
@@ -43,6 +45,25 @@ The folder is the partition's `NAME`, else its label, else its GPT name, else
 the device name. Blanks, `/`, `\` and control characters become `_`; a name
 taken by another device gets a number (`Data1`). A link `/mnt/<device>` points
 to the folder.
+
+A partition keeps its folder while it asks for the same name, and nothing else
+is mounted there while its disk is away. The folder itself is still there:
+what is written to it goes to the system disk. Only two others may take it:
+
+- a partition whose `NAME` asks for it;
+- when it has no number and its partition has no `NAME`, one with that label and no
+  folder recorded, such as the same partition formatted again, a new disk or one
+  that had no label.
+
+The partition that loses its folder gets a number and keeps it, also after that
+`NAME` is removed; a `NAME` of its own brings the folder back.
+
+The first boot after an update from a version without this record sets the
+folders, so have every disk connected for it. A `NAME` corrects a wrong one.
+
+Without a label the folder follows the device name, which changes with the order
+of the disks: give such a partition a `NAME`. Two copies of a partition with the
+same UUID count as one.
 
 Every mount uses `noatime,nodev,nosuid,nofail,x-gvfs-show`, without `nosuid`
 when `NOSUID=no`. FAT, exFAT and NTFS also get `uid`/`gid` of the owner and
@@ -58,8 +79,8 @@ DEVICE  UUID  MOUNTPOINT  STATE  REASON
 ```
 
 `STATE` is `rw`, `ro` or `failed`. `REASON` is `-`, `readonly-setting`,
-`readonly-fallback`, `ntfs-hibernated`, `ntfs-unclean`, `ntfs-inconsistent`,
-`ntfs-readonly` or `mount-exit-N`.
+`readonly-fallback`, `ntfs-hibernated`, `ntfs-unclean`,
+`ntfs-inconsistent`, `ntfs-readonly` or `mount-exit-N`.
 
 ## Commands
 

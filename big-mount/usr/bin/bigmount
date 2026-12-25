@@ -145,6 +145,16 @@ bm_folder_name() {
    REPLY="$s"
 }
 
+# bm_folder_asked: the folder the partition in BK and BM_PART asks for: NAME of
+# its settings, else its label, else its GPT name, or nothing (REPLY)
+bm_folder_asked() {
+   local name
+   for name in "${BM_PART[NAME]:-}" "${BK[LABEL]:-}" "${BK[PARTLABEL]:-}"; do
+      bm_folder_name "$name"
+      [ -n "$REPLY" ] && return
+   done
+}
+
 # ---------------------------------------------------------------------------
 
 # journald turns a leading "<N>" into the syslog priority of the line
@@ -441,19 +451,86 @@ for i in "${BLKID_LINES[@]}"; do
    CANDIDATES+=("$i")
 done
 
+# The folder each volume had last time, by UUID, and the name it asked for
+# then. It keeps the folder while it asks for the same name, and no other
+# volume is mounted there while it is away: a backup that knows the path would
+# write to the wrong disk.
+FOLDERS_FILE=/var/lib/big-mount/folders
+FOLDERS_UNWRITABLE=""
+declare -A FOLDER FOLDER_ASKED
+if [ -r "$FOLDERS_FILE" ]; then
+   while IFS=$'\t' read -r uuid folder asked; do
+      [ -n "$asked" ] && FOLDER[$uuid]="$folder" FOLDER_ASKED[$uuid]="$asked"
+   done < "$FOLDERS_FILE"
+fi
+
+# last_folder ASKED: the folder the volume in BK had last time, when it asked
+# for the same name, or nothing (REPLY)
+last_folder() {
+   local uuid="${BK[UUID]:--}"
+   REPLY=""
+   [ -n "$1" ] && [ "${FOLDER_ASKED[$uuid]:-}" = "$1" ] && REPLY="${FOLDER[$uuid]#/}"
+}
+
+# folder_of_another FOLDER ASKED: FOLDER is recorded for a volume other than the
+# one in BK, present or away. Only the plain name ASKED can change hands: to a
+# NAME, or to a volume never recorded, such as a partition formatted again.
+folder_of_another() {
+   local uuid holder="" own="${BK[UUID]:-}"
+   local -A settings
+   for uuid in "${!FOLDER[@]}"; do
+      [ "${FOLDER[$uuid]}" = "$1" ] && [ "$uuid" != "$own" ] && holder="$uuid"
+   done
+   [ -n "$holder" ] || return 1
+   [ "$1" = "$2" ] || return 0
+   [ -z "${BM_PART[NAME]:-}" ] || return 1
+   [ "${FOLDER_ASKED[$holder]}" = "$2" ] || return 0
+   bm_uuid_valid "$own" || return 0
+   [ -z "${FOLDER[$own]:-}" ] || return 0
+   # A folder that a NAME chose stays with it
+   bm_settings_read "$BM_SETTINGS_DIR/$holder.conf" partition settings
+   [ -n "${settings[NAME]:-}" ]
+}
+
+# save_folder UUID FOLDER ASKED: record FOLDER for this volume. The one that had
+# it stays recorded, with / for a folder: a known volume may not take the plain
+# name from another. A dry run records in memory only.
+save_folder() {
+   local uuid
+   [ "${FOLDER[$1]:-}" = "$2" ] && [ "${FOLDER_ASKED[$1]:-}" = "$3" ] && return
+   for uuid in "${!FOLDER[@]}"; do
+      [ "${FOLDER[$uuid]}" = "$2" ] && FOLDER[$uuid]=/
+   done
+   FOLDER[$1]="$2" FOLDER_ASKED[$1]="$3"
+   [ -z "$DRY_RUN" ] || return 0
+   [ -d "${FOLDERS_FILE%/*}" ] || mkdir -m 0755 "${FOLDERS_FILE%/*}" 2>/dev/null
+   {
+      for uuid in "${!FOLDER[@]}"; do
+         printf '%s\t%s\t%s\n' "$uuid" "${FOLDER[$uuid]}" "${FOLDER_ASKED[$uuid]}"
+      done > "$FOLDERS_FILE.new" && mv -f "$FOLDERS_FILE.new" "$FOLDERS_FILE"
+   } 2>/dev/null && return
+   [ -n "$FOLDERS_UNWRITABLE" ] || warn "cannot write %s: the folders may change at the next boot" "$FOLDERS_FILE"
+   FOLDERS_UNWRITABLE=1
+}
+
 # Mounted in a fixed order, so partitions that want the same folder get it
 # the same way at every boot, whatever order the disks were found in: those
 # with a NAME in their settings first (the name was chosen for that
-# partition), then by UUID; partitions without a UUID come last, by device.
+# partition), those with a recorded folder, then the others by UUID; partitions
+# without a UUID come last, by device.
 sorted=()
 while IFS= read -r -d '' i; do sorted+=("${i#*$'\t'}"); done < <(
    for i in "${CANDIDATES[@]}"; do
       blkid_parse "$i"
-      rank=1
+      BM_PART=()
       if [ -n "${BK[UUID]:-}" ] && bm_uuid_valid "${BK[UUID]}"; then
          bm_settings_read "$BM_SETTINGS_DIR/${BK[UUID]}.conf" partition BM_PART
-         [ -n "${BM_PART[NAME]:-}" ] && rank=0
       fi
+      bm_folder_asked
+      last_folder "$REPLY"
+      rank=2
+      [ -n "$REPLY" ] && rank=1
+      [ -n "${BM_PART[NAME]:-}" ] && rank=0
       printf '%s%s\t%s\0' "$rank" "${BK[UUID]:-~$DEV}" "$i"
    done | LC_ALL=C sort -z
 )
@@ -618,13 +695,8 @@ for i in "${CANDIDATES[@]}"; do
       continue
    fi
 
-   # 1. NAME of the settings, 2. LABEL, 3. PARTLABEL, 4. device name
-   LABEL_NAME=""
-   for name in "${BM_PART[NAME]:-}" "${BK[LABEL]:-}" "${BK[PARTLABEL]:-}"; do
-      bm_folder_name "$name"
-      LABEL_NAME="$REPLY"
-      [ -n "$LABEL_NAME" ] && break
-   done
+   bm_folder_asked
+   LABEL_NAME="$REPLY"
 
    # A free mount point, with a numeric suffix on collision. The device name
    # goes through the same checks: another partition's label or NAME may be
@@ -632,11 +704,16 @@ for i in "${CANDIDATES[@]}"; do
    MP_NAME="${LABEL_NAME:-$PARTITION}"
    BASE_NAME="$MP_NAME"
    COUNTER=1
+   last_folder "$LABEL_NAME"
+   LAST_NAME="$REPLY"
+   # A NAME overrides the recorded folder
+   [ -n "$LAST_NAME" ] && [ -z "${BM_PART[NAME]:-}" ] && MP_NAME="$LAST_NAME"
    while : ; do
 
       # Taken by a partition decided on earlier in this run (a dry run or
-      # --plan mounts nothing, so the mount table cannot tell)
-      if [ -n "${ASSIGNED[/mnt/$MP_NAME]:-}" ]; then
+      # --plan mounts nothing, so the mount table cannot tell), or recorded
+      # for another volume
+      if [ -n "${ASSIGNED[/mnt/$MP_NAME]:-}" ] || folder_of_another "$MP_NAME" "$BASE_NAME"; then
          MP_NAME="${BASE_NAME}${COUNTER}"
          ((COUNTER++))
          continue
@@ -830,6 +907,12 @@ for i in "${CANDIDATES[@]}"; do
    printf -v line '%s\t%s\t%s\t%s\t%s' "$DEV" "${BK[UUID]:--}" "$MOUNT_POINT" "$state" "${note:--}"
    STATUS+=("$line")
    write_status
+
+   # A volume that got another number this time keeps its record: something
+   # else is mounted on its folder, or two partitions have its UUID
+   if bm_uuid_valid "${BK[UUID]:-}" && [ -n "$LABEL_NAME" ] && { [ -z "$LAST_NAME" ] || [ "$MP_NAME" = "$LABEL_NAME" ]; }; then
+      save_folder "${BK[UUID]}" "$MP_NAME" "$LABEL_NAME"
+   fi
 
    # Reverse symlink /mnt/<device> -> mount point, refreshing a stale one
    if [ -n "$LABEL_NAME" ] && [ "$MOUNT_POINT" != "/mnt/$PARTITION" ]; then
